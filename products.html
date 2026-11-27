@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Products | Industrial Insulation &amp; Refractory Materials — Dawistet</title>
+  <meta name="description" content="Rockwool, ceramic fibre, fire bricks, Maxheat castables, acoustic foam, Armaflex and more — industrial insulation and refractory materials in Kenya." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/tw-config.js"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="font-sans">
+  <header id="site-header"></header>
+
+  <main>
+    <section class="pt-36 sm:pt-40 pb-20 sm:pb-28 grid-bg">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+          <div>
+            <p class="font-mono text-xs uppercase tracking-mega text-molten-500">// Browse by category</p>
+            <h1 class="mt-4 font-display font-extrabold uppercase text-5xl sm:text-6xl leading-[.9] text-white">Our product range</h1>
+          </div>
+          <div class="flex flex-wrap gap-2" role="tablist" aria-label="Filter products">
+            <button class="tab-btn border border-white/15 text-white px-5 py-3 font-bold uppercase tracking-wider text-sm transition" data-filter="all" role="tab">All</button>
+            <button class="tab-btn border border-white/15 text-white px-5 py-3 font-bold uppercase tracking-wider text-sm transition" data-filter="thermal" role="tab">Thermal</button>
+            <button class="tab-btn border border-white/15 text-white px-5 py-3 font-bold uppercase tracking-wider text-sm transition" data-filter="refractory" role="tab">Refractory</button>
+            <button class="tab-btn border border-white/15 text-white px-5 py-3 font-bold uppercase tracking-wider text-sm transition" data-filter="acoustic" role="tab">Acoustic</button>
+            <button class="tab-btn border border-white/15 text-white px-5 py-3 font-bold uppercase tracking-wider text-sm transition" data-filter="accessories" role="tab">Accessories</button>
+          </div>
+        </div>
+
+        <div id="product-grid" class="mt-14 grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+        <p class="mt-10 font-mono text-xs uppercase tracking-widest text-steel-400">Thickness, density and temperature ratings confirmed per order against the manufacturer datasheet.</p>
+      </div>
+    </section>
+
+    <section class="relative overflow-hidden bg-molten-500 text-ink-950">
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 py-24 grid lg:grid-cols-12 gap-10 items-center">
+        <h2 class="lg:col-span-8 font-display font-extrabold uppercase text-5xl sm:text-7xl leading-[.88]">Not sure which material you need?</h2>
+        <div class="lg:col-span-4 flex flex-col gap-4">
+          <a href="contact.html#quote" class="flex justify-between items-center bg-ink-950 text-white font-bold uppercase tracking-wider px-8 py-5 hover:bg-ink-800 transition">Ask an expert <span>→</span></a>
+          <a href="tel:+254755522218" class="flex justify-between items-center border-2 border-ink-950 font-bold uppercase tracking-wider px-8 py-5 hover:bg-ink-950 hover:text-white transition">0755 522 218 <span>☎</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/catalog.js"></script>
+  <script>
+    // Products come from the shared catalogue — anything published in /admin shows here.
+    const CAT_LABEL = { thermal: 'Thermal', refractory: 'Refractory', acoustic: 'Acoustic', accessories: 'Accessory' };
+    const esc = Catalog.escape;
+
+    function renderProducts() {
+      const list = Catalog.published();
+      const grid = document.getElementById('product-grid');
+      if (!list.length) {
+        grid.innerHTML = '<p class="sm:col-span-2 lg:col-span-3 border border-dashed border-white/15 p-16 text-center font-mono uppercase tracking-widest text-steel-400">No products published yet.</p>';
+        return;
+      }
+      grid.innerHTML = list.map((p, i) => `
+      <article data-cat="${esc(p.cat)}" class="group relative flex flex-col bg-ink-900 border border-white/10 hover:border-molten-500 transition">
+        <div class="keep-dark zoom relative aspect-[4/3] overflow-hidden bg-ink-800 img-fallback">
+          <span class="absolute inset-0 grid place-items-center font-display font-extrabold uppercase text-5xl text-white/10 text-center px-4 leading-none" aria-hidden="true">${esc(p.name)}</span>
+          ${p.img ? `<img src="${esc(Catalog.imgSrc(p))}" alt="${esc(p.name)}" class="relative img-cover" loading="lazy" onerror="this.style.visibility='hidden'" />` : ''}
+          <span class="absolute top-4 left-4 bg-ink-950/80 backdrop-blur px-3 py-1 font-mono text-[11px] uppercase tracking-widest text-steel-200">${CAT_LABEL[p.cat] || esc(p.cat)}</span>
+          ${p.spec ? `<span class="absolute top-4 right-4 px-3 py-1 font-mono text-[11px] uppercase tracking-widest ${p.hot ? 'bg-molten-500 text-ink-950 font-semibold' : 'bg-white/10 text-white backdrop-blur'}">${esc(p.spec)}</span>` : ''}
+        </div>
+        <div class="flex-1 flex flex-col p-7">
+          <span class="font-mono text-xs text-molten-500">${String(i + 1).padStart(2, '0')}</span>
+          <h3 class="mt-1 font-display font-extrabold uppercase text-3xl text-white">${esc(p.name)}</h3>
+          <p class="mt-3 text-steel-300 leading-relaxed">${esc(p.desc)}</p>
+          ${p.uses ? `<p class="mt-5 pt-5 border-t border-white/10 text-sm text-steel-400"><span class="font-mono text-[11px] uppercase tracking-widest text-steel-200 block mb-1">Typical applications</span>${esc(p.uses)}</p>` : ''}
+          <div class="mt-auto pt-6 flex items-center justify-between gap-4">
+            <span class="font-display font-bold text-xl ${p.price ? 'text-white' : 'text-steel-400'}">${p.price ? 'KES ' + esc(Number(p.price).toLocaleString()) : 'Price on request'}</span>
+            <a href="contact.html?product=${encodeURIComponent(p.name)}#quote" class="inline-flex items-center gap-3 border border-white/15 group-hover:bg-molten-500 group-hover:border-molten-500 group-hover:text-ink-950 text-white px-5 py-3 font-bold uppercase tracking-wider text-sm transition">Enquire <span>→</span></a>
+          </div>
+        </div>
+      </article>`).join('');
+      window.applyProductFilter && window.applyProductFilter();
+    }
+
+    renderProducts();
+    // Live-update when the admin dashboard saves in another tab
+    window.addEventListener('storage', e => { if (e.key === Catalog.KEY || e.key === null) renderProducts(); });
+  </script>
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Control Room | Dawistet Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="../js/tw-config.js"></script>
+  <script src="admin.js"></script>
+  <link rel="stylesheet" href="admin.css" />
+  <script>if (Admin.session()) location.replace('products.html');</script>
+</head>
+<body class="font-sans min-h-screen">
+  <div class="min-h-screen grid lg:grid-cols-[1.15fr_1fr]">
+
+    <!-- LEFT: command visual (always dark) -->
+    <section class="relative hidden lg:flex flex-col justify-between overflow-hidden bg-[#07090c] text-white scan">
+      <img src="https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=1600&q=80" alt="" class="absolute inset-0 w-full h-full object-cover opacity-30" onerror="this.remove()" />
+      <div class="absolute inset-0 bg-gradient-to-br from-[#07090c] via-[#07090c]/85 to-[#ff6a13]/30"></div>
+      <div class="absolute inset-0" style="background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:56px 56px"></div>
+      <div class="absolute -right-40 -bottom-40 w-[520px] h-[520px] rounded-full" style="background:radial-gradient(circle,rgba(255,106,19,.45),transparent 65%)"></div>
+
+      <div class="relative p-12 flex items-center justify-between">
+        <a href="../index.html" class="flex items-center gap-3">
+          <span class="grid place-items-center w-11 h-11 bg-molten-500 text-ink-950 font-display font-extrabold text-2xl cut">D</span>
+          <span class="leading-none">
+            <span class="block font-display font-extrabold text-2xl tracking-wide uppercase">Dawistet</span>
+            <span class="block font-mono text-[10px] tracking-[0.32em] text-steel-400 uppercase mt-1">Industrial Co.</span>
+          </span>
+        </a>
+        <span class="font-mono text-[11px] uppercase tracking-widest text-steel-400 flex items-center gap-2"><span class="w-2 h-2 rounded-full bg-green-400 blink"></span> Systems online</span>
+      </div>
+
+      <div class="relative px-12">
+        <p class="rise font-mono text-xs uppercase tracking-[0.32em] text-molten-400 flex items-center gap-3"><span class="w-10 h-px bg-molten-500"></span> Restricted area</p>
+        <h1 class="rise rise-1 mt-6 font-display font-extrabold uppercase leading-[.82] text-[8.5rem] xl:text-[10rem]">Control<br /><span class="text-molten-500">Room</span><span class="text-outline-molten">.</span></h1>
+        <p class="rise rise-2 mt-8 max-w-md text-steel-300 text-lg">Manage the product catalogue that powers dawistetindustrial.com — upload, edit and publish in seconds.</p>
+      </div>
+
+      <div class="relative p-12 grid grid-cols-3 gap-px bg-white/10 border-t border-white/10 rise rise-3">
+        <div class="bg-[#07090c]/80 p-5">
+          <p class="font-mono text-[10px] uppercase tracking-widest text-steel-400">Kiln core</p>
+          <p class="font-display font-extrabold text-4xl mt-1"><span id="temp">1612</span><span class="text-molten-500">°C</span></p>
+        </div>
+        <div class="bg-[#07090c]/80 p-5">
+          <p class="font-mono text-[10px] uppercase tracking-widest text-steel-400">Catalogue</p>
+          <p class="font-display font-extrabold text-4xl mt-1"><span id="sku-count">20</span> <span class="text-base text-steel-400">SKUs</span></p>
+        </div>
+        <div class="bg-[#07090c]/80 p-5">
+          <p class="font-mono text-[10px] uppercase tracking-widest text-steel-400">Local time</p>
+          <p class="font-display font-extrabold text-4xl mt-1" id="clock">--:--</p>
+        </div>
+      </div>
+      <div class="hazard h-2 relative"></div>
+    </section>
+
+    <!-- RIGHT: form -->
+    <section class="relative flex flex-col a-grid">
+      <div class="flex items-center justify-between p-5 sm:p-8">
+        <a href="../index.html" class="lg:hidden flex items-center gap-3">
+          <span class="grid place-items-center w-10 h-10 bg-molten-500 text-ink-950 font-display font-extrabold text-xl cut">D</span>
+          <span class="font-display font-extrabold text-xl uppercase">Dawistet</span>
+        </a>
+        <a href="../index.html" class="hidden lg:inline-flex font-mono text-xs uppercase tracking-widest muted hover:text-molten-500">← Back to site</a>
+        <button class="icon-btn" data-theme-toggle type="button"></button>
+      </div>
+
+      <div class="flex-1 grid place-items-center px-4 sm:px-8 pb-12">
+        <div class="w-full max-w-md">
+          <div class="lg:hidden mb-10">
+            <p class="font-mono text-xs uppercase tracking-[0.32em] text-molten-500">Restricted area</p>
+            <h1 class="mt-3 font-display font-extrabold uppercase text-7xl leading-[.85]">Control<br /><span class="text-molten-500">Room.</span></h1>
+          </div>
+
+          <form id="login-form" class="panel relative p-7 sm:p-10 rise rise-2" style="box-shadow:var(--shadow)" novalidate>
+            <div class="hazard h-1.5 -mt-7 sm:-mt-10 -mx-7 sm:-mx-10 mb-8"></div>
+            <p class="font-mono text-[11px] uppercase tracking-widest muted">Admin authentication</p>
+            <h2 class="mt-2 font-display font-extrabold uppercase text-5xl leading-none">Sign in</h2>
+
+            <div class="mt-8 space-y-5">
+              <label class="block">
+                <span class="a-label">Email</span>
+                <input class="a-field" type="email" name="email" required autocomplete="username" placeholder="you@dawistet.co.ke" />
+              </label>
+              <label class="block">
+                <span class="a-label flex justify-between">Password <button type="button" id="peek" class="normal-case tracking-normal font-sans text-xs hover:text-molten-500">Show</button></span>
+                <input class="a-field" type="password" name="password" required autocomplete="current-password" placeholder="••••••••" />
+              </label>
+              <label class="flex items-center gap-3 text-sm muted cursor-pointer select-none">
+                <input type="checkbox" class="w-4 h-4 accent-[#ff6a13]" checked /> Keep me signed in on this device
+              </label>
+            </div>
+
+            <p id="login-error" class="mt-5 text-sm font-semibold hidden" style="color:var(--danger)" role="alert"></p>
+
+            <button type="submit" id="login-btn" class="btn btn-molten w-full mt-8 py-5 text-base cut">
+              <span id="login-label">Authorize access</span> <span aria-hidden="true">→</span>
+            </button>
+
+            <div id="boot" class="hidden mt-6 font-mono text-xs space-y-1 muted"></div>
+          </form>
+
+          <p class="mt-6 text-center font-mono text-[11px] uppercase tracking-widest muted">© <span id="yr"></span> Dawistet Technology Industrial Co.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="../js/catalog.js"></script>
+  <script>
+    document.getElementById('yr').textContent = new Date().getFullYear();
+    document.getElementById('sku-count').textContent = Catalog.all().length;
+
+    // Live readouts on the visual panel
+    const temp = document.getElementById('temp');
+    const clock = document.getElementById('clock');
+    const tick = () => {
+      temp.textContent = 1600 + Math.round(Math.random() * 30);
+      clock.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    };
+    tick(); setInterval(tick, 1600);
+
+    const form = document.getElementById('login-form');
+    const err = document.getElementById('login-error');
+    const pw = form.password;
+
+    document.getElementById('peek').addEventListener('click', e => {
+      const show = pw.type === 'password';
+      pw.type = show ? 'text' : 'password';
+      e.target.textContent = show ? 'Hide' : 'Show';
+    });
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      err.classList.add('hidden');
+      const email = form.email.value.trim();
+      const msg = !/^\S+@\S+\.\S+$/.test(email) ? 'Enter a valid email address.' : !pw.value ? 'Enter your password.' : '';
+      if (msg) {
+        err.textContent = msg;
+        err.classList.remove('hidden');
+        form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake');
+        (msg.includes('email') ? form.email : pw).focus();
+        return;
+      }
+
+      // Demo: any credentials are accepted.
+      const btn = document.getElementById('login-btn');
+      btn.disabled = true;
+      btn.classList.add('glow');
+      document.getElementById('login-label').textContent = 'Authorizing…';
+      const boot = document.getElementById('boot');
+      boot.classList.remove('hidden');
+      const lines = ['> handshake ........ ok', '> verifying operator . ok', '> loading catalogue .. ok', '> ACCESS GRANTED'];
+      for (const l of lines) {
+        await new Promise(r => setTimeout(r, 260));
+        const p = document.createElement('p');
+        p.textContent = l;
+        if (l.includes('GRANTED')) p.style.color = 'var(--molten)';
+        boot.appendChild(p);
+      }
+      Admin.login(email);
+      setTimeout(() => location.href = 'products.html', 350);
+    });
+  </script>
+</body>
+</html>
