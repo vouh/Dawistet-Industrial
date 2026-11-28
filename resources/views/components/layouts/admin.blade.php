@@ -2,11 +2,12 @@
 @php
     $flash = session('status') ? ['text' => session('status'), 'kind' => 'ok'] : null;
     $newEnquiries = \App\Models\Enquiry::where('status', 'new')->count();
+    $newWebOrders = \App\Models\Order::where('source', 'website')->where('status', 'pending')->count();
     $nav = [
         ['admin.dashboard', 'Overview', '<rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/>', null],
         ['admin.products.index', 'Products', '<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>', null],
         ['admin.enquiries.index', 'Enquiries', '<path d="M4 4h16v16H4z"/><path d="M4 7l8 6 8-6"/>', $newEnquiries ?: null],
-        ['admin.orders.index', 'Orders', '<path d="M3 3h2l2.4 12h11l2-8H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/>', null],
+        ['admin.orders.index', 'Orders', '<path d="M3 3h2l2.4 12h11l2-8H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/>', $newWebOrders ?: null],
     ];
     $hour = now()->hour; // app timezone: Africa/Nairobi
     $greeting = $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good evening');

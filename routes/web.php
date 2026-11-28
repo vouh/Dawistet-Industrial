@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\EnquiryController;
+use App\Http\Controllers\OrderRequestController;
 use App\Http\Controllers\ProductController;
 use Illuminate\Support\Facades\Route;
 
@@ -9,6 +10,7 @@ use Illuminate\Support\Facades\Route;
 Route::view('/', 'pages.home')->name('home');
 Route::view('/about', 'pages.about')->name('about');
 Route::get('/products', [ProductController::class, 'index'])->name('products');
+Route::post('/orders', [OrderRequestController::class, 'store'])->middleware('throttle:5,1')->name('orders.store');
 Route::view('/services', 'pages.services')->name('services');
 Route::view('/projects', 'pages.projects')->name('projects');
 Route::get('/contact', [EnquiryController::class, 'create'])->name('contact');
