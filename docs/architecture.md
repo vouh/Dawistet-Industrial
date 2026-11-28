@@ -55,8 +55,20 @@ flowchart TB
 | Area | URLs | Who | Main features |
 | --- | --- | --- | --- |
 | **Public website** | `/`, `/about`, `/products`, `/services`, `/projects`, `/contact` | Everyone | Marketing pages, live product catalogue with category filter, quote form, WhatsApp hand-off, light/dark theme |
-| **Admin dashboard** | `/admin/*` | Signed-in admins | Overview stats, product CRUD with image upload, publish/unpublish, enquiries inbox with status tracking |
+| **Admin dashboard** | `/admin/*` | Signed-in admins | Overview stats, product CRUD with image upload, publish/unpublish, enquiries inbox, quotes (line items, VAT, print, WhatsApp) and orders (status, payments, print) |
 | **Backend core** | — | — | Routing, auth, validation, Eloquent models, storage, seeders, console commands |
+
+### Sales flow
+
+```mermaid
+flowchart LR
+    E[Enquiry<br/>new] -->|Create quote| Q[Quote Q-0001<br/>draft → sent]
+    Q -->|Print / WhatsApp| C((Customer))
+    Q -->|Accept & create order| O[Order O-0001<br/>pending → completed]
+    O -->|amount paid| P[unpaid · part-paid · paid]
+```
+
+Quotes and orders store a snapshot of the customer and their own line items, so later edits to a product's price or the enquiry never change an issued document. Totals are always recalculated on the server: line totals → subtotal → discount → VAT % → total.
 
 Old static URLs (`/about.html` etc.) permanently redirect (301) to the new ones, so existing links and search results keep working.
 
@@ -177,7 +189,5 @@ php artisan config:cache && php artisan route:cache && php artisan view:cache
 
 ## 10. Planned extensions
 
-- **Quotes & orders.** New tables and admin screens following the Enquiries pattern (migration → model → controller → Blade view).
 - **Email notifications.** Alert staff when an enquiry arrives (Laravel Mail, sent via the `jobs` queue).
 - **Cloudflare R2.** Move product images off local disk if the media library grows. Needs a new storage disk plus a small change in `Admin\ProductController`.
-- **Analytics.** Enquiry volume by interest and by month, on the admin overview.

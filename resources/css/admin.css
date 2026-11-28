@@ -101,10 +101,11 @@
     .pill { display: inline-flex; align-items: center; gap: .45rem; padding: .3rem .65rem; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; border: 1px solid var(--line); transition: border-color .2s; }
     button.pill:hover { border-color: var(--line-strong); }
     .pill::before { content: ''; width: 7px; height: 7px; border-radius: 99px; background: currentColor; }
-    .pill.published, .pill.closed { color: var(--ok); }
-    .pill.draft { color: var(--muted); }
-    .pill.new { color: var(--molten-ink); }
-    .pill.contacted, .pill.quoted { color: var(--warn); }
+    .pill.published, .pill.closed, .pill.accepted, .pill.completed, .pill.pay-paid { color: var(--ok); }
+    .pill.draft, .pill.cancelled, .pill.pay-unpaid { color: var(--muted); }
+    .pill.new, .pill.pending, .pill.sent { color: var(--molten-ink); }
+    .pill.contacted, .pill.quoted, .pill.confirmed, .pill.in_progress, .pill.pay-partial { color: var(--warn); }
+    .pill.declined { color: var(--danger); }
 
     /* Table rows */
     .row { transition: background .15s; }
