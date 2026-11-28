@@ -47,7 +47,8 @@
 }
 
 @layer components {
-    .brand-bar { background: linear-gradient(90deg, #0a2272, #0a5cd6 35%, #0f74ea 55%, #fa6400 78%, #ffb23f); }
+    /* Brand stripe — the industrial hazard stripe in Dawistet blue on navy */
+    .brand-bar { background: repeating-linear-gradient(-45deg, #0a5cd6 0 14px, #040b24 14px 28px); }
     .cut { clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%); }
 
     /* Surfaces */
