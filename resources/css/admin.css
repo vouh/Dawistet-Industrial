@@ -116,7 +116,7 @@
     .modal { position: fixed; left: 50%; top: 50%; width: min(440px, calc(100% - 32px)); transform: translate(-50%, -50%); z-index: 70; }
 
     /* Sidebar: slides in on small screens; collapsible on desktop (html.sb-collapsed) */
-    .sidebar { transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
+    .sidebar { transition: transform .3s cubic-bezier(.2, .8, .2, 1), width .3s cubic-bezier(.2, .8, .2, 1); }
     .main-wrap { transition: padding-left .3s cubic-bezier(.2, .8, .2, 1); }
     @media (max-width: 1023px) {
         .sidebar { transform: translateX(-100%); }
@@ -124,8 +124,6 @@
     }
     @media (min-width: 1024px) {
         .main-wrap { padding-left: 18rem; }
-        html.sb-collapsed .sidebar { transform: translateX(-100%); }
-        html.sb-collapsed .main-wrap { padding-left: 0; }
     }
 
     /* Dropzone */
@@ -145,3 +143,21 @@
 /* Accent text in the admin: readable Dawistet blue in both themes */
 .text-brand-400, .text-brand-300 { color: var(--brand-ink); }
 .hover\:text-brand-400:hover, .hover\:text-brand-300:hover { color: var(--brand); }
+
+/* Collapsed side panel (desktop): a narrow rail of icons. Unlayered so it beats the w-72 utility. */
+@media (min-width: 1024px) {
+    html.sb-collapsed .sidebar { width: 4.75rem; }
+    html.sb-collapsed .main-wrap { padding-left: 4.75rem; }
+    html.sb-collapsed .sidebar .sb-text,
+    html.sb-collapsed .sidebar .wordmark { display: none; }
+    html.sb-collapsed .sidebar .sb-head { padding: 1rem .5rem; justify-content: center; }
+    html.sb-collapsed .sidebar .sb-head img { height: 1.9rem; }
+    html.sb-collapsed .sidebar nav { padding-left: .5rem; padding-right: .5rem; }
+    html.sb-collapsed .sidebar .nav-item { justify-content: center; padding: .85rem 0; }
+    html.sb-collapsed .sidebar .sb-badge {
+        position: absolute; top: .3rem; right: .35rem; margin: 0; min-width: 1.15rem; height: 1.15rem; padding: 0 .3rem;
+        display: grid; place-items: center; border-radius: 99px; background: var(--brand); color: #fff; font-size: 10px; line-height: 1;
+    }
+    html.sb-collapsed .sidebar .sb-foot { padding: .75rem .5rem; }
+    html.sb-collapsed .sidebar .sb-foot .btn { justify-content: center; padding-left: 0; padding-right: 0; }
+}

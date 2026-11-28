@@ -30,34 +30,41 @@
     {{-- SIDEBAR --}}
     <aside class="sidebar fixed inset-y-0 left-0 z-50 w-72 flex flex-col panel-flat border-y-0! border-l-0!" :class="{ open: sidebarOpen }">
         <div class="brand-bar h-1.5"></div>
-        <div class="p-6 flex items-center justify-between">
+        {{-- When collapsed (html.sb-collapsed, desktop) only icons show; .sb-text parts are hidden. --}}
+        <div class="sb-head p-6 flex items-center justify-between">
             <x-logo size="sm" :href="route('admin.dashboard')" />
             <button type="button" class="icon-btn lg:hidden" @click="sidebarOpen = false" aria-label="Close menu">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
             </button>
         </div>
 
-        <nav class="flex-1 overflow-y-auto px-3" aria-label="Admin">
-            <p class="px-4 pt-4 pb-3 font-mono text-[10px] uppercase tracking-[0.3em] muted">Main menu</p>
+        <nav class="flex-1 overflow-y-auto overflow-x-hidden px-3" aria-label="Admin">
+            <p class="sb-text px-4 pt-4 pb-3 font-mono text-[10px] uppercase tracking-[0.3em] muted">Main menu</p>
             @foreach ($nav as [$route, $label, $icon, $badge])
                 @php($active = request()->routeIs(str_replace('.index', '.*', $route)))
-                <a href="{{ route($route) }}" @class(['nav-item', 'active' => $active]) @if ($active) aria-current="page" @endif>
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">{!! $icon !!}</svg>
-                    {{ $label }}
-                    @if ($badge)<span class="ml-auto font-mono text-xs text-brand-400">{{ $badge }}</span>@endif
+                <a href="{{ route($route) }}" @class(['nav-item relative', 'active' => $active]) @if ($active) aria-current="page" @endif title="{{ $label }}">
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">{!! $icon !!}</svg>
+                    <span class="sb-text">{{ $label }}</span>
+                    @if ($badge)<span class="sb-badge ml-auto font-mono text-xs text-brand-400">{{ $badge }}</span>@endif
                 </a>
             @endforeach
         </nav>
 
-        <div class="p-4 space-y-3 border-t line">
-            <a href="{{ route('home') }}" target="_blank" class="btn btn-ghost w-full justify-between">View live site <span>↗</span></a>
-            <div class="p-4 panel-2">
+        <div class="sb-foot p-4 space-y-3 border-t line">
+            <a href="{{ route('home') }}" target="_blank" class="btn btn-ghost w-full justify-between" title="View live site">
+                <span class="sb-text">View live site</span>
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>
+            </a>
+            <div class="sb-text p-4 panel-2">
                 <p class="font-mono text-[10px] uppercase tracking-[0.2em] muted">Logged in as</p>
                 <p class="mt-1 font-semibold break-all">{{ auth()->user()->email }}</p>
             </div>
             <form method="POST" action="{{ route('admin.logout') }}">
                 @csrf
-                <button type="submit" class="btn btn-ghost w-full">Sign out</button>
+                <button type="submit" class="btn btn-ghost w-full" title="Sign out">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg>
+                    <span class="sb-text">Sign out</span>
+                </button>
             </form>
         </div>
     </aside>

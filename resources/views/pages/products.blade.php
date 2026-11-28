@@ -43,7 +43,7 @@
                             @endif
                             <div class="mt-auto pt-6">
                                 <div class="flex items-center justify-between gap-4">
-                                    <span @class(['font-display font-bold text-xl', $product->price ? 'text-white' : 'text-steel-400'])>{{ $product->price_label ?? 'Price on request' }}</span>
+                                    <span class="font-display font-bold text-xl text-white">{{ $product->price_label }}</span>
                                     <a href="{{ $product->url() }}" class="shrink-0 text-sm font-bold uppercase tracking-wider text-brand-400 hover:text-brand-300 border-b-2 border-gold-400 pb-0.5 transition">Learn more <span aria-hidden="true">→</span></a>
                                 </div>
                                 <div class="mt-4 grid grid-cols-2 gap-2">
