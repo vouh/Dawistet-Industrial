@@ -5,8 +5,8 @@
 <x-layouts.admin :title="$title" section="Quotes">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-            <a href="{{ route('admin.quotes.index') }}" class="font-mono text-xs uppercase tracking-[0.3em] text-molten-500 hover:underline">← All quotes</a>
-            <h1 class="mt-2 font-display font-extrabold uppercase text-5xl sm:text-7xl leading-[.85]">{{ $editing ? $quote->reference : 'New quote' }}<span class="text-molten-500">.</span></h1>
+            <a href="{{ route('admin.quotes.index') }}" class="text-sm muted hover:text-molten-500">← All quotes</a>
+            <h2 class="mt-1 font-display font-extrabold uppercase text-3xl leading-none">{{ $editing ? $quote->reference : 'New quote' }}</h2>
             @if ($enquiry)
                 <p class="mt-2 text-sm muted">From enquiry by <a class="underline hover:text-molten-500" href="{{ route('admin.enquiries.index') }}#enquiry-{{ $enquiry->id }}">{{ $enquiry->name }}</a> — {{ $enquiry->interest }}</p>
             @endif
@@ -16,7 +16,7 @@
         @endif
     </div>
 
-    <form method="POST" action="{{ $editing ? route('admin.quotes.update', $quote) : route('admin.quotes.store') }}" class="mt-8 grid xl:grid-cols-[minmax(0,1fr)_340px] gap-6 items-start"
+    <form method="POST" action="{{ $editing ? route('admin.quotes.update', $quote) : route('admin.quotes.store') }}" class="mt-6 grid xl:grid-cols-[minmax(0,1fr)_340px] gap-6 items-start"
           x-data="documentForm(@js(['items' => $items, 'products' => $products, 'discount' => old('discount', $quote->discount), 'vat_rate' => old('vat_rate', $quote->vat_rate)]))">
         @csrf
         @if ($editing) @method('PUT') @endif

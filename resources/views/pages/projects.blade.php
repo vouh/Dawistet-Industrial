@@ -2,7 +2,7 @@
     title="Projects | Dawistet Industrial"
     description="Recent Dawistet installation projects — pizza ovens, industrial cladding, cyclones, roof ventilation and refractory linings in Kenya.">
 
-    <x-page-hero image="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=2000&q=80" kicker="Projects" height="min-h-[70svh]" glow :grid="false">
+    <x-page-hero image="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=2000&q=80" kicker="Projects" height="min-h-[70svh]" glow>
         Proof in<br /><span class="text-molten-500">the field.</span>
     </x-page-hero>
 

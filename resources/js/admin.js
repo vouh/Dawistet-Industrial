@@ -15,6 +15,24 @@ Alpine.data('adminShell', (flash = null) => ({
     toggleTheme() {
         this.dark = toggleTheme();
     },
+    // Desktop: collapse/expand the side panel (remembered). Phones: open the slide-in menu.
+    toggleSidebar() {
+        if (!window.matchMedia('(min-width: 1024px)').matches) {
+            this.sidebarOpen = true;
+            return;
+        }
+        const collapsed = document.documentElement.classList.toggle('sb-collapsed');
+        try { localStorage.setItem('dawistet_sidebar', collapsed ? 'collapsed' : 'open'); } catch (e) { /* storage blocked */ }
+    },
+    // Press "/" anywhere (outside a field) to jump to the search box.
+    focusSearch(e) {
+        if (e.key !== '/' || e.target.closest('input, textarea, select, [contenteditable]')) return;
+        const box = this.$refs.search;
+        if (box && box.offsetParent !== null) {
+            e.preventDefault();
+            box.focus();
+        }
+    },
     notify(text, kind = 'ok') {
         this.toast = { show: true, text, kind };
         clearTimeout(this.timer);

@@ -1,10 +1,5 @@
 <x-layouts.admin title="Overview" section="Overview">
-    <div>
-        <p class="font-mono text-xs uppercase tracking-[0.3em] text-molten-500">// Control room</p>
-        <h1 class="mt-2 font-display font-extrabold uppercase text-6xl sm:text-8xl leading-[.85]">Overview<span class="text-molten-500">.</span></h1>
-    </div>
-
-    <div class="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-px border line" style="background:var(--line)">
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-px border line" style="background:var(--line)">
         <a href="{{ route('admin.products.index') }}" class="p-5 hover:opacity-90" style="background:var(--panel)">
             <p class="font-mono text-[10px] uppercase tracking-widest muted">Products</p>
             <p class="font-display font-extrabold text-5xl mt-1">{{ $stats['products'] }}</p>

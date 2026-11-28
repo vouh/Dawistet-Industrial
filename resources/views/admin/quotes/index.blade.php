@@ -1,13 +1,5 @@
 <x-layouts.admin title="Quotes" section="Quotes">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
-        <div>
-            <p class="font-mono text-xs uppercase tracking-[0.3em] text-molten-500">// Quotations</p>
-            <h1 class="mt-2 font-display font-extrabold uppercase text-6xl sm:text-8xl leading-[.85]">Quotes<span class="text-molten-500">.</span></h1>
-        </div>
-        <a href="{{ route('admin.quotes.create') }}" class="btn btn-molten cut px-7 py-4 text-sm self-start sm:self-auto">+ New quote</a>
-    </div>
-
-    <form method="GET" class="mt-8 flex flex-col lg:flex-row gap-3 lg:items-center">
+    <form method="GET" class="flex flex-col lg:flex-row gap-3 lg:items-center">
         @if ($status)<input type="hidden" name="status" value="{{ $status->value }}" />@endif
         <input name="q" value="{{ $q }}" type="search" class="a-field lg:max-w-sm" placeholder="Search reference or customer…" />
         <nav class="flex gap-2 overflow-x-auto pb-1" aria-label="Status">
@@ -16,6 +8,7 @@
                 <a href="{{ route('admin.quotes.index', array_filter(['status' => $case->value, 'q' => $q])) }}" class="chip" aria-current="{{ $status === $case ? 'true' : 'false' }}">{{ $case->label() }} · {{ $counts[$case->value] ?? 0 }}</a>
             @endforeach
         </nav>
+        <a href="{{ route('admin.quotes.create') }}" class="btn btn-molten cut px-6 py-3 text-sm lg:ml-auto self-start lg:self-auto shrink-0">+ New quote</a>
     </form>
 
     <div class="mt-4 panel overflow-hidden">

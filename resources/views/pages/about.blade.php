@@ -31,7 +31,7 @@
     </section>
 
     {{-- PRODUCT RANGE + STATS --}}
-    <section class="bg-ink-900 py-28 sm:py-36 grid-bg cut-top">
+    <section class="bg-ink-900 py-28 sm:py-36 cut-top">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-14">
             <div class="lg:col-span-5">
                 <p class="reveal font-mono text-xs uppercase tracking-mega text-molten-500">// Our product range</p>
