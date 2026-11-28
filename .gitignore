@@ -21,3 +21,5 @@
 __pycache__/
 _ide_helper.php
 Thumbs.db
+env.local
+*.local
