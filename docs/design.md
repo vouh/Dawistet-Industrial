@@ -31,7 +31,7 @@ Where the rules live in code:
 | File | Size | Use |
 | --- | --- | --- |
 | `logo.png` | 1672 × 941, transparent | Master artwork. Don't load directly on pages (≈950 KB) |
-| `logo-mark-200.png` | 200 × 107 | Header, footer, admin sidebar, printed documents |
+| `logo-mark-200.png` | 200 × 107 | Header, mobile menu, admin sidebar, printed documents |
 | `logo-mark-420.png` | 420 × 225 | Admin login, large placements |
 | `favicon.ico`, `favicon-32.png` | 16–48 px | Browser tab |
 | `apple-touch-icon.png` | 180 × 180, white background | Phone home screen |
@@ -49,7 +49,7 @@ The full logo is the **mark** with the **name** to its right, set as real text s
 Use the component instead of rebuilding it:
 
 ```blade
-<x-logo />                                        {{-- header / footer --}}
+<x-logo />                                        {{-- header, mobile menu --}}
 <x-logo size="sm" :href="route('admin.dashboard')" />  {{-- compact --}}
 ```
 
@@ -186,7 +186,7 @@ Arrows (→) follow the label. Angled corner (`.cut-corner-sm`) on primary site 
 - Vertical rhythm: `py-28 sm:py-36` for main sections, `max-w-7xl mx-auto px-4 sm:px-6` container.
 - Alternate between page and alternate-section backgrounds; separate with angled cuts (`.cut-top`, `.cut-bottom`).
 - Each page ends with the **blue band** (`<x-cta>`).
-- The footer is always navy (`keep-dark`) and starts with the brand bar.
+- The footer is always navy (`keep-dark`), starts with the brand bar, and has no logo (the giant outlined "DAWISTET" closes the page instead).
 
 ### Header
 - White and translucent (light theme) with a blur when scrolling. Logo lockup on the left, nav in the centre, theme toggle and primary "Request quote" button on the right.
