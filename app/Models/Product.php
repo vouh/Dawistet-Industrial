@@ -83,10 +83,4 @@ class Product extends Model
             ? static::published()->find(old('product_id'))?->only(['id', 'name', 'price_label'])
             : null;
     }
-
-    /** Highest °C rating mentioned in a spec badge, e.g. "1750°C" → 1750. */
-    public function peakTemperature(): ?int
-    {
-        return preg_match('/(\d{3,4})\s*°C/u', (string) $this->spec, $m) ? (int) $m[1] : null;
-    }
 }
