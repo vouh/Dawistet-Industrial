@@ -29,15 +29,9 @@
 
     {{-- SIDEBAR --}}
     <aside class="sidebar fixed inset-y-0 left-0 z-50 w-72 flex flex-col panel-flat border-y-0! border-l-0!" :class="{ open: sidebarOpen }">
-        <div class="hazard h-1.5"></div>
+        <div class="brand-bar h-1.5"></div>
         <div class="p-6 flex items-center justify-between">
-            <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3">
-                <span class="grid place-items-center w-11 h-11 bg-molten-500 text-ink-950 font-display font-extrabold text-2xl cut">D</span>
-                <span class="leading-none">
-                    <span class="block font-mono text-[10px] tracking-[0.3em] uppercase muted">Admin panel</span>
-                    <span class="block font-display font-extrabold text-2xl uppercase mt-1">Dawistet<span class="text-molten-500">.</span></span>
-                </span>
-            </a>
+            <x-logo size="sm" :href="route('admin.dashboard')" />
             <button type="button" class="icon-btn lg:hidden" @click="sidebarOpen = false" aria-label="Close menu">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
             </button>
@@ -50,7 +44,7 @@
                 <a href="{{ route($route) }}" @class(['nav-item', 'active' => $active]) @if ($active) aria-current="page" @endif>
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">{!! $icon !!}</svg>
                     {{ $label }}
-                    @if ($badge)<span class="ml-auto font-mono text-xs text-molten-500">{{ $badge }}</span>@endif
+                    @if ($badge)<span class="ml-auto font-mono text-xs text-brand-400">{{ $badge }}</span>@endif
                 </a>
             @endforeach
         </nav>
@@ -77,7 +71,7 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M9 4v16"/></svg>
                 </button>
                 <div class="min-w-0">
-                    <p class="font-display font-extrabold uppercase text-xl sm:text-2xl leading-none truncate">{{ $greeting }}, <span class="text-molten-500">{{ $firstName }}</span></p>
+                    <p class="font-display font-extrabold uppercase text-xl sm:text-2xl leading-none truncate">{{ $greeting }}, <span class="text-brand-400">{{ $firstName }}</span></p>
                     <h1 class="mt-1 font-mono text-[11px] uppercase tracking-widest muted truncate">{{ $section }}</h1>
                 </div>
 
@@ -111,7 +105,7 @@
          x-transition:enter="transition duration-300 ease-out" x-transition:enter-start="translate-y-full opacity-0"
          x-transition:leave="transition duration-200" x-transition:leave-end="translate-y-full opacity-0">
         <div class="panel flex items-center gap-3 px-5 py-4 min-w-[260px]" role="status" aria-live="polite">
-            <span class="w-2.5 h-2.5 rounded-full" :style="`background:var(--${toast.kind === 'error' ? 'danger' : toast.kind === 'ok' ? 'ok' : 'molten'})`"></span>
+            <span class="w-2.5 h-2.5 rounded-full" :style="`background:var(--${toast.kind === 'error' ? 'danger' : toast.kind === 'ok' ? 'ok' : 'brand'})`"></span>
             <p class="font-semibold" x-text="toast.text"></p>
         </div>
     </div>

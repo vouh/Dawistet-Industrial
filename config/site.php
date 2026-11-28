@@ -4,7 +4,7 @@
 
 return [
 
-    'company' => 'Dawistet Technology Industrial Company',
+    'company' => 'Dawistet Technology Industrial Limited',
     'phone' => '0755 522 218',
     'phone_intl' => '254755522218',
     'email' => 'dawitettechnologyindustrial@gmail.com',

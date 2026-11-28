@@ -39,7 +39,7 @@ flowchart TB
 | Layer | Technology | Role |
 | --- | --- | --- |
 | Markup & templates | HTML5 in **Blade** | Layouts, components and pages rendered on the server |
-| Styling | **Tailwind CSS 4** (`@tailwindcss/vite`) | Utility classes plus brand tokens in `resources/css/theme.css` |
+| Styling | **Tailwind CSS 4** (`@tailwindcss/vite`) | Utility classes plus brand tokens in `resources/css/theme.css`; rules in `docs/design.md` |
 | Interactivity | **Alpine.js 3** + vanilla JS | Mobile menu, product tabs, admin drawer/modals, toasts, theme toggle |
 | Asset build | **Vite 8** + `laravel-vite-plugin` | Compiles CSS/JS into `public/build` with hashed filenames |
 | Language | **PHP 8.3+** | Composer platform pinned to 8.3 to match Hostinger |

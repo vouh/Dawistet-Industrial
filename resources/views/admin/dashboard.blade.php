@@ -12,7 +12,7 @@
             <p class="font-mono text-[10px] uppercase tracking-widest muted">Enquiries</p>
             <p class="font-display font-extrabold text-5xl mt-1">{{ $stats['enquiries'] }}</p>
         </a>
-        <a href="{{ route('admin.enquiries.index', ['status' => 'new']) }}" class="p-5 bg-molten-500 text-ink-950 hover:bg-molten-400">
+        <a href="{{ route('admin.enquiries.index', ['status' => 'new']) }}" class="p-5 bg-brand-600 text-white hover:bg-brand-700">
             <p class="font-mono text-[10px] uppercase tracking-widest">New — needs reply</p>
             <p class="font-display font-extrabold text-5xl mt-1">{{ $stats['new'] }}</p>
         </a>
@@ -38,7 +38,7 @@
 
     <div class="mt-10 flex items-end justify-between gap-4">
         <h2 class="font-display font-extrabold uppercase text-3xl">Latest enquiries</h2>
-        <a href="{{ route('admin.enquiries.index') }}" class="font-mono text-xs uppercase tracking-widest muted hover:text-molten-500">View all →</a>
+        <a href="{{ route('admin.enquiries.index') }}" class="font-mono text-xs uppercase tracking-widest muted hover:text-brand-400">View all →</a>
     </div>
     <div class="mt-4 panel overflow-hidden">
         @forelse ($recent as $enquiry)

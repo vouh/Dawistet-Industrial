@@ -1,21 +1,43 @@
-/* Brand tokens shared by the public site and the admin (Tailwind v4 theme). */
+/* Brand tokens shared by the public site and the admin (Tailwind v4 theme).
+   Colours are sampled from the Dawistet logo — see docs/design.md. */
 @theme {
-    --color-ink-950: #07090c;
-    --color-ink-900: #0b0f14;
-    --color-ink-800: #121821;
-    --color-ink-700: #1a2230;
-    --color-ink-600: #27313f;
-    --color-steel-400: #8a96a8;
-    --color-steel-300: #aab4c3;
-    --color-steel-200: #cfd6e0;
-    --color-molten-600: #e2560c;
-    --color-molten-500: #ff6a13;
-    --color-molten-400: #ff8a3d;
-    --color-molten-300: #ffb07a;
-    --color-brand-green: #2f7a3b;
+    /* Dawistet Blue — the "D", wordmark and circuit lines */
+    --color-brand-50: #eef5ff;
+    --color-brand-100: #d9e9ff;
+    --color-brand-200: #b3d3ff;
+    --color-brand-300: #7cb6ff;
+    --color-brand-400: #3d93f5;
+    --color-brand-500: #0f74ea;
+    --color-brand-600: #0a5cd6;
+    --color-brand-700: #0a46b8;
+    --color-brand-800: #0a3394;
+    --color-brand-900: #0a2272;
+    --color-brand-950: #061547;
+    --color-brand-cyan: #12b5f5;
 
-    --font-display: 'Barlow Condensed', system-ui, sans-serif;
-    --font-sans: Barlow, system-ui, sans-serif;
+    /* Swoosh Gold — ACCENT ONLY (thin rules, underlines, small badges, glows). Never large fills. */
+    --color-gold-300: #ffd27a;
+    --color-gold-400: #ffb23f;
+    --color-gold-500: #fa8c1e;
+    --color-gold-600: #fa6400;
+
+    /* Navy surfaces — dark mode and dark photo sections */
+    --color-ink-950: #040b24;
+    --color-ink-900: #071434;
+    --color-ink-800: #0c1d48;
+    --color-ink-700: #13285c;
+    --color-ink-600: #1e3772;
+
+    /* Muted text on navy */
+    --color-steel-400: #8fa3c7;
+    --color-steel-300: #b3c2dd;
+    --color-steel-200: #d5deee;
+
+    /* Gear charcoal */
+    --color-charcoal: #2a2c36;
+
+    --font-display: Montserrat, system-ui, sans-serif;
+    --font-sans: Inter, system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
     --tracking-mega: 0.32em;
@@ -32,4 +54,20 @@
     [x-cloak] {
         display: none !important;
     }
+}
+
+/* Logo lockup: mark + DAWISTET / TECHNOLOGY / INDUSTRIAL LIMITED (see components/logo.blade.php) */
+@layer components {
+    .wordmark { display: block; line-height: 1; font-family: var(--font-display); text-transform: uppercase; }
+    .wordmark-name { font-weight: 900; letter-spacing: .01em; background: linear-gradient(180deg, #7cb6ff, #3d93f5 55%, #0f74ea); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .wordmark-tech { display: flex; align-items: center; gap: .35em; font-weight: 800; letter-spacing: .04em; color: #fff; }
+    .wordmark-tech::before, .wordmark-tech::after { content: ''; height: 2px; flex: 0 0 .9em; background: var(--color-gold-600); }
+    .wordmark-ltd { font-weight: 600; letter-spacing: .28em; color: var(--color-brand-300); }
+    html.light .wordmark-name { background-image: linear-gradient(180deg, #0f74ea, #0a46b8 55%, #0a2272); }
+    html.light .wordmark-tech { color: #111522; }
+    html.light .wordmark-ltd { color: var(--color-brand-700); }
+    /* Inside always-dark areas (photo heroes) keep the dark-background colours */
+    html.light .keep-dark .wordmark-name { background-image: linear-gradient(180deg, #7cb6ff, #3d93f5 55%, #0f74ea); }
+    html.light .keep-dark .wordmark-tech { color: #fff; }
+    html.light .keep-dark .wordmark-ltd { color: var(--color-brand-300); }
 }

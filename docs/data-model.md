@@ -96,7 +96,7 @@ erDiagram
 | `uses` | varchar(255) | yes | "Typical applications", separated by `·` |
 | `price` | int unsigned | yes | Whole Kenyan shillings. `null` shows "Price on request" |
 | `status` | varchar(16), indexed | no | `published` (on the site) or `draft` (admin only). Default `published` |
-| `is_hot` | boolean | no | Shows the spec badge in molten orange. Default `false` |
+| `is_hot` | boolean | no | Shows the spec badge in gold. Default `false` |
 | `image` | varchar(255) | yes | `https://…` external URL, or a path on the `public` disk such as `products/abc.jpg` |
 | `sort_order` | int unsigned | no | Display order; new products go to the end |
 | `created_at`, `updated_at` | timestamp | yes | |

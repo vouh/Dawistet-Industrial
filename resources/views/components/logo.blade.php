@@ -1,12 +1,16 @@
-<a href="{{ route('home') }}" class="flex items-center gap-3 group" aria-label="Dawistet Industrial home">
-    <span class="relative grid place-items-center w-11 h-11 bg-molten-500 text-ink-950 cut-corner-sm">
-        <svg viewBox="0 0 24 24" class="w-6 h-6" fill="currentColor" aria-hidden="true">
-            <path d="M12 2l1.6 2.3 2.7-.6.4 2.8 2.6 1-.9 2.6 1.9 2-1.9 2 .9 2.6-2.6 1-.4 2.8-2.7-.6L12 22l-1.6-2.3-2.7.6-.4-2.8-2.6-1 .9-2.6L3.7 12l1.9-2-.9-2.6 2.6-1 .4-2.8 2.7.6z" opacity=".25"/>
-            <path d="M7 16V8h3.2c2.6 0 4.3 1.6 4.3 4s-1.7 4-4.3 4zm2-1.8h1.1c1.4 0 2.3-.9 2.3-2.2s-.9-2.2-2.3-2.2H9z"/>
-        </svg>
-    </span>
+{{-- Dawistet logo lockup: the "D" mark plus the three-line name from the logo artwork.
+     size: "md" (header, footer) or "sm" (compact). --}}
+@props(['size' => 'md', 'href' => null])
+@php
+    $s = $size === 'sm'
+        ? ['img' => 'h-8', 'name' => 'text-[17px]', 'tech' => 'text-[8.5px] mt-[3px]', 'ltd' => 'text-[6px] mt-[3px]']
+        : ['img' => 'h-11', 'name' => 'text-[23px]', 'tech' => 'text-[11px] mt-1', 'ltd' => 'text-[7.5px] mt-1'];
+@endphp
+<a href="{{ $href ?? route('home') }}" {{ $attributes->merge(['class' => 'flex items-center gap-2.5 shrink-0']) }} aria-label="Dawistet Technology Industrial Limited — home">
+    <img src="{{ asset('images/logo-mark-200.png') }}" alt="" class="{{ $s['img'] }} w-auto" width="200" height="107" />
     <span class="leading-none">
-        <span class="block font-display font-extrabold text-2xl tracking-wide text-white uppercase">Dawistet</span>
-        <span class="block font-mono text-[10px] tracking-mega text-steel-400 uppercase mt-1">Industrial Co.</span>
+        <span class="wordmark wordmark-name {{ $s['name'] }}">Dawistet</span>
+        <span class="wordmark wordmark-tech {{ $s['tech'] }}">Technology</span>
+        <span class="wordmark wordmark-ltd {{ $s['ltd'] }}">Industrial Limited</span>
     </span>
 </a>

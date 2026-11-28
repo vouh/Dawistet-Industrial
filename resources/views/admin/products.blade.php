@@ -26,7 +26,7 @@
          @keydown.escape.window="escape()">
 
         <div class="flex justify-end">
-            <button type="button" @click="open()" class="btn btn-molten cut px-7 py-4 text-sm">
+            <button type="button" @click="open()" class="btn btn-primary cut px-7 py-4 text-sm">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
                 Add product
             </button>
@@ -37,7 +37,7 @@
             <div class="p-5" style="background:var(--panel)"><p class="font-mono text-[10px] uppercase tracking-widest muted">Total products</p><p class="font-display font-extrabold text-5xl mt-1">{{ $stats['total'] }}</p></div>
             <div class="p-5" style="background:var(--panel)"><p class="font-mono text-[10px] uppercase tracking-widest muted">Published</p><p class="font-display font-extrabold text-5xl mt-1" style="color:var(--ok)">{{ $stats['published'] }}</p></div>
             <div class="p-5" style="background:var(--panel)"><p class="font-mono text-[10px] uppercase tracking-widest muted">Drafts</p><p class="font-display font-extrabold text-5xl mt-1">{{ $stats['total'] - $stats['published'] }}</p></div>
-            <div class="p-5 bg-molten-500 text-ink-950"><p class="font-mono text-[10px] uppercase tracking-widest">Peak rating listed</p><p class="font-display font-extrabold text-5xl mt-1">{{ $stats['peak'] ? $stats['peak'].'°C' : '—' }}</p></div>
+            <div class="p-5 bg-brand-600 text-white"><p class="font-mono text-[10px] uppercase tracking-widest">Peak rating listed</p><p class="font-display font-extrabold text-5xl mt-1">{{ $stats['peak'] ? $stats['peak'].'°C' : '—' }}</p></div>
         </div>
 
         {{-- Toolbar (filters live in the URL) --}}
@@ -81,7 +81,7 @@
                         </div>
                         <div class="min-w-0">
                             <p class="font-display font-bold uppercase text-xl leading-tight truncate">{{ $product->name }}</p>
-                            <p class="text-sm muted truncate">@if ($product->spec)<span @class(['text-molten-500 font-semibold' => $product->is_hot])>{{ $product->spec }}</span> · @endif{{ $product->uses ?: $product->description }}</p>
+                            <p class="text-sm muted truncate">@if ($product->spec)<span @class(['text-brand-400 font-semibold' => $product->is_hot])>{{ $product->spec }}</span> · @endif{{ $product->uses ?: $product->description }}</p>
                         </div>
                     </div>
                     <span class="hidden md:block text-sm font-semibold">{{ $product->category->label() }}</span>
@@ -119,10 +119,10 @@
         <aside x-show="drawer" x-cloak class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title"
                x-transition:enter="transition duration-300 ease-out" x-transition:enter-start="translate-x-full"
                x-transition:leave="transition duration-200 ease-in" x-transition:leave-end="translate-x-full">
-            <div class="hazard h-1.5"></div>
+            <div class="brand-bar h-1.5"></div>
             <div class="flex items-center justify-between px-6 py-5 border-b line">
                 <div>
-                    <p class="font-mono text-[10px] uppercase tracking-[0.3em] text-molten-500" x-text="editing ? `ID ${editing.id}` : 'New entry'"></p>
+                    <p class="font-mono text-[10px] uppercase tracking-[0.3em] text-brand-400" x-text="editing ? `ID ${editing.id}` : 'New entry'"></p>
                     <h2 id="drawer-title" class="font-display font-extrabold uppercase text-3xl leading-none mt-1" x-text="editing ? 'Edit product' : 'Add product'"></h2>
                 </div>
                 <button type="button" class="icon-btn" @click="close()" aria-label="Close">
@@ -148,7 +148,7 @@
                          @drop.prevent="dragging = false; pickFile($event.dataTransfer.files[0])">
                         <img x-show="preview" :src="preview" alt="" class="absolute inset-0 w-full h-full object-cover" />
                         <div x-show="!preview" class="text-center px-6">
-                            <svg class="w-9 h-9 mx-auto text-molten-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+                            <svg class="w-9 h-9 mx-auto text-brand-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
                             <p class="mt-3 font-semibold">Drop an image or click to upload</p>
                             <p class="text-sm muted">JPG, PNG or WebP — up to 4 MB</p>
                         </div>
@@ -212,14 +212,14 @@
                 </div>
 
                 <label class="flex items-center gap-3 p-4 border line cursor-pointer select-none">
-                    <input type="checkbox" name="is_hot" value="1" x-model="form.is_hot" class="w-4 h-4 accent-[#ff6a13]" />
-                    <span><span class="font-semibold">High-temperature highlight</span><span class="block text-sm muted">Shows the spec badge in molten orange on the site.</span></span>
+                    <input type="checkbox" name="is_hot" value="1" x-model="form.is_hot" class="w-4 h-4 accent-[#0a5cd6]" />
+                    <span><span class="font-semibold">High-temperature highlight</span><span class="block text-sm muted">Shows the spec badge in gold on the site.</span></span>
                 </label>
             </form>
 
             <div class="px-6 py-4 border-t line flex gap-3">
                 <button type="button" class="btn btn-ghost flex-1" @click="close()">Cancel</button>
-                <button type="submit" form="product-form" class="btn btn-molten flex-[2] cut" x-text="editing ? 'Save changes' : 'Add product'"></button>
+                <button type="submit" form="product-form" class="btn btn-primary flex-[2] cut" x-text="editing ? 'Save changes' : 'Add product'"></button>
             </div>
         </aside>
 

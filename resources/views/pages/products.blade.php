@@ -7,8 +7,8 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6">
             <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
                 <div>
-                    <p class="font-mono text-xs uppercase tracking-mega text-molten-500">// Browse by category</p>
-                    <h1 class="mt-4 font-display font-extrabold uppercase text-5xl sm:text-6xl leading-[.9] text-white">Our product range</h1>
+                    <p class="font-mono text-xs uppercase tracking-mega text-brand-400">// Browse by category</p>
+                    <h1 class="mt-4 font-display font-extrabold uppercase text-4xl sm:text-5xl leading-[1] text-white">Our product range</h1>
                 </div>
                 <div class="flex flex-wrap gap-2" role="tablist" aria-label="Filter products">
                     @foreach (['all' => 'All'] + collect($categories)->mapWithKeys(fn ($c) => [$c->value => $c->shortLabel()])->all() as $value => $label)
@@ -20,19 +20,19 @@
 
             <div class="mt-14 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 @forelse ($products as $product)
-                    <article x-show="shows('{{ $product->category->value }}')" class="group relative flex flex-col bg-ink-900 border border-white/10 hover:border-molten-500 transition">
+                    <article x-show="shows('{{ $product->category->value }}')" class="group relative flex flex-col bg-ink-900 border border-white/10 hover:border-brand-500 transition">
                         <div class="keep-dark zoom relative aspect-[4/3] overflow-hidden bg-ink-800 img-fallback">
-                            <span class="absolute inset-0 grid place-items-center font-display font-extrabold uppercase text-5xl text-white/10 text-center px-4 leading-none" aria-hidden="true">{{ $product->name }}</span>
+                            <span class="absolute inset-0 grid place-items-center font-display font-extrabold uppercase text-3xl sm:text-5xl text-white/10 text-center px-4 leading-none" aria-hidden="true">{{ $product->name }}</span>
                             @if ($product->image_url)
                                 <img src="{{ $product->image_url }}" alt="{{ $product->name }}" class="relative img-cover" loading="lazy" />
                             @endif
                             <span class="absolute top-4 left-4 bg-ink-950/80 backdrop-blur px-3 py-1 font-mono text-[11px] uppercase tracking-widest text-steel-200">{{ $product->category->badge() }}</span>
                             @if ($product->spec)
-                                <span @class(['absolute top-4 right-4 px-3 py-1 font-mono text-[11px] uppercase tracking-widest', 'bg-molten-500 text-ink-950 font-semibold' => $product->is_hot, 'bg-white/10 text-white backdrop-blur' => ! $product->is_hot])>{{ $product->spec }}</span>
+                                <span @class(['absolute top-4 right-4 px-3 py-1 font-mono text-[11px] uppercase tracking-widest', 'bg-gold-400 text-brand-950 font-semibold' => $product->is_hot, 'bg-white/10 text-white backdrop-blur' => ! $product->is_hot])>{{ $product->spec }}</span>
                             @endif
                         </div>
                         <div class="flex-1 flex flex-col p-7">
-                            <span class="font-mono text-xs text-molten-500">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
+                            <span class="font-mono text-xs text-brand-400">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
                             <h3 class="mt-1 font-display font-extrabold uppercase text-3xl text-white">{{ $product->name }}</h3>
                             <p class="mt-3 text-steel-300 leading-relaxed">{{ $product->description }}</p>
                             @if ($product->uses)
@@ -40,7 +40,7 @@
                             @endif
                             <div class="mt-auto pt-6 flex items-center justify-between gap-4">
                                 <span @class(['font-display font-bold text-xl', $product->price ? 'text-white' : 'text-steel-400'])>{{ $product->price_label ?? 'Price on request' }}</span>
-                                <a href="{{ route('contact', ['product' => $product->name]) }}#quote" class="inline-flex items-center gap-3 border border-white/15 group-hover:bg-molten-500 group-hover:border-molten-500 group-hover:text-ink-950 text-white px-5 py-3 font-bold uppercase tracking-wider text-sm transition">Enquire <span>→</span></a>
+                                <a href="{{ route('contact', ['product' => $product->name]) }}#quote" class="inline-flex items-center gap-3 border border-white/15 group-hover:bg-brand-600 group-hover:border-brand-600 group-hover:text-brand-50 text-white px-5 py-3 font-bold uppercase tracking-wider text-sm transition">Enquire <span>→</span></a>
                             </div>
                         </div>
                     </article>

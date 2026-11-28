@@ -1,15 +1,19 @@
-{{-- Apply the saved theme before first paint (default: dark). Shared with /admin. --}}
+{{-- Apply the saved theme before first paint (default: light, matching the logo). Shared with /admin. --}}
 <script>
     (function () {
         let t = null;
         try { t = localStorage.getItem('dawistet_theme'); } catch (e) { /* storage blocked */ }
-        const dark = t ? t === 'dark' : true;
+        const dark = t === 'dark';
         const root = document.documentElement;
         root.classList.toggle('dark', dark);
         root.classList.toggle('light', !dark);
         root.classList.add('js');
     })();
 </script>
+<meta name="theme-color" content="#0a46b8" />
+<link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any" />
+<link rel="icon" type="image/png" href="{{ asset('images/favicon-32.png') }}" sizes="32x32" />
+<link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />

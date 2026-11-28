@@ -3,7 +3,7 @@
     description="Recent Dawistet installation projects — pizza ovens, industrial cladding, cyclones, roof ventilation and refractory linings in Kenya.">
 
     <x-page-hero image="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=2000&q=80" kicker="Projects" height="min-h-[70svh]" glow>
-        Proof in<br /><span class="text-molten-500">the field.</span>
+        Proof in<br /><span class="text-brand-400">the field.</span>
     </x-page-hero>
 
     <section class="py-24 sm:py-32">
@@ -18,7 +18,7 @@
                         <img src="{{ $project['image'] }}" alt="{{ $project['alt'] }}" class="relative img-cover" loading="lazy" />
                         <div class="absolute inset-0 bg-linear-to-t from-ink-950 via-transparent to-transparent"></div>
                         <figcaption @class(['absolute bottom-0 inset-x-0', $large ? 'p-7' : 'p-6'])>
-                            <span class="font-mono text-[11px] uppercase tracking-widest text-molten-400">{{ $project['tag'] }}</span>
+                            <span class="font-mono text-[11px] uppercase tracking-widest text-brand-300">{{ $project['tag'] }}</span>
                             <h2 @class(['font-display font-extrabold uppercase text-white mt-1', $large ? 'text-4xl' : 'text-3xl'])>{{ $project['title'] }}</h2>
                             @isset($project['text'])
                                 <p class="text-steel-300 mt-1">{{ $project['text'] }}</p>

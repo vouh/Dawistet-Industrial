@@ -29,7 +29,7 @@
                 <section class="panel overflow-hidden">
                     <div class="flex items-center justify-between px-5 py-3 border-b line panel-2">
                         <h2 class="font-display font-extrabold uppercase text-xl">{{ $label }} <span class="muted text-base">· {{ $results[$key]->count() }}</span></h2>
-                        <a href="{{ $moreUrl }}" class="text-sm muted hover:text-molten-500">Open {{ strtolower($label) }} →</a>
+                        <a href="{{ $moreUrl }}" class="text-sm muted hover:text-brand-400">Open {{ strtolower($label) }} →</a>
                     </div>
                     @foreach ($results[$key] as $item)
                         @switch($key)
