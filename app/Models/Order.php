@@ -15,10 +15,15 @@ class Order extends Model
 
     protected $fillable = [
         'customer_name', 'company', 'phone', 'email', 'notes',
-        'discount', 'vat_rate', 'status', 'amount_paid', 'due_date',
+        'discount', 'vat_rate', 'status', 'amount_paid', 'due_date', 'source',
     ];
 
-    protected $attributes = ['status' => 'pending'];
+    protected $attributes = ['status' => 'pending', 'source' => 'admin'];
+
+    public function isFromWebsite(): bool
+    {
+        return $this->source === 'website';
+    }
 
     protected function casts(): array
     {

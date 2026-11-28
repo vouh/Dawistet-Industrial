@@ -34,6 +34,27 @@ Alpine.data('productFilter', (categories) => ({
     },
 }));
 
+// Products page "Order" button: a centred order form for the chosen product.
+// `reopen` brings the form back (with errors) after a failed submit.
+Alpine.data('orderForm', (reopen = null) => ({
+    product: null,
+    lastFocus: null,
+    init() {
+        if (reopen) this.open(reopen);
+        this.$watch('product', p => (document.body.style.overflow = p ? 'hidden' : ''));
+    },
+    open(product) {
+        this.lastFocus = document.activeElement;
+        this.product = product;
+        this.$nextTick(() => this.$refs.first?.focus());
+    },
+    close() {
+        if (!this.product) return;
+        this.product = null;
+        this.lastFocus?.focus();
+    },
+}));
+
 Alpine.start();
 
 function initReveal() {

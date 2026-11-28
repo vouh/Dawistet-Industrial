@@ -10,6 +10,7 @@
         </div>
         @if ($editing)
             <div class="flex gap-2">
+                @if ($order->isFromWebsite())<span class="pill sent">Website order</span>@endif
                 <span class="pill {{ $order->status->value }}">{{ $order->status->label() }}</span>
                 <span class="pill pay-{{ $order->paymentStatus() }}">{{ $order->paymentStatus() === 'partial' ? 'Part-paid' : ucfirst($order->paymentStatus()) }}</span>
             </div>

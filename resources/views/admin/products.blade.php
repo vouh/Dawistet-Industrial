@@ -113,11 +113,11 @@
 
         <p class="mt-4 font-mono text-[11px] uppercase tracking-widest muted">Showing {{ $products->count() }} of {{ $stats['total'] }}</p>
 
-        {{-- EDITOR DRAWER --}}
+        {{-- PRODUCT DETAILS (centred card) --}}
         <div x-show="drawer" x-cloak x-transition.opacity class="overlay" @click="close()"></div>
-        <aside x-show="drawer" x-cloak class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title"
-               x-transition:enter="transition duration-300 ease-out" x-transition:enter-start="translate-x-full"
-               x-transition:leave="transition duration-200 ease-in" x-transition:leave-end="translate-x-full">
+        <aside x-show="drawer" x-cloak class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="drawer-title"
+               x-transition:enter="transition duration-200 ease-out" x-transition:enter-start="opacity-0 scale-95"
+               x-transition:leave="transition duration-150 ease-in" x-transition:leave-end="opacity-0 scale-95">
             <div class="brand-bar h-1.5"></div>
             <div class="flex items-center justify-between px-6 py-5 border-b line">
                 <div>
@@ -129,7 +129,7 @@
                 </button>
             </div>
 
-            <form id="product-form" method="POST" :action="action" enctype="multipart/form-data" class="flex-1 overflow-y-auto px-6 py-6 space-y-5">
+            <form id="product-form" method="POST" :action="action" enctype="multipart/form-data" class="flex-1 min-h-0 overflow-y-auto px-6 py-6 space-y-5">
                 @csrf
                 <input type="hidden" name="_method" value="PUT" :disabled="!editing" />
                 <input type="hidden" name="_product_id" :value="editing?.id ?? ''" />
@@ -142,7 +142,7 @@
                 {{-- Image --}}
                 <div>
                     <span class="a-label">Product image</span>
-                    <div class="dropzone relative aspect-[16/10] grid place-items-center overflow-hidden cursor-pointer" :class="{ drag: dragging }"
+                    <div class="dropzone relative aspect-[2/1] grid place-items-center overflow-hidden cursor-pointer" :class="{ drag: dragging }"
                          @click="$refs.file.click()" @dragover.prevent="dragging = true" @dragleave="dragging = false"
                          @drop.prevent="dragging = false; pickFile($event.dataTransfer.files[0])">
                         <img x-show="preview" :src="preview" alt="" class="absolute inset-0 w-full h-full object-cover" />

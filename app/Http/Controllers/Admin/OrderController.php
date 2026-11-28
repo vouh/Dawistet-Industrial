@@ -28,14 +28,28 @@ class OrderController extends Controller
                 ->when($q, fn ($query, $term) => $query->where(fn ($w) => $w
                     ->where('reference', 'like', "%{$term}%")
                     ->orWhere('customer_name', 'like', "%{$term}%")
-                    ->orWhere('company', 'like', "%{$term}%")))
+                    ->orWhere('company', 'like', "%{$term}%")
+                    ->orWhere('phone', 'like', "%{$term}%")))
                 ->paginate(20)->withQueryString(),
             'status' => $status,
             'q' => $q,
             'counts' => Order::selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status'),
-            'outstanding' => Order::whereNotIn('status', [OrderStatus::Cancelled->value])
-                ->get(['total', 'amount_paid'])->sum(fn ($o) => $o->balance()),
+            'kpis' => $this->kpis(),
         ]);
+    }
+
+    /** Headline numbers for the orders page (cancelled orders excluded from money). */
+    private function kpis(): array
+    {
+        $active = Order::where('status', '!=', OrderStatus::Cancelled->value)->get(['total', 'amount_paid']);
+
+        return [
+            'total' => Order::count(),
+            'open' => Order::whereNotIn('status', [OrderStatus::Completed->value, OrderStatus::Cancelled->value])->count(),
+            'web_new' => Order::where('source', 'website')->where('status', OrderStatus::Pending->value)->count(),
+            'collected' => (int) $active->sum('amount_paid'),
+            'outstanding' => $active->sum(fn (Order $o) => $o->balance()),
+        ];
     }
 
     public function create(): View

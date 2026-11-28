@@ -135,6 +135,67 @@ class OrdersTest extends TestCase
         $this->get("/admin/orders/{$order->id}/print")->assertOk()->assertSee('KES 14,500')->assertSee('Balance due');
     }
 
+    public function test_customer_can_order_a_product_from_the_website(): void
+    {
+        auth()->logout();
+        $product = Product::create(['category' => 'refractory', 'name' => 'Fire Bricks', 'description' => 'Dense', 'status' => 'published', 'price' => 120]);
+
+        $this->get('/products')->assertOk()->assertSee('Send order');
+
+        $this->post('/orders', [
+            'product_id' => $product->id, 'quantity' => 50, 'customer_name' => 'Jane Wanjiku',
+            'phone' => '0712345678', 'delivery' => 'Thika', 'notes' => 'Need by Friday',
+        ])->assertSessionHasNoErrors()->assertRedirect()->assertSessionHas('order_placed');
+
+        $order = Order::sole();
+        $this->assertSame('website', $order->source);
+        $this->assertSame('pending', $order->status->value);
+        $this->assertSame(6000, $order->total);
+        $this->assertSame($product->id, $order->items->first()->product_id);
+        $this->assertStringContainsString('Delivery: Thika', $order->notes);
+
+        $this->get('/products')->assertSee('your order '.$order->reference.' is in', false);
+    }
+
+    public function test_price_on_request_orders_are_flagged_for_staff(): void
+    {
+        auth()->logout();
+        $product = Product::create(['category' => 'thermal', 'name' => 'Rockwool', 'description' => 'Wool', 'status' => 'published']);
+
+        $this->post('/orders', ['product_id' => $product->id, 'quantity' => 3, 'customer_name' => 'Jo', 'phone' => '0700000000']);
+
+        $order = Order::sole();
+        $this->assertSame(0, $order->total);
+        $this->assertStringContainsString('Price on request', $order->notes);
+    }
+
+    public function test_website_orders_validate_and_reject_drafts_and_bots(): void
+    {
+        auth()->logout();
+        $draft = Product::create(['category' => 'thermal', 'name' => 'Secret', 'description' => 'x', 'status' => 'draft']);
+
+        $this->post('/orders', ['product_id' => $draft->id, 'quantity' => 0])
+            ->assertSessionHasErrorsIn('order', ['product_id', 'quantity', 'customer_name', 'phone']);
+        $this->post('/orders', ['website' => 'spam', 'product_id' => $draft->id])->assertRedirect('/products');
+
+        $this->assertSame(0, Order::count());
+    }
+
+    public function test_admin_sees_website_orders_and_kpis(): void
+    {
+        $product = Product::create(['category' => 'thermal', 'name' => 'Rockwool', 'description' => 'Wool', 'status' => 'published', 'price' => 1000]);
+        $this->post('/orders', ['product_id' => $product->id, 'quantity' => 2, 'customer_name' => 'Jo', 'phone' => '0700000000']);
+        $this->post('/admin/orders', $this->orderPayload(['amount_paid' => 4000]));
+
+        $this->get('/admin/orders')->assertOk()
+            ->assertSee('Website')
+            ->assertSee('1 NEW FROM WEBSITE')
+            ->assertSee('KES 4,000')      // collected
+            ->assertSee('KES 12,500')     // outstanding: 2,000 + (14,500 − 4,000)
+            ->assertDontSee('overflow-x-auto');
+        $this->get('/admin/orders?status=pending')->assertOk()->assertSee('O-0001')->assertDontSee('O-0002');
+    }
+
     public function test_delete_order(): void
     {
         $this->post('/admin/orders', $this->orderPayload());
