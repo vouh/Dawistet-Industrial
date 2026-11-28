@@ -1,10 +1,5 @@
 <x-layouts.admin title="Enquiries" section="Enquiries">
-    <div>
-        <p class="font-mono text-xs uppercase tracking-[0.3em] text-molten-500">// Quote requests</p>
-        <h1 class="mt-2 font-display font-extrabold uppercase text-6xl sm:text-8xl leading-[.85]">Enquiries<span class="text-molten-500">.</span></h1>
-    </div>
-
-    <div class="mt-8 flex gap-2 overflow-x-auto pb-1">
+    <div class="flex gap-2 overflow-x-auto pb-1">
         <a href="{{ route('admin.enquiries.index') }}" class="chip" aria-current="{{ $status ? 'false' : 'true' }}">All · {{ $counts->sum() }}</a>
         @foreach (\App\Enums\EnquiryStatus::cases() as $case)
             <a href="{{ route('admin.enquiries.index', ['status' => $case->value]) }}" class="chip" aria-current="{{ $status === $case ? 'true' : 'false' }}">{{ $case->label() }} · {{ $counts[$case->value] ?? 0 }}</a>

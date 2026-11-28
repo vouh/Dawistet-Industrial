@@ -15,13 +15,6 @@
 }
 
 @layer components {
-    /* Blueprint grid backdrop */
-    .grid-bg {
-        background-image:
-            linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
-        background-size: 64px 64px;
-    }
 
     /* Hazard stripe */
     .hazard { background: repeating-linear-gradient(-45deg, var(--molten) 0 14px, #0b0f14 14px 28px); }
@@ -132,11 +125,6 @@ html.light body .border-white\/25 { border-color: rgba(7,9,12,.22); }
 html.light body .bg-white\/10 { background-color: rgba(7,9,12,.12); }
 html.light body .text-white\/10 { color: rgba(7,9,12,.08); }
 html.light body .text-outline { -webkit-text-stroke-color: rgba(7,9,12,.3); }
-html.light body .grid-bg {
-    background-image:
-        linear-gradient(rgba(7,9,12,.06) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(7,9,12,.06) 1px, transparent 1px);
-}
 html.light body .heat-glow { background: radial-gradient(60% 60% at 70% 60%, rgba(255,106,19,.18), transparent 70%); }
 html.light .site-header { background: rgba(236,235,230,.92); backdrop-filter: blur(14px); border-color: rgba(7,9,12,.1); }
 html.light body .bg-molten-500 .hover\:bg-ink-800:hover { background-color: #1a2230; }
@@ -160,8 +148,3 @@ html.light body .keep-dark .text-outline { -webkit-text-stroke-color: rgba(255,2
 html.light body .keep-dark.bg-ink-900, html.light body .keep-dark .bg-ink-900 { background-color: #0b0f14; }
 html.light body .keep-dark.bg-ink-800, html.light body .keep-dark .bg-ink-800 { background-color: #121821; }
 html.light body .keep-dark .bg-ink-950\/80 { background-color: rgba(7,9,12,.8); }
-html.light body .keep-dark .grid-bg {
-    background-image:
-        linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
-}

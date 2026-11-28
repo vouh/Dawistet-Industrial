@@ -25,20 +25,15 @@
     <div x-data="productsPage(@js(['storeUrl' => route('admin.products.store'), 'defaultCategory' => $filters['category'] ?? 'thermal', 'reopen' => $reopen]))"
          @keydown.escape.window="escape()">
 
-        {{-- Title row --}}
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
-            <div>
-                <p class="font-mono text-xs uppercase tracking-[0.3em] text-molten-500">// Catalogue control</p>
-                <h1 class="mt-2 font-display font-extrabold uppercase text-6xl sm:text-8xl leading-[.85]">Products<span class="text-molten-500">.</span></h1>
-            </div>
-            <button type="button" @click="open()" class="btn btn-molten cut px-7 py-4 text-sm self-start sm:self-auto">
+        <div class="flex justify-end">
+            <button type="button" @click="open()" class="btn btn-molten cut px-7 py-4 text-sm">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
                 Add product
             </button>
         </div>
 
         {{-- Stats --}}
-        <div class="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-px border line" style="background:var(--line)">
+        <div class="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-px border line" style="background:var(--line)">
             <div class="p-5" style="background:var(--panel)"><p class="font-mono text-[10px] uppercase tracking-widest muted">Total products</p><p class="font-display font-extrabold text-5xl mt-1">{{ $stats['total'] }}</p></div>
             <div class="p-5" style="background:var(--panel)"><p class="font-mono text-[10px] uppercase tracking-widest muted">Published</p><p class="font-display font-extrabold text-5xl mt-1" style="color:var(--ok)">{{ $stats['published'] }}</p></div>
             <div class="p-5" style="background:var(--panel)"><p class="font-mono text-[10px] uppercase tracking-widest muted">Drafts</p><p class="font-display font-extrabold text-5xl mt-1">{{ $stats['total'] - $stats['published'] }}</p></div>

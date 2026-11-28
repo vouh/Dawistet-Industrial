@@ -35,7 +35,7 @@
 
     {{-- Mobile menu --}}
     <div id="mobile-menu" x-show="menuOpen" x-cloak x-transition.opacity.duration.300ms
-         class="lg:hidden fixed inset-0 bg-ink-950 grid-bg z-50 flex flex-col">
+         class="lg:hidden fixed inset-0 bg-ink-950 z-50 flex flex-col">
         <div class="px-4 sm:px-6 h-20 flex items-center justify-between border-b border-white/10">
             <x-logo />
             <button type="button" @click="menuOpen = false" class="w-11 h-11 grid place-items-center border border-white/15 text-white" aria-label="Close menu">

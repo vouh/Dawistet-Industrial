@@ -2,7 +2,7 @@
     title="Products | Industrial Insulation & Refractory Materials — Dawistet"
     description="Rockwool, ceramic fibre, fire bricks, Maxheat castables, acoustic foam, Armaflex and more — industrial insulation and refractory materials in Kenya.">
 
-    <section class="pt-36 sm:pt-40 pb-20 sm:pb-28 grid-bg"
+    <section class="pt-36 sm:pt-40 pb-20 sm:pb-28"
              x-data="productFilter(@js(array_column($categories, 'value')))">
         <div class="max-w-7xl mx-auto px-4 sm:px-6">
             <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8">

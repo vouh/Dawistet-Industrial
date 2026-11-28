@@ -5,8 +5,8 @@
 <x-layouts.admin :title="$title" section="Orders">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-            <a href="{{ route('admin.orders.index') }}" class="font-mono text-xs uppercase tracking-[0.3em] text-molten-500 hover:underline">← All orders</a>
-            <h1 class="mt-2 font-display font-extrabold uppercase text-5xl sm:text-7xl leading-[.85]">{{ $editing ? $order->reference : 'New order' }}<span class="text-molten-500">.</span></h1>
+            <a href="{{ route('admin.orders.index') }}" class="text-sm muted hover:text-molten-500">← All orders</a>
+            <h2 class="mt-1 font-display font-extrabold uppercase text-3xl leading-none">{{ $editing ? $order->reference : 'New order' }}</h2>
             @if ($order->quote)
                 <p class="mt-2 text-sm muted">From quote <a class="underline hover:text-molten-500" href="{{ route('admin.quotes.edit', $order->quote) }}">{{ $order->quote->reference }}</a></p>
             @endif
@@ -19,7 +19,7 @@
         @endif
     </div>
 
-    <form method="POST" action="{{ $editing ? route('admin.orders.update', $order) : route('admin.orders.store') }}" class="mt-8 grid xl:grid-cols-[minmax(0,1fr)_340px] gap-6 items-start"
+    <form method="POST" action="{{ $editing ? route('admin.orders.update', $order) : route('admin.orders.store') }}" class="mt-6 grid xl:grid-cols-[minmax(0,1fr)_340px] gap-6 items-start"
           x-data="documentForm(@js(['items' => $items, 'products' => $products, 'discount' => old('discount', $order->discount), 'vat_rate' => old('vat_rate', $order->vat_rate)]))">
         @csrf
         @if ($editing) @method('PUT') @endif

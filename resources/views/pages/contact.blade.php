@@ -2,7 +2,7 @@
     title="Contact & Request a Quote | Dawistet Industrial"
     description="Request a quote for industrial insulation, refractory materials or installation. Call {{ config('site.phone') }} or message Dawistet on WhatsApp.">
 
-    <section class="relative overflow-hidden bg-ink-900 grid-bg">
+    <section class="relative overflow-hidden bg-ink-900">
         <div class="absolute inset-0 heat-glow"></div>
         <div class="relative max-w-7xl mx-auto px-4 sm:px-6 pt-40 pb-20">
             <p class="reveal font-mono text-xs uppercase tracking-mega text-molten-400 flex items-center gap-3"><span class="w-10 h-px bg-molten-500"></span> Contact</p>

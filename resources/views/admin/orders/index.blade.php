@@ -1,19 +1,13 @@
 <x-layouts.admin title="Orders" section="Orders">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
-        <div>
-            <p class="font-mono text-xs uppercase tracking-[0.3em] text-molten-500">// Jobs &amp; supplies</p>
-            <h1 class="mt-2 font-display font-extrabold uppercase text-6xl sm:text-8xl leading-[.85]">Orders<span class="text-molten-500">.</span></h1>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="panel-flat px-4 py-2">
+            <p class="font-mono text-[10px] uppercase tracking-widest muted">Balance outstanding</p>
+            <p class="font-display font-extrabold text-2xl">KES {{ number_format($outstanding) }}</p>
         </div>
-        <div class="flex items-center gap-3 self-start sm:self-auto">
-            <div class="panel-flat px-4 py-2 text-right">
-                <p class="font-mono text-[10px] uppercase tracking-widest muted">Outstanding</p>
-                <p class="font-display font-extrabold text-2xl">KES {{ number_format($outstanding) }}</p>
-            </div>
-            <a href="{{ route('admin.orders.create') }}" class="btn btn-molten cut px-7 py-4 text-sm">+ New order</a>
-        </div>
+        <a href="{{ route('admin.orders.create') }}" class="btn btn-molten cut px-7 py-4 text-sm">+ New order</a>
     </div>
 
-    <form method="GET" class="mt-8 flex flex-col lg:flex-row gap-3 lg:items-center">
+    <form method="GET" class="mt-4 flex flex-col lg:flex-row gap-3 lg:items-center">
         @if ($status)<input type="hidden" name="status" value="{{ $status->value }}" />@endif
         <input name="q" value="{{ $q }}" type="search" class="a-field lg:max-w-sm" placeholder="Search reference or customer…" />
         <nav class="flex gap-2 overflow-x-auto pb-1" aria-label="Status">

@@ -7,7 +7,6 @@
         <img src="https://images.unsplash.com/photo-1513828583688-c52646db42da?auto=format&fit=crop&w=2000&q=80" alt="" class="absolute inset-0 img-cover opacity-55" />
         <div class="absolute inset-0 bg-linear-to-t from-ink-950 via-ink-950/70 to-ink-950/20"></div>
         <div class="absolute inset-0 heat-glow"></div>
-        <div class="absolute inset-0 grid-bg opacity-60"></div>
 
         <div class="relative w-full max-w-7xl mx-auto px-4 sm:px-6 pt-40 pb-32 sm:pb-40">
             <p class="reveal font-mono text-xs sm:text-sm uppercase tracking-mega text-molten-400 flex items-center gap-3">
@@ -46,7 +45,7 @@
     </section>
 
     {{-- ABOUT / STATS --}}
-    <section class="relative py-28 sm:py-36 grid-bg">
+    <section class="relative py-28 sm:py-36">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-14 items-center">
             <div class="lg:col-span-6">
                 <p class="reveal font-mono text-xs uppercase tracking-mega text-molten-500">// About Dawistet</p>
@@ -153,7 +152,7 @@
     </section>
 
     {{-- PROCESS --}}
-    <section class="bg-ink-900 py-28 sm:py-36 grid-bg">
+    <section class="bg-ink-900 py-28 sm:py-36">
         <div class="max-w-7xl mx-auto px-4 sm:px-6">
             <p class="reveal font-mono text-xs uppercase tracking-mega text-molten-500">// How we work</p>
             <h2 class="reveal mt-5 font-display font-extrabold uppercase text-5xl sm:text-7xl leading-[.9] text-white max-w-3xl" data-delay="1">Enquiry to completion. No hand-offs.</h2>
