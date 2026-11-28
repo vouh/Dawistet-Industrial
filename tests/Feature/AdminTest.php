@@ -1,0 +1,123 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Enquiry;
+use App\Models\Product;
+use App\Models\User;
+use Database\Seeders\ProductSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class AdminTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function admin(): User
+    {
+        return User::factory()->create(['email' => 'admin@dawistet.test', 'password' => 'secret-pass']);
+    }
+
+    public function test_guests_are_sent_to_login(): void
+    {
+        $this->get('/admin')->assertRedirect('/admin/login');
+        $this->get('/admin/products')->assertRedirect('/admin/login');
+        $this->get('/admin/login')->assertOk();
+    }
+
+    public function test_login_rejects_wrong_password_and_accepts_right_one(): void
+    {
+        $this->admin();
+
+        $this->post('/admin/login', ['email' => 'admin@dawistet.test', 'password' => 'wrong'])
+            ->assertSessionHasErrors('email');
+        $this->assertGuest();
+
+        $this->post('/admin/login', ['email' => 'admin@dawistet.test', 'password' => 'secret-pass'])
+            ->assertRedirect('/admin');
+        $this->assertAuthenticated();
+    }
+
+    public function test_admin_pages_render(): void
+    {
+        $this->seed(ProductSeeder::class);
+        Enquiry::create(['name' => 'Jane', 'phone' => '0712345678', 'interest' => 'Incinerator', 'message' => 'Quote please']);
+        $this->actingAs($this->admin());
+
+        $this->get('/admin')->assertOk()->assertSee('Jane');
+        $this->get('/admin/products')->assertOk()->assertSee('Maxheat A')->assertSee('1750°C');
+        $this->get('/admin/products?category=acoustic&q=foam')->assertOk()->assertSee('Acoustic Foam')->assertDontSee('Rockwool');
+        $this->get('/admin/enquiries')->assertOk()->assertSee('Quote please');
+    }
+
+    public function test_product_create_update_toggle_delete(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->admin());
+
+        $this->post('/admin/products', [
+            'name' => 'Ceramic Fibre Blanket 128',
+            'category' => 'thermal',
+            'description' => 'Rolls.',
+            'status' => 'draft',
+            'price' => '4500',
+            'is_hot' => '1',
+            'image_file' => UploadedFile::fake()->image('blanket.png'),
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $product = Product::sole();
+        $this->assertSame(4500, $product->price);
+        $this->assertTrue($product->is_hot);
+        Storage::disk('public')->assertExists($product->image);
+        $this->get('/products')->assertDontSee('Ceramic Fibre Blanket 128');
+
+        $this->patch("/admin/products/{$product->id}/toggle")->assertRedirect();
+        $this->get('/products')->assertSee('Ceramic Fibre Blanket 128');
+
+        // Switching to an external URL removes the uploaded file.
+        $stored = $product->image;
+        $this->put("/admin/products/{$product->id}", [
+            'name' => 'Blanket 128', 'category' => 'thermal', 'description' => 'Rolls.', 'status' => 'published',
+            'image_url' => 'https://images.unsplash.com/photo-1.jpg',
+        ])->assertSessionHasNoErrors();
+        Storage::disk('public')->assertMissing($stored);
+        $this->assertSame('Blanket 128', $product->fresh()->name);
+        $this->assertFalse($product->fresh()->is_hot);
+
+        $this->delete("/admin/products/{$product->id}")->assertRedirect();
+        $this->assertSame(0, Product::count());
+    }
+
+    public function test_invalid_product_returns_errors_in_product_bag(): void
+    {
+        $this->actingAs($this->admin());
+
+        $this->post('/admin/products', ['category' => 'nope', 'status' => 'published'])
+            ->assertSessionHasErrorsIn('product', ['name', 'category', 'description']);
+    }
+
+    public function test_enquiry_status_update_and_delete(): void
+    {
+        $this->actingAs($this->admin());
+        $enquiry = Enquiry::create(['name' => 'Jane', 'phone' => '0712345678', 'interest' => 'Incinerator', 'message' => 'Hi']);
+
+        $this->patch("/admin/enquiries/{$enquiry->id}", ['status' => 'quoted'])->assertRedirect();
+        $this->assertSame('quoted', $enquiry->fresh()->status->value);
+
+        $this->delete("/admin/enquiries/{$enquiry->id}")->assertRedirect();
+        $this->assertSame(0, Enquiry::count());
+    }
+
+    public function test_seeder_creates_admin_and_catalogue(): void
+    {
+        config(['site.admin.password' => 'from-env-123']);
+
+        $this->seed();
+
+        $this->assertSame(20, Product::count());
+        $this->post('/admin/login', ['email' => config('site.admin.email'), 'password' => 'from-env-123'])
+            ->assertRedirect('/admin');
+    }
+}
