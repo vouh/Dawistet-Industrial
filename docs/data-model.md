@@ -17,7 +17,7 @@ Product images are **not** stored in the database. An uploaded image is saved on
 | Group | Tables | Written by |
 | --- | --- | --- |
 | Business data | `products`, `enquiries` | Admin dashboard, public contact form |
-| Sales documents | `quotes`, `quote_items`, `orders`, `order_items` | Admin dashboard |
+| Sales documents | `orders`, `order_items` | Admin dashboard |
 | Identity & access | `users`, `sessions`, `password_reset_tokens` | Admin login |
 | Framework | `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`, `migrations` | Laravel itself |
 
@@ -123,24 +123,20 @@ erDiagram
 - **Model:** `App\Models\Enquiry`.
 - **Helpers:** `whatsappUrl()` builds the pre-filled message to Dawistet's WhatsApp. `replyUrl()` turns the customer's number (e.g. `0712…`) into a `wa.me/254712…` reply link for staff.
 
-### `quotes` and `orders` — sales documents
+### `orders` — sales documents
 
 ```mermaid
 erDiagram
-    enquiries ||--o{ quotes : "Create quote"
-    quotes ||--o| orders : "Accept & create order"
-    quotes ||--|{ quote_items : contains
     orders ||--|{ order_items : contains
-    products |o--o{ quote_items : "optional link"
     products |o--o{ order_items : "optional link"
 ```
 
-Both tables share these columns:
+Columns:
 
 | Column | Type | Notes |
 | --- | --- | --- |
 | `id` | bigint PK | |
-| `reference` | varchar(20), unique | `Q-0001` / `O-0001`, assigned right after insert |
+| `reference` | varchar(20), unique | `O-0001`, assigned right after insert |
 | `customer_name` | varchar(255) | Required. Customer details are a **snapshot**, not a link |
 | `company`, `phone`, `email` | varchar, nullable | |
 | `notes` | text, nullable | Printed on the document |
@@ -153,17 +149,16 @@ Both tables share these columns:
 
 | Table | Extra columns |
 | --- | --- |
-| `quotes` | `enquiry_id` → enquiries (nullable, set null on delete); `status` = `QuoteStatus` (draft · sent · accepted · declined); `valid_until` date |
-| `orders` | `quote_id` → quotes (nullable, set null on delete); `status` = `OrderStatus` (pending · confirmed · in_progress · completed · cancelled); `amount_paid` int (KES); `due_date` date |
+| `orders` | `status` = `OrderStatus` (pending · confirmed · in_progress · completed · cancelled); `amount_paid` int (KES); `due_date` date |
 
 Payment status is derived, not stored: `unpaid` when nothing is paid, `partial` when some is, `paid` when `amount_paid ≥ total`.
 
-### `quote_items` and `order_items` — line items
+### `order_items` — line items
 
 | Column | Type | Notes |
 | --- | --- | --- |
 | `id` | bigint PK | |
-| `quote_id` / `order_id` | FK, cascade on delete | Items are deleted with their document |
+| `order_id` | FK, cascade on delete | Items are deleted with their order |
 | `product_id` | FK → products, nullable, set null on delete | Set when the line matches a catalogue product |
 | `description` | varchar(255) | What is printed |
 | `quantity` | decimal(10,2) | Allows e.g. 2.5 rolls or 12.75 m² |
@@ -173,9 +168,9 @@ Payment status is derived, not stored: `unpaid` when nothing is paid, `partial` 
 | `position` | smallint | Display order |
 
 **Rules:**
-- On save, the server deletes and recreates a document's items, then recalculates its totals. Totals shown in the browser are only a preview.
-- Deleting a quote keeps any order made from it (`quote_id` becomes null).
-- Deleting a product keeps the line text on quotes and orders.
+- On save, the server deletes and recreates an order's items, then recalculates its totals. Totals shown in the browser are only a preview.
+- Deleting a product keeps the line text on orders.
+- A Quotes module existed briefly and was removed; migration `2026_11_28_000004_drop_quotes_tables` drops its tables.
 
 ## 4. Identity & access tables
 

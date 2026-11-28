@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin\Concerns;
 
 use Illuminate\Http\Request;
 
-/** Validation shared by the quote and order forms. */
+/** Validation for the order form (customer, line items, discount, VAT). */
 trait ValidatesLineItems
 {
     /**

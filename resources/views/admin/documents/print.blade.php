@@ -1,6 +1,5 @@
-{{-- Printable quotation / order. $doc is a Quote or Order, $kind is "Quotation" or "Order". --}}
+{{-- Printable order. $doc is an Order, $kind is "Order". --}}
 @php
-    $isQuote = $doc instanceof \App\Models\Quote;
     $qty = fn ($n) => rtrim(rtrim(number_format((float) $n, 2), '0'), '.');
 @endphp
 <!doctype html>
@@ -21,7 +20,7 @@
 </head>
 <body class="font-sans bg-[#eef3fb] text-[#0a1f4d] min-h-screen">
     <div class="no-print max-w-[210mm] mx-auto px-4 pt-6 flex flex-wrap gap-3 justify-between">
-        <a href="{{ $isQuote ? route('admin.quotes.edit', $doc) : route('admin.orders.edit', $doc) }}" class="btn btn-ghost">← Back</a>
+        <a href="{{ route('admin.orders.edit', $doc) }}" class="btn btn-ghost">← Back</a>
         <button type="button" onclick="window.print()" class="btn btn-primary">Print / Save as PDF</button>
     </div>
 
@@ -45,20 +44,15 @@
                 <p class="mt-2 font-mono text-lg font-semibold">{{ $doc->reference }}</p>
                 <dl class="mt-3 text-sm grid grid-cols-[auto_auto] gap-x-4 gap-y-1 justify-end">
                     <dt class="text-[#56688c]">Date</dt><dd>{{ $doc->created_at->format('j M Y') }}</dd>
-                    @if ($isQuote && $doc->valid_until)
-                        <dt class="text-[#56688c]">Valid until</dt><dd>{{ $doc->valid_until->format('j M Y') }}</dd>
-                    @elseif (! $isQuote && $doc->due_date)
+                    @if ($doc->due_date)
                         <dt class="text-[#56688c]">Due</dt><dd>{{ $doc->due_date->format('j M Y') }}</dd>
-                    @endif
-                    @if (! $isQuote && $doc->quote)
-                        <dt class="text-[#56688c]">Quote ref</dt><dd>{{ $doc->quote->reference }}</dd>
                     @endif
                 </dl>
             </div>
         </header>
 
         <section class="mt-8 border-t border-black/10 pt-5">
-            <p class="font-mono text-[10px] uppercase tracking-[0.3em] text-[#0a5cd6]">{{ $isQuote ? 'Prepared for' : 'Customer' }}</p>
+            <p class="font-mono text-[10px] uppercase tracking-[0.3em] text-[#0a5cd6]">Customer</p>
             <p class="mt-1 font-semibold text-lg">{{ $doc->customer_name }}</p>
             <p class="text-sm text-[#56688c]">{{ collect([$doc->company, $doc->phone, $doc->email])->filter()->implode(' · ') }}</p>
         </section>
@@ -99,10 +93,8 @@
                     <dt class="font-display font-extrabold uppercase text-xl">Total</dt>
                     <dd class="font-display font-extrabold text-2xl">KES {{ number_format($doc->total) }}</dd>
                 </div>
-                @if (! $isQuote)
-                    <div class="flex justify-between"><dt class="text-[#56688c]">Paid</dt><dd class="font-mono">KES {{ number_format($doc->amount_paid) }}</dd></div>
-                    <div class="flex justify-between font-semibold"><dt>Balance due</dt><dd class="font-mono">KES {{ number_format($doc->balance()) }}</dd></div>
-                @endif
+                <div class="flex justify-between"><dt class="text-[#56688c]">Paid</dt><dd class="font-mono">KES {{ number_format($doc->amount_paid) }}</dd></div>
+                <div class="flex justify-between font-semibold"><dt>Balance due</dt><dd class="font-mono">KES {{ number_format($doc->balance()) }}</dd></div>
             </dl>
         </div>
 
@@ -114,7 +106,7 @@
         @endif
 
         <footer class="mt-10 pt-5 border-t border-black/10 text-xs text-[#56688c] flex flex-wrap justify-between gap-2">
-            <span>{{ $isQuote ? 'Prices in Kenyan shillings. Thickness, density and temperature ratings confirmed against the manufacturer datasheet.' : 'Thank you for your business.' }}</span>
+            <span>Thank you for your business.</span>
             <span>{{ config('site.phone') }} · WhatsApp available</span>
         </footer>
     </main>

@@ -132,7 +132,7 @@ Alpine.data('productsPage', ({ storeUrl, defaultCategory, reopen }) => ({
     },
 }));
 
-// Quote / order editor: line items with live totals. The server recalculates on save.
+// Order editor: line items with live totals. The server recalculates on save.
 Alpine.data('documentForm', ({ items, products, discount = 0, vat_rate = 0 }) => {
     let seq = 0;
     const row = (item = {}) => ({ key: ++seq, product_id: null, description: '', quantity: 1, unit: '', unit_price: 0, ...item });

@@ -107,7 +107,6 @@ Run the tests with `php artisan test`.
    ```
 5. Sign in at `/admin` and change the seeded password.
 
-## Quotes & orders
+## Orders
 
-- **Quotes** (`/admin/quotes`): start one from an enquiry ("Create quote") or from scratch. Add line items (typing a catalogue product name fills in its price), an optional discount and VAT %, and a validity date. Statuses: draft → sent → accepted / declined. From the quote you can print or save a PDF, or send a summary on WhatsApp.
-- **Orders** (`/admin/orders`): "Accept & create order" on a quote copies its customer and items into an order (O-0001…). Track status (pending → confirmed → in progress → completed / cancelled), amount paid, balance and due date. Orders print too.
+- **Orders** (`/admin/orders`): add an order with "+ New order" (O-0001…). Line items can be typed freely or picked from the catalogue (typing a product name fills in its price), with an optional discount and VAT %. Track status (pending → confirmed → in progress → completed / cancelled), amount paid, balance and due date. Orders print too.

@@ -2,13 +2,13 @@
     {{-- Full-width box for phones (the top-bar box is hidden on small screens) --}}
     <form method="GET" action="{{ route('admin.search') }}" role="search" class="md:hidden mb-6">
         <label for="search-page-q" class="sr-only">Search the admin</label>
-        <input id="search-page-q" name="q" type="search" value="{{ $q }}" class="a-field" placeholder="Search products, enquiries, quotes, orders…" autofocus />
+        <input id="search-page-q" name="q" type="search" value="{{ $q }}" class="a-field" placeholder="Search products, enquiries, orders…" autofocus />
     </form>
 
     @if (mb_strlen($q) < 2)
         <div class="panel py-20 text-center">
             <p class="font-display font-extrabold uppercase text-3xl">Search the admin</p>
-            <p class="mt-1 muted">Type at least 2 characters: a product name, customer, phone number or reference such as Q-0001.</p>
+            <p class="mt-1 muted">Type at least 2 characters: a product name, customer, phone number or order reference such as O-0001.</p>
         </div>
     @elseif ($total === 0)
         <div class="panel py-20 text-center">
@@ -22,7 +22,6 @@
             @foreach ([
                 'products' => ['Products', route('admin.products.index', ['q' => $q])],
                 'enquiries' => ['Enquiries', route('admin.enquiries.index')],
-                'quotes' => ['Quotes', route('admin.quotes.index', ['q' => $q])],
                 'orders' => ['Orders', route('admin.orders.index', ['q' => $q])],
             ] as $key => [$label, $moreUrl])
                 @continue($results[$key]->isEmpty())
@@ -46,7 +45,7 @@
                                 </a>
                                 @break
                             @default
-                                <a href="{{ $key === 'quotes' ? route('admin.quotes.edit', $item) : route('admin.orders.edit', $item) }}" class="row flex items-center justify-between gap-4 px-5 py-3 border-b line last:border-b-0">
+                                <a href="{{ route('admin.orders.edit', $item) }}" class="row flex items-center justify-between gap-4 px-5 py-3 border-b line last:border-b-0">
                                     <span class="min-w-0"><span class="block font-semibold truncate"><span class="font-mono">{{ $item->reference }}</span> · {{ $item->customer_name }}</span><span class="block text-sm muted truncate">KES {{ number_format($item->total) }} · {{ $item->created_at->format('j M Y') }}</span></span>
                                     <span class="pill {{ $item->status->value }} shrink-0">{{ $item->status->label() }}</span>
                                 </a>

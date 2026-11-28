@@ -36,10 +36,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::resource('enquiries', Admin\EnquiryController::class)->only(['index', 'update', 'destroy']);
 
-        Route::get('/quotes/{quote}/print', [Admin\QuoteController::class, 'print'])->name('quotes.print');
-        Route::post('/quotes/{quote}/convert', [Admin\QuoteController::class, 'convert'])->name('quotes.convert');
-        Route::resource('quotes', Admin\QuoteController::class)->except('show');
-
         Route::get('/orders/{order}/print', [Admin\OrderController::class, 'print'])->name('orders.print');
         Route::resource('orders', Admin\OrderController::class)->except('show');
     });

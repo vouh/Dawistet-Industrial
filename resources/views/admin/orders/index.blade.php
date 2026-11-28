@@ -36,7 +36,7 @@
         @empty
             <div class="py-20 text-center">
                 <p class="font-display font-extrabold uppercase text-3xl">No orders {{ $status || $q ? 'found' : 'yet' }}</p>
-                <p class="mt-1 muted">Accept a quote to create an order, or add one directly.</p>
+                <p class="mt-1 muted">Add an order with “+ New order”.</p>
             </div>
         @endforelse
     </div>

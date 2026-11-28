@@ -7,9 +7,6 @@
         <div>
             <a href="{{ route('admin.orders.index') }}" class="text-sm muted hover:text-brand-400">← All orders</a>
             <h2 class="mt-1 font-display font-extrabold uppercase text-3xl leading-none">{{ $editing ? $order->reference : 'New order' }}</h2>
-            @if ($order->quote)
-                <p class="mt-2 text-sm muted">From quote <a class="underline hover:text-brand-400" href="{{ route('admin.quotes.edit', $order->quote) }}">{{ $order->quote->reference }}</a></p>
-            @endif
         </div>
         @if ($editing)
             <div class="flex gap-2">

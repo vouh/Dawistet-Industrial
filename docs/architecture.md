@@ -55,20 +55,19 @@ flowchart TB
 | Area | URLs | Who | Main features |
 | --- | --- | --- | --- |
 | **Public website** | `/`, `/about`, `/products`, `/services`, `/projects`, `/contact` | Everyone | Marketing pages, live product catalogue with category filter, quote form, WhatsApp hand-off, light/dark theme |
-| **Admin dashboard** | `/admin/*` | Signed-in admins | Overview stats, product CRUD with image upload, publish/unpublish, enquiries inbox, quotes (line items, VAT, print, WhatsApp) and orders (status, payments, print) |
+| **Admin dashboard** | `/admin/*` | Signed-in admins | Overview stats, product CRUD with image upload, publish/unpublish, enquiries inbox, orders (line items, VAT, status, payments, print) |
 | **Backend core** | — | — | Routing, auth, validation, Eloquent models, storage, seeders, console commands |
 
-### Sales flow
+### Orders
 
 ```mermaid
 flowchart LR
-    E[Enquiry<br/>new] -->|Create quote| Q[Quote Q-0001<br/>draft → sent]
-    Q -->|Print / WhatsApp| C((Customer))
-    Q -->|Accept & create order| O[Order O-0001<br/>pending → completed]
+    N[+ New order<br/>O-0001] --> O[pending → confirmed → in progress → completed]
     O -->|amount paid| P[unpaid · part-paid · paid]
+    O -->|Print / PDF| C((Customer))
 ```
 
-Quotes and orders store a snapshot of the customer and their own line items, so later edits to a product's price or the enquiry never change an issued document. Totals are always recalculated on the server: line totals → subtotal → discount → VAT % → total.
+Orders store a snapshot of the customer and their own line items, so later edits to a product's price never change an issued order. Totals are always recalculated on the server: line totals → subtotal → discount → VAT % → total.
 
 Old static URLs (`/about.html` etc.) permanently redirect (301) to the new ones, so existing links and search results keep working.
 
