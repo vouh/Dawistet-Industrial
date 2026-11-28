@@ -36,11 +36,26 @@
     </section>
 
     {{-- MARQUEE --}}
-    @php($marquee = 'Rockwool ✦ Ceramic Fibre ✦ Fire Bricks ✦ Maxheat K & A ✦ Vermiculite ✦ Armaflex ✦ Acoustic Foam ✦ Cladding Sheets ✦ Gland Packing ✦ Fondu Cement ✦')
+    @php($marquee = ['Rockwool', 'Ceramic Fibre', 'Fire Bricks', 'Maxheat K & A', 'Vermiculite', 'Armaflex', 'Acoustic Foam', 'Cladding Sheets', 'Gland Packing', 'Fondu Cement'])
     <section class="keep-dark relative -mt-10 z-10 bg-brand-600 text-white py-5 -rotate-1 overflow-hidden" aria-label="What we supply">
+        {{-- Two identical runs so the loop is seamless; each item is followed by a gold gear (from the logo). --}}
         <div class="marquee-track font-display font-extrabold uppercase text-3xl sm:text-4xl whitespace-nowrap">
-            <span class="px-6">{{ $marquee }}</span>
-            <span class="px-6" aria-hidden="true">{{ $marquee }}</span>
+            @foreach ([false, true] as $copy)
+                <span class="flex items-center" @if ($copy) aria-hidden="true" @endif>
+                    @foreach ($marquee as $item)
+                        <span class="px-5">{{ $item }}</span>
+                        <svg class="w-[.8em] h-[.8em] shrink-0 text-gold-400" viewBox="0 0 24 24" aria-hidden="true">
+                            <g fill="currentColor">
+                                <circle cx="12" cy="12" r="7.2" />
+                                @foreach (range(0, 315, 45) as $angle)
+                                    <rect x="10.4" y="1.2" width="3.2" height="5" rx=".7" transform="rotate({{ $angle }} 12 12)" />
+                                @endforeach
+                            </g>
+                            <circle cx="12" cy="12" r="3.1" class="fill-brand-600" />
+                        </svg>
+                    @endforeach
+                </span>
+            @endforeach
         </div>
     </section>
 

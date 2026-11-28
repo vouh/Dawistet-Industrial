@@ -141,7 +141,8 @@ html.light .field { background: #fff; border-color: rgba(10,34,114,.2); color: #
 
 /* Restore navy styling inside .keep-dark */
 html.light .keep-dark { color: #e6edf8; }
-html.light body .keep-dark .text-white { color: #fff; }
+html.light body .keep-dark .text-white,
+html.light body .keep-dark.text-white { color: #fff; }
 html.light body .keep-dark .text-steel-200 { color: #d5deee; }
 html.light body .keep-dark .text-steel-300 { color: #b3c2dd; }
 html.light body .keep-dark .text-steel-400 { color: #8fa3c7; }
