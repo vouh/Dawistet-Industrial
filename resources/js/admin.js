@@ -114,4 +114,48 @@ Alpine.data('productsPage', ({ storeUrl, defaultCategory, reopen }) => ({
     },
 }));
 
+// Quote / order editor: line items with live totals. The server recalculates on save.
+Alpine.data('documentForm', ({ items, products, discount = 0, vat_rate = 0 }) => {
+    let seq = 0;
+    const row = (item = {}) => ({ key: ++seq, product_id: null, description: '', quantity: 1, unit: '', unit_price: 0, ...item });
+    const byName = new Map(products.map(p => [p.name.toLowerCase(), p]));
+
+    return {
+        items: items.length ? items.map(row) : [row()],
+        discount: Number(discount) || 0,
+        vat_rate: Number(vat_rate) || 0,
+
+        add() {
+            this.items.push(row());
+        },
+        remove(i) {
+            if (this.items.length > 1) this.items.splice(i, 1);
+        },
+        // Link the line to a catalogue product when its name matches, and fill the price if it's empty.
+        matchProduct(item) {
+            const p = byName.get(item.description.trim().toLowerCase());
+            item.product_id = p ? p.id : null;
+            if (p && p.price && !item.unit_price) item.unit_price = p.price;
+        },
+        lineTotal(item) {
+            return Math.round((Number(item.quantity) || 0) * (Number(item.unit_price) || 0));
+        },
+        get subtotal() {
+            return this.items.reduce((sum, item) => sum + this.lineTotal(item), 0);
+        },
+        get discountApplied() {
+            return Math.min(Math.max(Number(this.discount) || 0, 0), this.subtotal);
+        },
+        get vat() {
+            return Math.round((this.subtotal - this.discountApplied) * (Number(this.vat_rate) || 0) / 100);
+        },
+        get total() {
+            return this.subtotal - this.discountApplied + this.vat;
+        },
+        money(n) {
+            return 'KES ' + Math.round(n).toLocaleString('en-KE');
+        },
+    };
+});
+
 Alpine.start();

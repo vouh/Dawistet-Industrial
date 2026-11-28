@@ -6,11 +6,8 @@
         ['admin.dashboard', 'Overview', '<rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/>', null],
         ['admin.products.index', 'Products', '<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>', null],
         ['admin.enquiries.index', 'Enquiries', '<path d="M4 4h16v16H4z"/><path d="M4 7l8 6 8-6"/>', $newEnquiries ?: null],
-    ];
-    $soon = [
-        ['Quotes', '<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/>'],
-        ['Orders', '<path d="M3 3h2l2.4 12h11l2-8H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/>'],
-        ['Analytics', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],
+        ['admin.quotes.index', 'Quotes', '<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/>', null],
+        ['admin.orders.index', 'Orders', '<path d="M3 3h2l2.4 12h11l2-8H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/>', null],
     ];
 @endphp
 <!doctype html>
@@ -49,12 +46,6 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">{!! $icon !!}</svg>
                     {{ $label }}
                     @if ($badge)<span class="ml-auto font-mono text-xs text-molten-500">{{ $badge }}</span>@endif
-                </a>
-            @endforeach
-            @foreach ($soon as [$label, $icon])
-                <a class="nav-item" aria-disabled="true" title="Coming soon">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">{!! $icon !!}</svg>
-                    {{ $label }} <span class="ml-auto font-mono text-[9px] tracking-widest border line px-1.5 py-0.5">SOON</span>
                 </a>
             @endforeach
         </nav>

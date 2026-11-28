@@ -107,6 +107,7 @@ Run the tests with `php artisan test`.
    ```
 5. Sign in at `/admin` and change the seeded password.
 
-## Not built yet
+## Quotes & orders
 
-The admin sidebar shows **Quotes**, **Orders** and **Analytics** as “Soon”. Each one should be a new migration, model, controller and Blade view following the Enquiries pattern.
+- **Quotes** (`/admin/quotes`): start one from an enquiry ("Create quote") or from scratch. Add line items (typing a catalogue product name fills in its price), an optional discount and VAT %, and a validity date. Statuses: draft → sent → accepted / declined. From the quote you can print or save a PDF, or send a summary on WhatsApp.
+- **Orders** (`/admin/orders`): "Accept & create order" on a quote copies its customer and items into an order (O-0001…). Track status (pending → confirmed → in progress → completed / cancelled), amount paid, balance and due date. Orders print too.

@@ -22,6 +22,24 @@
             <p class="font-display font-extrabold text-5xl mt-1">{{ $stats['new'] }}</p>
         </a>
     </div>
+    <div class="mt-px grid grid-cols-2 lg:grid-cols-4 gap-px border border-t-0 line" style="background:var(--line)">
+        <a href="{{ route('admin.quotes.index', ['status' => 'sent']) }}" class="p-5 hover:opacity-90" style="background:var(--panel)">
+            <p class="font-mono text-[10px] uppercase tracking-widest muted">Quotes awaiting reply</p>
+            <p class="font-display font-extrabold text-5xl mt-1">{{ $stats['quotes_sent'] }}</p>
+        </a>
+        <a href="{{ route('admin.quotes.index', ['status' => 'accepted']) }}" class="p-5 hover:opacity-90" style="background:var(--panel)">
+            <p class="font-mono text-[10px] uppercase tracking-widest muted">Quotes accepted</p>
+            <p class="font-display font-extrabold text-5xl mt-1" style="color:var(--ok)">{{ $stats['quotes_accepted'] }}</p>
+        </a>
+        <a href="{{ route('admin.orders.index') }}" class="p-5 hover:opacity-90" style="background:var(--panel)">
+            <p class="font-mono text-[10px] uppercase tracking-widest muted">Open orders</p>
+            <p class="font-display font-extrabold text-5xl mt-1">{{ $stats['orders_open'] }}</p>
+        </a>
+        <a href="{{ route('admin.orders.index') }}" class="p-5 hover:opacity-90" style="background:var(--panel)">
+            <p class="font-mono text-[10px] uppercase tracking-widest muted">Balance outstanding</p>
+            <p class="font-display font-extrabold text-3xl sm:text-4xl mt-2">KES {{ number_format($stats['outstanding']) }}</p>
+        </a>
+    </div>
 
     <div class="mt-10 flex items-end justify-between gap-4">
         <h2 class="font-display font-extrabold uppercase text-3xl">Latest enquiries</h2>
