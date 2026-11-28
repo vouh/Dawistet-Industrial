@@ -39,10 +39,9 @@
                 <div class="lg:col-span-5 lg:sticky lg:top-32">
                     <p class="font-mono text-xs uppercase tracking-mega text-brand-400 flex items-center gap-3"><span class="w-10 h-0.5 bg-gold-400"></span> {{ $product->category->label() }}</p>
                     <h1 class="mt-4 font-display font-extrabold uppercase text-4xl sm:text-5xl leading-[1] text-white">{{ $product->name }}</h1>
-                    <p @class(['mt-5 font-display font-extrabold text-3xl', $product->price ? 'text-white' : 'text-steel-400'])>{{ $product->price_label ?? 'Price on request' }}</p>
-                    @unless ($product->price)
-                        <p class="mt-1 text-sm text-steel-400">Order or enquire and we'll confirm the price for your quantity.</p>
-                    @endunless
+                    @if ($product->price_label)
+                        <p class="mt-5 font-display font-extrabold text-3xl text-white">{{ $product->price_label }}</p>
+                    @endif
                     <p class="mt-6 text-lg text-steel-300 leading-relaxed">{{ $product->description }}</p>
 
                     <div class="mt-8 grid sm:grid-cols-2 gap-3">
@@ -85,7 +84,7 @@
                             'Category' => $product->category->label(),
                             'Rating / type' => $product->spec,
                             'High temperature' => $product->is_hot ? 'Yes' : null,
-                            'Price' => $product->price_label ?? 'On request',
+                            'Price' => $product->price_label,
                         ]) as $label => $value)
                             <div class="flex justify-between gap-6 py-3 border-b border-white/10">
                                 <dt class="font-mono text-xs uppercase tracking-widest text-steel-400">{{ $label }}</dt>

@@ -41,6 +41,15 @@ class AdminShellTest extends TestCase
             ->assertSee('Toggle side panel');
     }
 
+    public function test_sidebar_items_can_collapse_to_icons(): void
+    {
+        // Labels are wrapped so the collapsed rail can hide them; each item keeps a tooltip.
+        $this->get('/admin')->assertOk()
+            ->assertSee('<span class="sb-text">Products</span>', false)
+            ->assertSee('title="Orders"', false)
+            ->assertSee('title="Sign out"', false);
+    }
+
     public function test_search_finds_records_across_sections(): void
     {
         Product::create(['category' => 'thermal', 'name' => 'Rockwool Slab', 'description' => 'Mineral wool', 'status' => 'published']);

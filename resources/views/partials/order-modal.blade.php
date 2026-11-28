@@ -10,7 +10,7 @@
                 <div>
                     <p class="font-mono text-xs uppercase tracking-mega text-brand-400">Place an order</p>
                     <h2 id="order-title" class="mt-2 font-display font-extrabold uppercase text-2xl sm:text-3xl leading-tight text-white" x-text="product?.name"></h2>
-                    <p class="mt-1 text-steel-400" x-text="product?.price_label ?? 'Price on request — we will confirm it with you'"></p>
+                    <p class="mt-1 text-steel-400" x-show="product?.price_label" x-text="product?.price_label"></p>
                 </div>
                 <button type="button" @click="close()" class="w-10 h-10 shrink-0 grid place-items-center border border-white/15 text-white hover:border-brand-500" aria-label="Close">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>

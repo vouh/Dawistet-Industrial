@@ -84,7 +84,7 @@
                         </div>
                     </div>
                     <span class="hidden md:block text-sm font-semibold">{{ $product->category->label() }}</span>
-                    <span class="hidden md:block font-mono text-sm">{!! $product->price_label ? e($product->price_label) : '<span class="muted">On request</span>' !!}</span>
+                    <span class="hidden md:block font-mono text-sm">{!! $product->price_label ? e($product->price_label) : '<span class="muted">—</span>' !!}</span>
                     <form method="POST" action="{{ route('admin.products.toggle', $product) }}" class="hidden md:block">
                         @csrf @method('PATCH')
                         <button class="pill {{ $product->status }}" title="Click to {{ $product->isPublished() ? 'unpublish' : 'publish' }}">{{ $product->status }}</button>
@@ -198,7 +198,7 @@
                 <div class="grid grid-cols-2 gap-4">
                     <label class="block">
                         <span class="a-label">Price (KES)</span>
-                        <input name="price" x-model="form.price" type="number" min="0" step="1" class="a-field" placeholder="Blank = on request" />
+                        <input name="price" x-model="form.price" type="number" min="0" step="1" class="a-field" placeholder="Leave blank if no fixed price" />
                         @error('price', 'product') <p class="a-error">{{ $message }}</p> @enderror
                     </label>
                     <label class="block">

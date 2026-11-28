@@ -61,6 +61,16 @@ class PublicSiteTest extends TestCase
             ->assertSee('Maxheat A');            // related refractory product
     }
 
+    public function test_products_without_a_price_show_no_price_text(): void
+    {
+        $this->seed(ProductSeeder::class); // the starter catalogue has no prices
+        Product::where('name', 'Perlite')->update(['price' => 2500]);
+        $unpriced = Product::where('name', 'Maxheat K')->sole();
+
+        $this->get('/products')->assertDontSee('on request', false)->assertDontSee('On request', false)->assertSee('KES 2,500');
+        $this->get($unpriced->url())->assertOk()->assertDontSee('on request', false)->assertDontSee('On request', false);
+    }
+
     public function test_product_details_redirect_to_canonical_url_and_hide_drafts(): void
     {
         $this->seed(ProductSeeder::class);
