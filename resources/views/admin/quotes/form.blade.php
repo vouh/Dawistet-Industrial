@@ -5,10 +5,10 @@
 <x-layouts.admin :title="$title" section="Quotes">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-            <a href="{{ route('admin.quotes.index') }}" class="text-sm muted hover:text-molten-500">← All quotes</a>
+            <a href="{{ route('admin.quotes.index') }}" class="text-sm muted hover:text-brand-400">← All quotes</a>
             <h2 class="mt-1 font-display font-extrabold uppercase text-3xl leading-none">{{ $editing ? $quote->reference : 'New quote' }}</h2>
             @if ($enquiry)
-                <p class="mt-2 text-sm muted">From enquiry by <a class="underline hover:text-molten-500" href="{{ route('admin.enquiries.index') }}#enquiry-{{ $enquiry->id }}">{{ $enquiry->name }}</a> — {{ $enquiry->interest }}</p>
+                <p class="mt-2 text-sm muted">From enquiry by <a class="underline hover:text-brand-400" href="{{ route('admin.enquiries.index') }}#enquiry-{{ $enquiry->id }}">{{ $enquiry->name }}</a> — {{ $enquiry->interest }}</p>
             @endif
         </div>
         @if ($editing)
@@ -49,7 +49,7 @@
                 </label>
             </div>
             @include('admin.partials.totals')
-            <button type="submit" class="btn btn-molten cut w-full py-4">{{ $editing ? 'Save quote' : 'Create quote' }}</button>
+            <button type="submit" class="btn btn-primary cut w-full py-4">{{ $editing ? 'Save quote' : 'Create quote' }}</button>
         </aside>
     </form>
 
@@ -64,7 +64,7 @@
             @else
                 <form method="POST" action="{{ route('admin.quotes.convert', $quote) }}">
                     @csrf
-                    <button class="btn btn-molten" title="Marks the quote accepted and creates an order with the same items">Accept &amp; create order →</button>
+                    <button class="btn btn-primary" title="Marks the quote accepted and creates an order with the same items">Accept &amp; create order →</button>
                 </form>
             @endif
             <button type="button" class="btn btn-ghost hover:text-red-500! sm:ml-auto" @click="confirm = true">Delete quote</button>

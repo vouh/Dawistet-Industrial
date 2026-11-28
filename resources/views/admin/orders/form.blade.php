@@ -5,10 +5,10 @@
 <x-layouts.admin :title="$title" section="Orders">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-            <a href="{{ route('admin.orders.index') }}" class="text-sm muted hover:text-molten-500">← All orders</a>
+            <a href="{{ route('admin.orders.index') }}" class="text-sm muted hover:text-brand-400">← All orders</a>
             <h2 class="mt-1 font-display font-extrabold uppercase text-3xl leading-none">{{ $editing ? $order->reference : 'New order' }}</h2>
             @if ($order->quote)
-                <p class="mt-2 text-sm muted">From quote <a class="underline hover:text-molten-500" href="{{ route('admin.quotes.edit', $order->quote) }}">{{ $order->quote->reference }}</a></p>
+                <p class="mt-2 text-sm muted">From quote <a class="underline hover:text-brand-400" href="{{ route('admin.quotes.edit', $order->quote) }}">{{ $order->quote->reference }}</a></p>
             @endif
         </div>
         @if ($editing)
@@ -57,7 +57,7 @@
                 @error('amount_paid') <p class="a-error">{{ $message }}</p> @enderror
             </label>
             <div class="flex justify-between text-sm"><span class="muted">Balance due</span><span class="font-mono font-semibold" x-text="money(Math.max(0, total - (Number(paid) || 0)))"></span></div>
-            <button type="submit" class="btn btn-molten cut w-full py-4">{{ $editing ? 'Save order' : 'Create order' }}</button>
+            <button type="submit" class="btn btn-primary cut w-full py-4">{{ $editing ? 'Save order' : 'Create order' }}</button>
         </aside>
     </form>
 

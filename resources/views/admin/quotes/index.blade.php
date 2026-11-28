@@ -8,7 +8,7 @@
                 <a href="{{ route('admin.quotes.index', array_filter(['status' => $case->value, 'q' => $q])) }}" class="chip" aria-current="{{ $status === $case ? 'true' : 'false' }}">{{ $case->label() }} · {{ $counts[$case->value] ?? 0 }}</a>
             @endforeach
         </nav>
-        <a href="{{ route('admin.quotes.create') }}" class="btn btn-molten cut px-6 py-3 text-sm lg:ml-auto self-start lg:self-auto shrink-0">+ New quote</a>
+        <a href="{{ route('admin.quotes.create') }}" class="btn btn-primary cut px-6 py-3 text-sm lg:ml-auto self-start lg:self-auto shrink-0">+ New quote</a>
     </form>
 
     <div class="mt-4 panel overflow-hidden">
@@ -20,7 +20,7 @@
                 <span class="font-mono font-semibold">{{ $quote->reference }}</span>
                 <span class="md:hidden text-right"><span class="pill {{ $quote->status->value }}">{{ $quote->status->label() }}</span></span>
                 <span class="min-w-0 truncate"><span class="font-semibold">{{ $quote->customer_name }}</span>@if ($quote->company)<span class="muted"> · {{ $quote->company }}</span>@endif
-                    @if ($quote->order)<span class="ml-2 font-mono text-xs text-molten-500">→ {{ $quote->order->reference }}</span>@endif</span>
+                    @if ($quote->order)<span class="ml-2 font-mono text-xs text-brand-400">→ {{ $quote->order->reference }}</span>@endif</span>
                 <span class="md:text-right font-mono">KES {{ number_format($quote->total) }}</span>
                 <span class="hidden md:block"><span class="pill {{ $quote->status->value }}">{{ $quote->isExpired() ? 'Expired' : $quote->status->label() }}</span></span>
                 <span class="hidden md:block font-mono text-sm muted">{{ $quote->valid_until?->format('j M Y') ?? '—' }}</span>

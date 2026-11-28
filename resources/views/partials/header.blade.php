@@ -6,8 +6,8 @@
         <div class="max-w-7xl mx-auto px-6 h-9 flex items-center justify-between font-mono text-[11px] uppercase tracking-widest text-steel-400">
             <span>Thermal · Refractory · Acoustic · Installation</span>
             <span class="flex gap-6">
-                <a href="tel:+{{ $phoneIntl }}" class="hover:text-molten-400">☎ {{ config('site.phone') }}</a>
-                <a href="mailto:{{ config('site.email') }}" class="hover:text-molten-400">✉ {{ config('site.email') }}</a>
+                <a href="tel:+{{ $phoneIntl }}" class="hover:text-brand-300">☎ {{ config('site.phone') }}</a>
+                <a href="mailto:{{ config('site.email') }}" class="hover:text-brand-300">✉ {{ config('site.email') }}</a>
             </span>
         </div>
     </div>
@@ -19,11 +19,11 @@
             @endforeach
         </nav>
         <div class="flex items-center gap-3">
-            <button type="button" @click="toggleTheme()" class="theme-btn w-11 h-11 grid place-items-center border border-white/15 text-white hover:border-molten-500 transition" aria-label="Toggle light / dark theme" title="Toggle light / dark theme">
+            <button type="button" @click="toggleTheme()" class="theme-btn w-11 h-11 grid place-items-center border border-white/15 text-white hover:border-brand-500 transition" aria-label="Toggle light / dark theme" title="Toggle light / dark theme">
                 <svg class="i-sun w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
                 <svg class="i-moon w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg>
             </button>
-            <a href="{{ route('contact') }}#quote" class="btn-molten hidden sm:inline-flex items-center gap-2 bg-molten-500 text-ink-950 font-bold uppercase tracking-wider text-sm px-5 py-3 cut-corner-sm transition-colors">
+            <a href="{{ route('contact') }}#quote" class="btn-primary hidden sm:inline-flex items-center gap-2 font-bold uppercase tracking-wider text-sm px-5 py-3 cut-corner-sm transition-colors">
                 Request Quote <span aria-hidden="true">→</span>
             </a>
             <button type="button" @click="menuOpen = true" class="lg:hidden w-11 h-11 grid place-items-center border border-white/15 text-white" aria-label="Open menu" :aria-expanded="menuOpen" aria-controls="mobile-menu">
@@ -45,13 +45,13 @@
         <nav class="px-6 pt-6 flex-1 overflow-y-auto" aria-label="Mobile">
             @foreach (config('site.nav') as $route => $label)
                 <a href="{{ route($route) }}" class="flex items-baseline gap-4 py-3 border-b border-white/10 group">
-                    <span class="font-mono text-xs text-molten-500">0{{ $loop->iteration }}</span>
-                    <span @class(['font-display text-5xl font-extrabold uppercase group-hover:text-molten-500 transition', request()->routeIs($route) ? 'text-molten-500' : 'text-white'])>{{ $label }}</span>
+                    <span class="font-mono text-xs text-brand-400">0{{ $loop->iteration }}</span>
+                    <span @class(['font-display text-4xl font-extrabold uppercase group-hover:text-brand-400 transition', request()->routeIs($route) ? 'text-brand-400' : 'text-white'])>{{ $label }}</span>
                 </a>
             @endforeach
         </nav>
         <div class="p-6 border-t border-white/10">
-            <a href="{{ route('contact') }}#quote" class="block text-center bg-molten-500 text-ink-950 font-bold uppercase tracking-wider py-4">Request a Quote</a>
+            <a href="{{ route('contact') }}#quote" class="btn-primary block text-center font-bold uppercase tracking-wider py-4">Request a Quote</a>
         </div>
     </div>
 </div>

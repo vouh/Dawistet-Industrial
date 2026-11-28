@@ -2,8 +2,8 @@
     title="Services | Industrial Installation — Dawistet"
     description="Boiler installation, industrial cladding, cyclones, incinerators, pizza ovens, fireplaces and roofing installed by Dawistet across Kenya.">
 
-    <x-page-hero image="https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=2000&q=80" kicker="Engineering & installation" size="text-[13vw] sm:text-[9vw] lg:text-[8rem]">
-        We supply it.<br /><span class="text-molten-500">We install it.</span>
+    <x-page-hero image="https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=2000&q=80" kicker="Engineering & installation" size="text-[9.5vw] sm:text-[7vw] lg:text-[5.5rem]">
+        We supply it.<br /><span class="text-brand-400">We install it.</span>
     </x-page-hero>
 
     <section class="py-24 sm:py-32">
@@ -16,13 +16,13 @@
                         <img src="{{ $service['image'] }}" alt="{{ $service['alt'] }}" class="img-cover" loading="lazy" />
                     </div>
                     <div @class(['lg:col-span-5', 'lg:order-1' => $flip])>
-                        <p class="reveal font-display font-extrabold text-8xl text-outline-molten leading-none">0{{ $loop->iteration }}</p>
-                        <h2 class="reveal mt-4 font-display font-extrabold uppercase text-5xl text-white" data-delay="1">{{ $service['title'] }}</h2>
+                        <p class="reveal font-display font-extrabold text-8xl text-outline-gold leading-none">0{{ $loop->iteration }}</p>
+                        <h2 class="reveal mt-4 font-display font-extrabold uppercase text-3xl sm:text-5xl text-white" data-delay="1">{{ $service['title'] }}</h2>
                         <p class="reveal mt-5 text-lg text-steel-300" data-delay="2">{{ $service['text'] }}</p>
                         @if ($service['points'])
                             <ul class="reveal mt-6 space-y-2 text-steel-300" data-delay="3">
                                 @foreach ($service['points'] as $point)
-                                    <li class="flex gap-3"><span class="text-molten-500">▸</span>{{ $point }}</li>
+                                    <li class="flex gap-3"><span class="text-brand-400">▸</span>{{ $point }}</li>
                                 @endforeach
                             </ul>
                         @endif

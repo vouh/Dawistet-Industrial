@@ -4,7 +4,7 @@
             <p class="font-mono text-[10px] uppercase tracking-widest muted">Balance outstanding</p>
             <p class="font-display font-extrabold text-2xl">KES {{ number_format($outstanding) }}</p>
         </div>
-        <a href="{{ route('admin.orders.create') }}" class="btn btn-molten cut px-7 py-4 text-sm">+ New order</a>
+        <a href="{{ route('admin.orders.create') }}" class="btn btn-primary cut px-7 py-4 text-sm">+ New order</a>
     </div>
 
     <form method="GET" class="mt-4 flex flex-col lg:flex-row gap-3 lg:items-center">

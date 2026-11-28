@@ -13,9 +13,14 @@
 
     <main class="min-h-screen grid place-items-center px-4 py-16">
         <div class="w-full max-w-sm rise">
-            <a href="{{ route('home') }}" class="flex flex-col items-center gap-3 mb-8">
-                <span class="grid place-items-center w-12 h-12 bg-molten-500 text-ink-950 font-display font-extrabold text-2xl cut">D</span>
-                <span class="font-mono text-[10px] tracking-[0.3em] uppercase muted">Dawistet admin</span>
+            <a href="{{ route('home') }}" class="flex flex-col items-center gap-4 mb-8 text-center" aria-label="Dawistet Technology Industrial Limited — back to site">
+                <img src="{{ asset('images/logo-mark-420.png') }}" alt="" class="h-20 w-auto" width="420" height="225" />
+                <span class="leading-none">
+                    <span class="wordmark wordmark-name text-[30px]">Dawistet</span>
+                    <span class="wordmark wordmark-tech text-[14px] mt-1.5 justify-center">Technology</span>
+                    <span class="wordmark wordmark-ltd text-[9px] mt-1.5">Industrial Limited</span>
+                </span>
+                <span class="font-mono text-[10px] tracking-[0.3em] uppercase muted">Admin</span>
             </a>
 
             <form method="POST" action="{{ route('admin.login') }}" @class(['panel p-8', 'shake' => $errors->any()])
@@ -30,12 +35,12 @@
                     </label>
                     <label class="block">
                         <span class="a-label flex justify-between">Password
-                            <button type="button" @click="show = !show" class="normal-case tracking-normal font-sans text-xs hover:text-molten-500" x-text="show ? 'Hide' : 'Show'">Show</button>
+                            <button type="button" @click="show = !show" class="normal-case tracking-normal font-sans text-xs hover:text-brand-400" x-text="show ? 'Hide' : 'Show'">Show</button>
                         </span>
                         <input class="a-field" :type="show ? 'text' : 'password'" type="password" name="password" required autocomplete="current-password" placeholder="••••••••" />
                     </label>
                     <label class="flex items-center gap-2 text-sm muted select-none">
-                        <input type="checkbox" name="remember" value="1" class="w-4 h-4 accent-[#ff6a13]" /> Keep me signed in
+                        <input type="checkbox" name="remember" value="1" class="w-4 h-4 accent-[#0a5cd6]" /> Keep me signed in
                     </label>
                 </div>
 
@@ -43,10 +48,10 @@
                     <p class="mt-4 text-sm font-semibold" style="color:var(--danger)" role="alert">{{ $errors->first() }}</p>
                 @endif
 
-                <button type="submit" class="btn btn-molten w-full mt-6 py-4" :disabled="busy" x-text="busy ? 'Signing in…' : 'Sign in'">Sign in</button>
+                <button type="submit" class="btn btn-primary w-full mt-6 py-4" :disabled="busy" x-text="busy ? 'Signing in…' : 'Sign in'">Sign in</button>
             </form>
 
-            <a href="{{ route('home') }}" class="mt-6 block text-center text-sm muted hover:text-molten-500">← Back to site</a>
+            <a href="{{ route('home') }}" class="mt-6 block text-center text-sm muted hover:text-brand-400">← Back to site</a>
         </div>
     </main>
 </body>

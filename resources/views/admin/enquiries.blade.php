@@ -16,11 +16,11 @@
                             <span class="font-mono text-xs muted" title="{{ $enquiry->created_at->toDayDateTimeString() }}">{{ $enquiry->created_at->diffForHumans() }}</span>
                         </div>
                         <h2 class="mt-3 font-display font-bold uppercase text-2xl leading-tight">{{ $enquiry->name }}@if ($enquiry->company)<span class="muted"> · {{ $enquiry->company }}</span>@endif</h2>
-                        <p class="mt-1 text-sm font-semibold text-molten-500">{{ $enquiry->interest }}</p>
+                        <p class="mt-1 text-sm font-semibold text-brand-400">{{ $enquiry->interest }}</p>
                         <p class="mt-3 whitespace-pre-line">{{ $enquiry->message }}</p>
                         <p class="mt-4 flex flex-wrap gap-x-6 gap-y-1 font-mono text-sm">
-                            <a href="tel:{{ $enquiry->phone }}" class="hover:text-molten-500">☎ {{ $enquiry->phone }}</a>
-                            @if ($enquiry->email)<a href="mailto:{{ $enquiry->email }}" class="hover:text-molten-500 break-all">✉ {{ $enquiry->email }}</a>@endif
+                            <a href="tel:{{ $enquiry->phone }}" class="hover:text-brand-400">☎ {{ $enquiry->phone }}</a>
+                            @if ($enquiry->email)<a href="mailto:{{ $enquiry->email }}" class="hover:text-brand-400 break-all">✉ {{ $enquiry->email }}</a>@endif
                         </p>
                     </div>
                     <div class="flex lg:flex-col gap-2 lg:w-48 shrink-0">
@@ -34,7 +34,7 @@
                             </select>
                             <noscript><button class="btn btn-ghost w-full mt-2">Save</button></noscript>
                         </form>
-                        <a href="{{ route('admin.quotes.create', ['enquiry' => $enquiry->id]) }}" class="btn btn-molten">Create quote</a>
+                        <a href="{{ route('admin.quotes.create', ['enquiry' => $enquiry->id]) }}" class="btn btn-primary">Create quote</a>
                         @if ($enquiry->replyUrl())
                             <a href="{{ $enquiry->replyUrl() }}" target="_blank" rel="noopener" class="btn btn-ghost">WhatsApp ↗</a>
                         @endif
