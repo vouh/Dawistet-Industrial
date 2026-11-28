@@ -103,7 +103,7 @@ erDiagram
 
 - **Model:** `App\Models\Product`. Casts `category` → `ProductCategory`, `is_hot` → bool, `price` → int.
 - **Scopes:** `published()` and `ordered()` (by `sort_order`, then `id`).
-- **Derived values:** `image_url` (resolves a storage path to a public URL), `price_label` (`KES 4,500`), `peakTemperature()` (reads the °C figure out of `spec` for the admin stat).
+- **Derived values:** `image_url` (resolves a storage path to a public URL), `price_label` (`KES 4,500`).
 - **Seeded by:** `ProductSeeder`, 20 starter products.
 
 ### `enquiries` — quote requests from the contact page

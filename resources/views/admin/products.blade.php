@@ -27,11 +27,10 @@
 
         {{-- Row 1: compact stats + Add product in one strip --}}
         <div class="flex flex-col sm:flex-row gap-3 sm:items-stretch">
-            <div class="flex-1 grid grid-cols-2 lg:grid-cols-4 gap-px border line" style="background:var(--line)">
+            <div class="flex-1 grid grid-cols-3 gap-px border line" style="background:var(--line)">
                 <div class="px-4 py-3" style="background:var(--panel)"><p class="font-mono text-[10px] uppercase tracking-widest muted">Total</p><p class="font-display font-extrabold text-3xl">{{ $stats['total'] }}</p></div>
                 <div class="px-4 py-3" style="background:var(--panel)"><p class="font-mono text-[10px] uppercase tracking-widest muted">Published</p><p class="font-display font-extrabold text-3xl" style="color:var(--ok)">{{ $stats['published'] }}</p></div>
                 <div class="px-4 py-3" style="background:var(--panel)"><p class="font-mono text-[10px] uppercase tracking-widest muted">Drafts</p><p class="font-display font-extrabold text-3xl">{{ $stats['total'] - $stats['published'] }}</p></div>
-                <div class="px-4 py-3 bg-brand-600 text-white"><p class="font-mono text-[10px] uppercase tracking-widest">Peak rating</p><p class="font-display font-extrabold text-3xl">{{ $stats['peak'] ? $stats['peak'].'°C' : '—' }}</p></div>
             </div>
             <button type="button" @click="open()" class="btn btn-primary cut px-7 text-sm shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>

@@ -40,7 +40,6 @@ class ProductController extends Controller
             'stats' => [
                 'total' => $all->count(),
                 'published' => $all->where('status', 'published')->count(),
-                'peak' => $all->map->peakTemperature()->filter()->max(),
             ],
         ]);
     }
