@@ -1,0 +1,35 @@
+/* Brand tokens shared by the public site and the admin (Tailwind v4 theme). */
+@theme {
+    --color-ink-950: #07090c;
+    --color-ink-900: #0b0f14;
+    --color-ink-800: #121821;
+    --color-ink-700: #1a2230;
+    --color-ink-600: #27313f;
+    --color-steel-400: #8a96a8;
+    --color-steel-300: #aab4c3;
+    --color-steel-200: #cfd6e0;
+    --color-molten-600: #e2560c;
+    --color-molten-500: #ff6a13;
+    --color-molten-400: #ff8a3d;
+    --color-molten-300: #ffb07a;
+    --color-brand-green: #2f7a3b;
+
+    --font-display: 'Barlow Condensed', system-ui, sans-serif;
+    --font-sans: Barlow, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+    --tracking-mega: 0.32em;
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Tailwind v4 dropped the pointer cursor on buttons; restore it. */
+@layer base {
+    button:not(:disabled),
+    [role='button']:not(:disabled) {
+        cursor: pointer;
+    }
+    [x-cloak] {
+        display: none !important;
+    }
+}
