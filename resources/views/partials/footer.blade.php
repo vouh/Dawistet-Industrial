@@ -3,8 +3,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 pt-20 pb-10">
         <div class="grid lg:grid-cols-12 gap-12">
             <div class="lg:col-span-5">
-                <x-logo />
-                <p class="mt-6 text-steel-400 max-w-sm leading-relaxed">Thermal, refractory, acoustic and specialist insulation materials — supplied and installed by one accountable team, from enquiry to completion.</p>
+                <p class="text-steel-400 max-w-sm leading-relaxed">Thermal, refractory, acoustic and specialist insulation materials — supplied and installed by one accountable team, from enquiry to completion.</p>
                 <a href="https://wa.me/{{ config('site.phone_intl') }}" target="_blank" rel="noopener" class="mt-8 inline-flex items-center gap-3 border border-brand-400 text-brand-300 hover:bg-brand-600 hover:text-white transition px-5 py-3 font-bold uppercase tracking-wider text-sm">
                     Chat on WhatsApp <span aria-hidden="true">→</span>
                 </a>
