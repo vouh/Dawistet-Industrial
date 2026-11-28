@@ -249,6 +249,8 @@ function initQuoteForm() {
       `Interested in: ${d.interest}`,
       `Details: ${d.message}`
     ].filter(Boolean).join('\n');
+    // Also log it for the admin Enquiries inbox (demo: same browser only)
+    window.Records && Records.add('enquiries', { ...d, status: 'new' });
     window.open(`https://wa.me/${SITE.phoneIntl}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
     document.getElementById('form-status').textContent = 'WhatsApp opened with your request — hit send and our team will respond shortly.';
   });
