@@ -3,8 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Enquiry;
+use App\Models\Order;
 use App\Models\Product;
-use App\Models\Quote;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -45,14 +45,14 @@ class AdminShellTest extends TestCase
     {
         Product::create(['category' => 'thermal', 'name' => 'Rockwool Slab', 'description' => 'Mineral wool', 'status' => 'published']);
         Enquiry::create(['name' => 'Jane Rock', 'phone' => '0712345678', 'interest' => 'Incinerator', 'message' => 'Hi']);
-        $quote = Quote::create(['customer_name' => 'Acme Ltd']);
+        $order = Order::create(['customer_name' => 'Acme Ltd']);
 
         $this->get('/admin/search?q=rock')->assertOk()
             ->assertSee('Rockwool Slab')
             ->assertSee('Jane Rock')
             ->assertSee('2 results');
 
-        $this->get('/admin/search?q='.$quote->reference)->assertOk()->assertSee('Acme Ltd');
+        $this->get('/admin/search?q='.$order->reference)->assertOk()->assertSee('Acme Ltd');
         $this->get('/admin/search?q=zzzz')->assertOk()->assertSee('No results');
         $this->get('/admin/search?q=a')->assertOk()->assertSee('at least 2 characters');
     }

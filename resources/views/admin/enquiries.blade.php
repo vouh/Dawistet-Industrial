@@ -34,7 +34,6 @@
                             </select>
                             <noscript><button class="btn btn-ghost w-full mt-2">Save</button></noscript>
                         </form>
-                        <a href="{{ route('admin.quotes.create', ['enquiry' => $enquiry->id]) }}" class="btn btn-primary">Create quote</a>
                         @if ($enquiry->replyUrl())
                             <a href="{{ $enquiry->replyUrl() }}" target="_blank" rel="noopener" class="btn btn-ghost">WhatsApp ↗</a>
                         @endif

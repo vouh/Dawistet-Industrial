@@ -6,12 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Enquiry;
 use App\Models\Order;
 use App\Models\Product;
-use App\Models\Quote;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-/** Top-bar search across products, enquiries, quotes and orders. */
+/** Top-bar search across products, enquiries and orders. */
 class SearchController extends Controller
 {
     private const LIMIT = 8;
@@ -25,7 +24,6 @@ class SearchController extends Controller
             $results = [
                 'products' => $this->match(Product::query(), $q, ['name', 'spec', 'description', 'uses'])->ordered()->get(),
                 'enquiries' => $this->match(Enquiry::query(), $q, ['name', 'company', 'phone', 'email', 'interest', 'message'])->latest()->get(),
-                'quotes' => $this->match(Quote::query(), $q, ['reference', 'customer_name', 'company', 'phone', 'email'])->latest()->get(),
                 'orders' => $this->match(Order::query(), $q, ['reference', 'customer_name', 'company', 'phone', 'email'])->latest()->get(),
             ];
         }

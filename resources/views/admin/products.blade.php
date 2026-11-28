@@ -25,23 +25,22 @@
     <div x-data="productsPage(@js(['storeUrl' => route('admin.products.store'), 'defaultCategory' => $filters['category'] ?? 'thermal', 'reopen' => $reopen]))"
          @keydown.escape.window="escape()">
 
-        <div class="flex justify-end">
-            <button type="button" @click="open()" class="btn btn-primary cut px-7 py-4 text-sm">
+        {{-- Row 1: compact stats + Add product in one strip --}}
+        <div class="flex flex-col sm:flex-row gap-3 sm:items-stretch">
+            <div class="flex-1 grid grid-cols-2 lg:grid-cols-4 gap-px border line" style="background:var(--line)">
+                <div class="px-4 py-3" style="background:var(--panel)"><p class="font-mono text-[10px] uppercase tracking-widest muted">Total</p><p class="font-display font-extrabold text-3xl">{{ $stats['total'] }}</p></div>
+                <div class="px-4 py-3" style="background:var(--panel)"><p class="font-mono text-[10px] uppercase tracking-widest muted">Published</p><p class="font-display font-extrabold text-3xl" style="color:var(--ok)">{{ $stats['published'] }}</p></div>
+                <div class="px-4 py-3" style="background:var(--panel)"><p class="font-mono text-[10px] uppercase tracking-widest muted">Drafts</p><p class="font-display font-extrabold text-3xl">{{ $stats['total'] - $stats['published'] }}</p></div>
+                <div class="px-4 py-3 bg-brand-600 text-white"><p class="font-mono text-[10px] uppercase tracking-widest">Peak rating</p><p class="font-display font-extrabold text-3xl">{{ $stats['peak'] ? $stats['peak'].'°C' : '—' }}</p></div>
+            </div>
+            <button type="button" @click="open()" class="btn btn-primary cut px-7 text-sm shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
                 Add product
             </button>
         </div>
 
-        {{-- Stats --}}
-        <div class="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-px border line" style="background:var(--line)">
-            <div class="p-5" style="background:var(--panel)"><p class="font-mono text-[10px] uppercase tracking-widest muted">Total products</p><p class="font-display font-extrabold text-5xl mt-1">{{ $stats['total'] }}</p></div>
-            <div class="p-5" style="background:var(--panel)"><p class="font-mono text-[10px] uppercase tracking-widest muted">Published</p><p class="font-display font-extrabold text-5xl mt-1" style="color:var(--ok)">{{ $stats['published'] }}</p></div>
-            <div class="p-5" style="background:var(--panel)"><p class="font-mono text-[10px] uppercase tracking-widest muted">Drafts</p><p class="font-display font-extrabold text-5xl mt-1">{{ $stats['total'] - $stats['published'] }}</p></div>
-            <div class="p-5 bg-brand-600 text-white"><p class="font-mono text-[10px] uppercase tracking-widest">Peak rating listed</p><p class="font-display font-extrabold text-5xl mt-1">{{ $stats['peak'] ? $stats['peak'].'°C' : '—' }}</p></div>
-        </div>
-
-        {{-- Toolbar (filters live in the URL) --}}
-        <form method="GET" action="{{ route('admin.products.index') }}" class="mt-6 flex flex-col xl:flex-row gap-3 xl:items-center"
+        {{-- Row 2: toolbar (filters live in the URL) --}}
+        <form method="GET" action="{{ route('admin.products.index') }}" class="mt-3 flex flex-col xl:flex-row gap-3 xl:items-center"
               x-data="{ t: null }">
             @if ($filters['category'])<input type="hidden" name="category" value="{{ $filters['category'] }}" />@endif
             <label class="relative flex-1 max-w-md">

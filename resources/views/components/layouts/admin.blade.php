@@ -6,7 +6,6 @@
         ['admin.dashboard', 'Overview', '<rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/>', null],
         ['admin.products.index', 'Products', '<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>', null],
         ['admin.enquiries.index', 'Enquiries', '<path d="M4 4h16v16H4z"/><path d="M4 7l8 6 8-6"/>', $newEnquiries ?: null],
-        ['admin.quotes.index', 'Quotes', '<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/>', null],
         ['admin.orders.index', 'Orders', '<path d="M3 3h2l2.4 12h11l2-8H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/>', null],
     ];
     $hour = now()->hour; // app timezone: Africa/Nairobi
@@ -79,7 +78,7 @@
                     <label for="admin-search" class="sr-only">Search the admin</label>
                     <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 muted pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
                     <input id="admin-search" name="q" type="search" value="{{ request()->routeIs('admin.search') ? request('q') : '' }}" x-ref="search"
-                           class="a-field pl-10! pr-10!" placeholder="Search products, enquiries, quotes, orders…" autocomplete="off" />
+                           class="a-field pl-10! pr-10!" placeholder="Search products, enquiries, orders…" autocomplete="off" />
                     <kbd class="absolute right-3 top-1/2 -translate-y-1/2 font-mono text-[10px] muted border line px-1.5 py-0.5 pointer-events-none" aria-hidden="true">/</kbd>
                 </form>
 

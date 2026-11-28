@@ -5,8 +5,8 @@ namespace App\Models\Concerns;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Shared behaviour for quotes and orders: customer snapshot, line items,
- * money totals and a short reference number (Q-0001 / O-0001).
+ * Sales-document behaviour (used by orders): customer snapshot, line items,
+ * money totals and a short reference number (O-0001).
  *
  * Using models define items(): HasMany and REFERENCE_PREFIX.
  */

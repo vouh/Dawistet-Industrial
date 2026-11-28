@@ -1,4 +1,4 @@
-{{-- Customer details shared by the quote and order forms. Expects $doc (Quote|Order). --}}
+{{-- Customer details for the order form. Expects $doc (Order). --}}
 <section class="panel-flat p-5 sm:p-6">
     <h2 class="font-display font-extrabold uppercase text-2xl">Customer</h2>
     <div class="mt-4 grid sm:grid-cols-2 gap-4">

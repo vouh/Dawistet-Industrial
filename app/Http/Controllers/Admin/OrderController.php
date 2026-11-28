@@ -23,7 +23,7 @@ class OrderController extends Controller
         $q = trim((string) $request->query('q'));
 
         return view('admin.orders.index', [
-            'orders' => Order::with('quote')->latest()
+            'orders' => Order::latest()
                 ->when($status, fn ($query, $s) => $query->where('status', $s))
                 ->when($q, fn ($query, $term) => $query->where(fn ($w) => $w
                     ->where('reference', 'like', "%{$term}%")
@@ -59,7 +59,7 @@ class OrderController extends Controller
 
     public function edit(Order $order): View
     {
-        return $this->form($order->load('items', 'quote'), $order->itemsForForm());
+        return $this->form($order->load('items'), $order->itemsForForm());
     }
 
     public function update(Request $request, Order $order): RedirectResponse
