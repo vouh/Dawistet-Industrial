@@ -23,3 +23,4 @@ _ide_helper.php
 Thumbs.db
 env.local
 *.local
+/docs/*.pdf
