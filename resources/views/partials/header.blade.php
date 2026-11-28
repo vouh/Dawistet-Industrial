@@ -15,7 +15,7 @@
         <x-logo />
         <nav class="hidden lg:flex items-center gap-8" aria-label="Primary">
             @foreach (config('site.nav') as $route => $label)
-                <a href="{{ route($route) }}" @class(['nav-link text-sm font-semibold uppercase tracking-widest text-steel-300 hover:text-white transition', 'active' => request()->routeIs($route)])>{{ $label }}</a>
+                <a href="{{ route($route) }}" @class(['nav-link text-sm font-semibold uppercase tracking-widest text-steel-300 hover:text-white transition', 'active' => request()->routeIs($route, $route.'.*')])>{{ $label }}</a>
             @endforeach
         </nav>
         <div class="flex items-center gap-3">
@@ -46,7 +46,7 @@
             @foreach (config('site.nav') as $route => $label)
                 <a href="{{ route($route) }}" class="flex items-baseline gap-4 py-3 border-b border-white/10 group">
                     <span class="font-mono text-xs text-brand-400">0{{ $loop->iteration }}</span>
-                    <span @class(['font-display text-4xl font-extrabold uppercase group-hover:text-brand-400 transition', request()->routeIs($route) ? 'text-brand-400' : 'text-white'])>{{ $label }}</span>
+                    <span @class(['font-display text-4xl font-extrabold uppercase group-hover:text-brand-400 transition', request()->routeIs($route, $route.'.*') ? 'text-brand-400' : 'text-white'])>{{ $label }}</span>
                 </a>
             @endforeach
         </nav>

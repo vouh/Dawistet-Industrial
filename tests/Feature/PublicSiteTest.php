@@ -43,6 +43,48 @@ class PublicSiteTest extends TestCase
             ->assertDontSee('Perlite');
     }
 
+    public function test_product_cards_link_to_a_details_page(): void
+    {
+        $this->seed(ProductSeeder::class);
+        $product = Product::where('name', 'Maxheat K')->sole();
+
+        $this->get('/products')->assertSee($product->url())->assertSee('Learn more');
+
+        $this->get($product->url())->assertOk()
+            ->assertSee('Maxheat K')
+            ->assertSee('1600°C')
+            ->assertSee('Typical applications')
+            ->assertSee('Incinerators')          // from the uses list
+            ->assertSee('Order now')
+            ->assertSee('Send order')            // order form on the page
+            ->assertSee(route('contact', ['product' => 'Maxheat K']), false)
+            ->assertSee('Maxheat A');            // related refractory product
+    }
+
+    public function test_product_details_redirect_to_canonical_url_and_hide_drafts(): void
+    {
+        $this->seed(ProductSeeder::class);
+        $product = Product::where('name', 'Perlite')->sole();
+
+        $this->get("/products/{$product->id}")->assertRedirect($product->url())->assertStatus(301);
+        $this->get("/products/{$product->id}/wrong-name")->assertRedirect($product->url());
+
+        $product->update(['status' => 'draft']);
+        $this->get($product->url())->assertNotFound();
+    }
+
+    public function test_order_from_details_page_returns_there(): void
+    {
+        $this->seed(ProductSeeder::class);
+        $product = Product::where('name', 'Rockwool')->sole();
+
+        $this->from($product->url())->post('/orders', [
+            'product_id' => $product->id, 'quantity' => 2, 'customer_name' => 'Jo', 'phone' => '0700000000',
+        ])->assertRedirect($product->url().'#order-placed');
+
+        $this->get($product->url())->assertSee('Order received');
+    }
+
     public function test_contact_prefills_product_from_query(): void
     {
         $this->get('/contact?product=Rockwool')->assertSee("I'd like a quote for: Rockwool");

@@ -89,10 +89,10 @@ All colours were sampled from the logo artwork.
 | `gold-300` | `#FFD27A` | Soft glows |
 | **`gold-400`** | **`#FFB23F`** | **Main accent**: rules, underlines, small badges |
 | `gold-500` | `#FA8C1E` | Small icons and arrows |
-| `gold-600` | `#FA6400` | Swoosh orange: wordmark dashes, end of the brand bar |
+| `gold-600` | `#FA6400` | Swoosh orange: the wordmark dashes |
 
 **Gold rules:**
-- **Allowed:** the thin line before section labels; link and nav underlines; the 3 px bottom edge on primary buttons; the "high-temperature" spec badge; small value badges (A/B/C); outlined step numbers; the end of the brand bar; background glows.
+- **Allowed:** the thin line before section labels; link and nav underlines; the 3 px bottom edge on primary buttons; the "high-temperature" spec badge; small value badges (A/B/C); outlined step numbers; background glows.
 - **Not allowed:** buttons, bands, large tiles or body text. On white, gold fails contrast as text.
 
 ### Navy surfaces — dark mode and photo sections
@@ -129,7 +129,7 @@ All colours were sampled from the logo artwork.
 | Danger (declined, delete) | `#DC2626` | `#F87171` |
 
 ### Signature effects
-- **Brand bar:** `.brand-bar`, a gradient from deep blue → azure → orange → amber, like the swoosh. Used as a thin strip (2–8 px) at the top of the footer, forms, panels and printed documents.
+- **Brand stripe:** `.brand-bar`, the industrial hazard stripe in Dawistet blue on navy (`repeating-linear-gradient(-45deg, #0A5CD6 0 14px, #040B24 14px 28px)`). Used as a thin strip (6–8 px) at the top of the footer, forms, order cards, the admin sidebar and printed documents.
 - **Blue band:** `.band-brand`, a blue gradient (`#0A2272 → #0A46B8 → #0F74EA`) with a soft gold glow in the corner. Used for the call-to-action section at the end of each page.
 - **Hero glow:** `.heat-glow`, a soft blue glow with a hint of gold behind hero headlines.
 - **Photo overlay:** a navy gradient (`from-ink-950`) over every photo so white text stays readable.
@@ -186,7 +186,7 @@ Arrows (→) follow the label. Angled corner (`.cut-corner-sm`) on primary site 
 - Vertical rhythm: `py-28 sm:py-36` for main sections, `max-w-7xl mx-auto px-4 sm:px-6` container.
 - Alternate between page and alternate-section backgrounds; separate with angled cuts (`.cut-top`, `.cut-bottom`).
 - Each page ends with the **blue band** (`<x-cta>`).
-- The footer is always navy (`keep-dark`), starts with the brand bar, and has no logo (the giant outlined "DAWISTET" closes the page instead).
+- The footer is always navy (`keep-dark`), starts with the blue brand stripe, and has no logo (the giant outlined "DAWISTET" closes the page instead).
 
 ### Header
 - White and translucent (light theme) with a blur when scrolling. Logo lockup on the left, nav in the centre, theme toggle and primary "Request quote" button on the right.

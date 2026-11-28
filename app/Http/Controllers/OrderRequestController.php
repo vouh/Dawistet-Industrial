@@ -58,7 +58,11 @@ class OrderRequestController extends Controller
             return $order;
         });
 
-        return redirect()->to(route('products').'#order-placed')->with('order_placed', [
+        // Back to the page the order was placed from (products list or a product's details page).
+        $from = url()->previous();
+        $back = str_starts_with($from, url('/products')) ? strtok($from, '#') : route('products');
+
+        return redirect()->to($back.'#order-placed')->with('order_placed', [
             'reference' => $order->reference,
             'product' => $product->name,
             'whatsapp' => 'https://wa.me/'.config('site.phone_intl').'?text='.rawurlencode(
