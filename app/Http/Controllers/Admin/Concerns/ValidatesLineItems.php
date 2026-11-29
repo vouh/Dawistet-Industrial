@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin\Concerns;
 
+use App\Support\InputRules;
 use Illuminate\Http\Request;
 
 /** Validation for the order form (customer, line items, discount, VAT). */
@@ -13,21 +14,22 @@ trait ValidatesLineItems
     protected function validateDocument(Request $request, array $extraRules = []): array
     {
         $data = $request->validate([
-            'customer_name' => ['required', 'string', 'max:120'],
-            'company' => ['nullable', 'string', 'max:120'],
-            'phone' => ['nullable', 'string', 'max:40'],
-            'email' => ['nullable', 'email', 'max:160'],
-            'notes' => ['nullable', 'string', 'max:5000'],
-            'discount' => ['nullable', 'integer', 'min:0'],
+            'customer_name' => InputRules::name(),
+            'company' => InputRules::company(),
+            'phone' => InputRules::phone(required: false),
+            'email' => InputRules::email(),
+            'notes' => InputRules::text('5000'),
+            'discount' => InputRules::amount(required: false),
             'vat_rate' => ['nullable', 'integer', 'min:0', 'max:100'],
             'items' => ['required', 'array', 'min:1', 'max:100'],
             'items.*.product_id' => ['nullable', 'integer', 'exists:products,id'],
-            'items.*.description' => ['required', 'string', 'max:255'],
+            'items.*.description' => InputRules::text('line', required: true),
             'items.*.quantity' => ['required', 'numeric', 'gt:0', 'max:9999999'],
-            'items.*.unit' => ['nullable', 'string', 'max:20'],
-            'items.*.unit_price' => ['required', 'integer', 'min:0'],
+            'items.*.unit' => InputRules::text('unit'),
+            'items.*.unit_price' => InputRules::amount(),
             ...$extraRules,
         ], [
+            ...InputRules::messages(),
             'items.required' => 'Add at least one line item.',
             'items.*.description.required' => 'Each line needs a description.',
             'items.*.quantity.gt' => 'Quantities must be more than zero.',

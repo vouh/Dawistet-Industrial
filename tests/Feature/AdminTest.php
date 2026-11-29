@@ -185,5 +185,25 @@ class AdminTest extends TestCase
         $this->assertSame(20, Product::count());
         $this->post('/admin/login', ['email' => config('site.admin.email'), 'password' => 'from-env-123'])
             ->assertRedirect('/admin/login/verify');
+
+        $rockwool = Product::where('name', 'Rockwool')->sole();
+        $this->assertSame('images/20.webp', $rockwool->image);
+        $this->assertSame(asset('images/20.webp'), $rockwool->image_url);
+        $this->assertFileExists(public_path('images/20.webp'));
+    }
+
+    public function test_replacing_a_product_photo_never_deletes_shared_site_photos(): void
+    {
+        Storage::fake('public');
+        $this->actingAs($this->admin());
+        $product = Product::create(['category' => 'thermal', 'name' => 'Rockwool', 'description' => 'Wool', 'status' => 'published', 'image' => 'images/20.webp']);
+
+        $this->assertFalse($product->hasStoredImage());
+        $this->put("/admin/products/{$product->id}", [
+            'name' => 'Rockwool', 'category' => 'thermal', 'description' => 'Wool', 'status' => 'published', 'remove_image' => 1,
+        ])->assertSessionHasNoErrors();
+
+        $this->assertNull($product->fresh()->image);
+        $this->assertFileExists(public_path('images/20.webp'));
     }
 }

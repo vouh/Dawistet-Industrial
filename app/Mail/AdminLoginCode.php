@@ -12,11 +12,14 @@ class AdminLoginCode extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public function __construct(public string $code, public int $minutes) {}
+    /** @param string $purpose "sign-in" or "reset" */
+    public function __construct(public string $code, public int $minutes, public string $purpose = 'sign-in') {}
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: "Your admin sign-in code: {$this->code}");
+        return new Envelope(subject: $this->purpose === 'reset'
+            ? "Your password reset code: {$this->code}"
+            : "Your admin sign-in code: {$this->code}");
     }
 
     public function content(): Content

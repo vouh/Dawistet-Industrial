@@ -24,7 +24,7 @@
                 {{-- Image --}}
                 <div class="lg:col-span-7">
                     <div class="keep-dark zoom relative aspect-[4/3] overflow-hidden bg-ink-800 img-fallback cut-corner">
-                        <span class="absolute inset-0 grid place-items-center font-display font-extrabold uppercase text-4xl sm:text-6xl text-white/10 text-center px-6 leading-none" aria-hidden="true">{{ $product->name }}</span>
+                        <span class="absolute inset-0 grid place-items-center font-display font-extrabold uppercase text-[2rem] min-[380px]:text-4xl sm:text-6xl text-white/10 text-center px-6 leading-none" aria-hidden="true">{{ $product->name }}</span>
                         @if ($product->image_url)
                             <img src="{{ $product->image_url }}" alt="{{ $product->name }}" class="relative img-cover" />
                         @endif
@@ -37,8 +37,7 @@
 
                 {{-- Summary + actions --}}
                 <div class="lg:col-span-5 lg:sticky lg:top-32">
-                    <p class="font-mono text-xs uppercase tracking-mega text-brand-400 flex items-center gap-3"><span class="w-10 h-0.5 bg-gold-400"></span> {{ $product->category->label() }}</p>
-                    <h1 class="mt-4 font-display font-extrabold uppercase text-4xl sm:text-5xl leading-[1] text-white">{{ $product->name }}</h1>
+                    <h1 class="mt-4 font-display font-extrabold uppercase text-[2rem] min-[380px]:text-4xl sm:text-5xl leading-[1] text-white">{{ $product->name }}</h1>
                     @if ($product->price_label)
                         <p class="mt-5 font-display font-extrabold text-3xl text-white">{{ $product->price_label }}</p>
                     @endif

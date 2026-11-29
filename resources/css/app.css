@@ -11,6 +11,8 @@
         --ink: #040b24;         /* navy (dark mode page) */
     }
     html { scroll-behavior: smooth; }
+    /* clip, not hidden: stops sideways scrolling on phones without breaking sticky elements. */
+    html, body { overflow-x: clip; }
     body { background: var(--ink); color: #e6edf8; -webkit-font-smoothing: antialiased; }
     ::selection { background: var(--brand); color: #fff; }
 }
@@ -159,3 +161,12 @@ html.light body .keep-dark.bg-ink-950, html.light body .keep-dark .bg-ink-950 { 
 html.light body .keep-dark.bg-ink-900, html.light body .keep-dark .bg-ink-900 { background-color: #071434; }
 html.light body .keep-dark.bg-ink-800, html.light body .keep-dark .bg-ink-800 { background-color: #0c1d48; }
 html.light body .keep-dark .bg-ink-950\/80 { background-color: rgba(4,11,36,.8); }
+
+/* Terms & Privacy reading text */
+.legal > * + * { margin-top: 1rem; }
+.legal h2 { margin-top: 2.5rem; font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: 1.25rem; line-height: 1.2; color: #fff; }
+.legal ul { list-style: disc; padding-left: 1.25rem; }
+.legal li + li { margin-top: .5rem; }
+.legal strong { color: #fff; font-weight: 600; }
+.legal a { color: var(--color-brand-400); text-decoration: underline; }
+html.light .legal h2, html.light .legal strong { color: #0a1f4d; }

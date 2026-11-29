@@ -6,6 +6,7 @@ use App\Mail\NewOrderReceived;
 use App\Models\Order;
 use App\Models\Product;
 use App\Support\ForwardToTeam;
+use App\Support\InputRules;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -23,14 +24,14 @@ class OrderRequestController extends Controller
 
         $data = $request->validateWithBag('order', [
             'product_id' => ['required', 'integer', Rule::exists('products', 'id')->where('status', 'published')],
-            'quantity' => ['required', 'numeric', 'gt:0', 'max:100000'],
-            'customer_name' => ['required', 'string', 'max:120'],
-            'phone' => ['required', 'string', 'max:40'],
-            'email' => ['nullable', 'email', 'max:160'],
-            'company' => ['nullable', 'string', 'max:120'],
-            'delivery' => ['nullable', 'string', 'max:255'],
-            'notes' => ['nullable', 'string', 'max:2000'],
-        ]);
+            'quantity' => ['required', 'numeric', 'gt:0', 'max:100000', 'decimal:0,2'],
+            'customer_name' => InputRules::name(),
+            'phone' => InputRules::phone(),
+            'email' => InputRules::email(),
+            'company' => InputRules::company(),
+            'delivery' => InputRules::text('delivery', public: true),
+            'notes' => InputRules::text('notes', public: true),
+        ], InputRules::messages());
 
         $product = Product::findOrFail($data['product_id']);
 

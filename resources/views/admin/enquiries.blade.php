@@ -143,11 +143,11 @@
                         <p class="text-sm">To <strong x-text="view.email"></strong></p>
                         <label class="block">
                             <span class="a-label">Subject</span>
-                            <input class="a-field" name="subject" required maxlength="200" :value="@js($reopen ? old('subject') : null) ?? view.subject" />
+                            <input class="a-field" name="subject" required maxlength="150" :value="@js($reopen ? old('subject') : null) ?? view.subject" />
                         </label>
                         <label class="block">
                             <span class="a-label">Message</span>
-                            <textarea class="a-field min-h-[160px]" name="body" required maxlength="10000" x-ref="replyBody" x-effect="replying && $nextTick(() => $refs.replyBody?.focus())" placeholder="Type your reply…">{{ $reopen ? old('body') : '' }}</textarea>
+                            <textarea class="a-field min-h-[160px]" name="body" required maxlength="5000" x-ref="replyBody" x-effect="replying && $nextTick(() => $refs.replyBody?.focus())" placeholder="Type your reply…">{{ $reopen ? old('body') : '' }}</textarea>
                         </label>
                         @if ($errors->reply->any())
                             <p class="a-error" role="alert">{{ $errors->reply->first() }}</p>

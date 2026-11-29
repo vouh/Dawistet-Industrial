@@ -6,11 +6,8 @@
     <section class="pt-36 sm:pt-40 pb-20 sm:pb-28"
              x-data="productFilter(@js(array_column($categories, 'value')))">
         <div class="max-w-7xl mx-auto px-4 sm:px-6">
-            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
-                <div>
-                    <p class="font-mono text-xs uppercase tracking-mega text-brand-400">// Browse by category</p>
-                    <h1 class="mt-4 font-display font-extrabold uppercase text-4xl sm:text-5xl leading-[1] text-white">Our product range</h1>
-                </div>
+            <h1 class="sr-only">Products</h1>
+            <div>
                 <div class="flex flex-wrap gap-2" role="tablist" aria-label="Filter products">
                     @foreach (['all' => 'All'] + collect($categories)->mapWithKeys(fn ($c) => [$c->value => $c->shortLabel()])->all() as $value => $label)
                         <button type="button" role="tab" @click="select('{{ $value }}')" :aria-selected="active === '{{ $value }}'"
@@ -21,7 +18,7 @@
 
             @include('partials.order-placed')
 
-            <div class="mt-14 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 @forelse ($products as $product)
                     <article x-show="shows('{{ $product->category->value }}')" class="group relative flex flex-col bg-ink-900 border border-white/10 hover:border-brand-500 transition">
                         <a href="{{ $product->url() }}" class="keep-dark zoom relative block aspect-[4/3] overflow-hidden bg-ink-800 img-fallback" tabindex="-1" aria-hidden="true">
@@ -34,7 +31,7 @@
                                 <span @class(['absolute top-4 right-4 px-3 py-1 font-mono text-[11px] uppercase tracking-widest', 'bg-gold-400 text-brand-950 font-semibold' => $product->is_hot, 'bg-white/10 text-white backdrop-blur' => ! $product->is_hot])>{{ $product->spec }}</span>
                             @endif
                         </a>
-                        <div class="flex-1 flex flex-col p-7">
+                        <div class="flex-1 flex flex-col p-5 sm:p-7">
                             <span class="font-mono text-xs text-brand-400">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
                             <h3 class="mt-1 font-display font-extrabold uppercase text-3xl text-white"><a href="{{ $product->url() }}" class="hover:text-brand-300 transition">{{ $product->name }}</a></h3>
                             <p class="mt-3 text-steel-300 leading-relaxed">{{ $product->description }}</p>
@@ -48,8 +45,8 @@
                                 </div>
                                 <div class="mt-4 grid grid-cols-2 gap-2">
                                     <button type="button" @click="open(@js($product->only(['id', 'name', 'price_label'])))"
-                                            class="btn-primary inline-flex items-center justify-center gap-2 px-4 py-3 font-bold uppercase tracking-wider text-sm">Order <span aria-hidden="true">→</span></button>
-                                    <a href="{{ route('contact', ['product' => $product->name]) }}#quote" class="inline-flex items-center justify-center gap-2 border border-white/15 hover:border-brand-500 text-white px-4 py-3 font-bold uppercase tracking-wider text-sm transition">Enquire</a>
+                                            class="btn-primary inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-3 font-bold uppercase tracking-wider text-sm">Order <span aria-hidden="true">→</span></button>
+                                    <a href="{{ route('contact', ['product' => $product->name]) }}#quote" class="inline-flex items-center justify-center gap-2 border border-white/15 hover:border-brand-500 text-white px-3 sm:px-4 py-3 font-bold uppercase tracking-wider text-sm transition">Enquire</a>
                                 </div>
                             </div>
                         </div>

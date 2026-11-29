@@ -244,11 +244,11 @@ class OrdersTest extends TestCase
 
     public function test_enquiries_search_and_bulk_delete(): void
     {
-        $a = Enquiry::create(['name' => 'Ann', 'phone' => '0711', 'interest' => 'Rockwool', 'message' => 'Hi']);
+        $a = Enquiry::create(['name' => 'Annabel Qwertyson', 'phone' => '0711', 'interest' => 'Rockwool', 'message' => 'Hi']);
         $b = Enquiry::create(['name' => 'Ben', 'phone' => '0722', 'interest' => 'Incinerator', 'message' => 'Hello']);
         $keep = Enquiry::create(['name' => 'Cy', 'phone' => '0733', 'interest' => 'Foam', 'message' => 'Hey']);
 
-        $this->get('/admin/enquiries?q=incin')->assertOk()->assertSee('Ben')->assertDontSee('Ann');
+        $this->get('/admin/enquiries?q=incin')->assertOk()->assertSee('Ben')->assertDontSee('Annabel Qwertyson');
 
         $this->delete('/admin/enquiries', ['ids' => [$a->id, $b->id]])
             ->assertRedirect('/admin/enquiries')

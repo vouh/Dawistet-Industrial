@@ -28,7 +28,7 @@
             <section class="panel-flat p-5 sm:p-6">
                 <label class="block">
                     <span class="a-label">Notes</span>
-                    <textarea class="a-field min-h-[100px]" name="notes" placeholder="Site address, delivery or installation details…">{{ old('notes', $order->notes) }}</textarea>
+                    <textarea class="a-field min-h-[100px]" name="notes" maxlength="5000" placeholder="Site address, delivery or installation details…">{{ old('notes', $order->notes) }}</textarea>
                 </label>
             </section>
         </div>
@@ -51,7 +51,7 @@
             @include('admin.partials.totals')
             <label class="block border-t line pt-4">
                 <span class="a-label">Amount paid (KES)</span>
-                <input class="a-field" type="number" min="0" step="1" name="amount_paid" x-model.number="paid" required />
+                <input class="a-field" type="number" min="0" max="{{ \App\Support\InputRules::MAX_AMOUNT }}" step="1" name="amount_paid" x-model.number="paid" required />
                 @error('amount_paid') <p class="a-error">{{ $message }}</p> @enderror
             </label>
             <div class="flex justify-between text-sm"><span class="muted">Balance due</span><span class="font-mono font-semibold" x-text="money(Math.max(0, total - (Number(paid) || 0)))"></span></div>

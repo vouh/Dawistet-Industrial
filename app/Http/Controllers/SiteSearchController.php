@@ -1,0 +1,61 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Product;
+use App\Support\InputRules;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+
+/** Suggestions for the search bar in the public site header: products, services and pages. */
+class SiteSearchController extends Controller
+{
+    public function suggest(Request $request): JsonResponse
+    {
+        $q = mb_substr(trim((string) $request->query('q')), 0, InputRules::MAX['search']);
+
+        if (mb_strlen($q) < 2) {
+            return response()->json(['results' => []]);
+        }
+
+        $like = '%'.$q.'%';
+        $matches = fn (string ...$texts) => Str::contains(implode(' ', $texts), $q, ignoreCase: true);
+
+        $products = Product::published()
+            ->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('spec', 'like', $like)
+                ->orWhere('uses', 'like', $like)->orWhere('description', 'like', $like))
+            ->orderByRaw('CASE WHEN name LIKE ? THEN 0 ELSE 1 END', [$like])
+            ->ordered()
+            ->limit(6)
+            ->get()
+            ->map(fn (Product $p) => [
+                'type' => 'Product',
+                'label' => $p->name,
+                'sub' => collect([$p->category->label(), $p->spec])->filter()->implode(' · '),
+                'url' => $p->url(),
+                'image' => $p->image_url,
+            ]);
+
+        $services = collect(config('site.services'))
+            ->filter(fn ($s) => $matches($s['title'], $s['text'] ?? '', implode(' ', $s['points'] ?? [])))
+            ->take(4)
+            ->map(fn ($s) => ['type' => 'Service', 'label' => $s['title'], 'sub' => Str::limit($s['text'] ?? '', 70), 'url' => route('services').'#'.$s['id'], 'image' => null]);
+
+        $pages = collect(config('site.nav'))
+            ->filter(fn ($label, $route) => $matches($label, self::PAGE_KEYWORDS[$route] ?? ''))
+            ->map(fn ($label, $route) => ['type' => 'Page', 'label' => $label, 'sub' => null, 'url' => route($route), 'image' => null]);
+
+        return response()->json(['results' => $products->concat($services)->concat($pages)->values()->take(10)]);
+    }
+
+    /** Extra words that should find each page. */
+    private const PAGE_KEYWORDS = [
+        'home' => 'start main',
+        'about' => 'company who we are team history',
+        'products' => 'catalogue catalog shop materials buy price',
+        'services' => 'installation engineering work',
+        'projects' => 'portfolio gallery past work',
+        'contact' => 'quote enquiry phone email whatsapp call location address',
+    ];
+}

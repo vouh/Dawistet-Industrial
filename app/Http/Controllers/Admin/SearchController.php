@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Enquiry;
 use App\Models\Order;
 use App\Models\Product;
+use App\Support\InputRules;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -23,7 +24,7 @@ class SearchController extends Controller
     /** Full results page (Enter in the search box). */
     public function __invoke(Request $request): View
     {
-        $q = trim((string) $request->query('q'));
+        $q = mb_substr(trim((string) $request->query('q')), 0, InputRules::MAX['search']);
         $results = mb_strlen($q) >= 2 ? $this->search($q, self::LIMIT) : [];
 
         return view('admin.search', [
@@ -36,7 +37,7 @@ class SearchController extends Controller
     /** Live suggestions shown under the search box while typing. */
     public function suggest(Request $request): JsonResponse
     {
-        $q = trim((string) $request->query('q'));
+        $q = mb_substr(trim((string) $request->query('q')), 0, InputRules::MAX['search']);
         if (mb_strlen($q) < 2) {
             return response()->json(['groups' => []]);
         }

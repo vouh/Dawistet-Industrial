@@ -18,6 +18,60 @@ Alpine.data('siteHeader', () => ({
     toggleTheme,
 }));
 
+// Header search: a blurred overlay with live suggestions (products, services, pages).
+Alpine.data('siteSearch', (url) => ({
+    open: false,
+    q: '',
+    results: [],
+    active: -1,
+    loading: false,
+    timer: null,
+    request: null,
+    show() {
+        this.open = true;
+        document.body.style.overflow = 'hidden';
+        this.$nextTick(() => this.$refs.input.focus());
+    },
+    close() {
+        if (!this.open) return;
+        this.open = false;
+        document.body.style.overflow = '';
+    },
+    search() {
+        clearTimeout(this.timer);
+        const q = this.q.trim();
+        if (q.length < 2) {
+            this.request?.abort();
+            this.results = [];
+            this.active = -1;
+            this.loading = false;
+            return;
+        }
+        this.timer = setTimeout(async () => {
+            this.request?.abort();
+            this.request = new AbortController();
+            this.loading = true;
+            try {
+                const res = await fetch(`${url}?q=${encodeURIComponent(q)}`, { signal: this.request.signal, headers: { Accept: 'application/json' } });
+                this.results = res.ok ? (await res.json()).results : [];
+                this.active = this.results.length ? 0 : -1;
+                this.loading = false;
+            } catch (e) {
+                if (e.name !== 'AbortError') { this.results = []; this.loading = false; }
+            }
+        }, 180);
+    },
+    move(step) {
+        if (!this.results.length) return;
+        this.active = (this.active + step + this.results.length) % this.results.length;
+        this.$nextTick(() => this.$refs.list?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' }));
+    },
+    go() {
+        const hit = this.results[this.active];
+        if (hit) window.location.href = hit.url;
+    },
+}));
+
 // Product category tabs; the active tab is mirrored in the URL hash (#thermal …).
 Alpine.data('productFilter', (categories) => ({
     active: 'all',

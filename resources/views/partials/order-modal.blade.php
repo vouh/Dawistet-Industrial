@@ -36,15 +36,15 @@
                     <label @class(['block', $span])>
                         <span class="font-mono text-xs uppercase tracking-widest text-steel-300">{{ $label }}</span>
                         <input class="field mt-2" name="{{ $field }}" type="{{ $type }}" value="{{ old($field, $field === 'quantity' ? 1 : null) }}"
-                               @if ($type === 'number') min="0.01" step="any" @endif
-                               @if ($autocomplete) autocomplete="{{ $autocomplete }}" @endif placeholder="{{ $placeholder }}" @required($required)
+                               @if ($type === 'number') min="0.01" max="100000" step="0.01" inputmode="decimal" @else maxlength="{{ \App\Support\InputRules::MAX[$field === 'customer_name' ? 'name' : $field] }}" @endif
+                               @if ($autocomplete) autocomplete="{{ $autocomplete }}" @endif @if ($type === 'tel') @include('partials.phone-attrs') @endif placeholder="{{ $placeholder }}" @required($required)
                                @if ($loop->first) x-ref="first" @endif @error($field, 'order') aria-invalid="true" @enderror />
                         @error($field, 'order') <span class="mt-1 block text-sm text-red-400">{{ $message }}</span> @enderror
                     </label>
                 @endforeach
                 <label class="block sm:col-span-2">
                     <span class="font-mono text-xs uppercase tracking-widest text-steel-300">Notes</span>
-                    <textarea class="field mt-2 min-h-[90px]" name="notes" placeholder="Size, thickness, temperature rating, when you need it…">{{ old('notes') }}</textarea>
+                    <textarea class="field mt-2 min-h-[90px]" name="notes" maxlength="{{ \App\Support\InputRules::MAX['notes'] }}" placeholder="Size, thickness, temperature rating, when you need it…">{{ old('notes') }}</textarea>
                 </label>
             </div>
 

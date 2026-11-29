@@ -6,6 +6,7 @@ use App\Enums\EnquiryStatus;
 use App\Http\Controllers\Controller;
 use App\Mail\EnquiryReplyMail;
 use App\Models\Enquiry;
+use App\Support\InputRules;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
@@ -17,7 +18,7 @@ class EnquiryController extends Controller
     public function index(Request $request): View
     {
         $status = EnquiryStatus::tryFrom((string) $request->query('status'));
-        $q = trim((string) $request->query('q'));
+        $q = mb_substr(trim((string) $request->query('q')), 0, InputRules::MAX['search']);
 
         return view('admin.enquiries', [
             'enquiries' => Enquiry::latest()->with('replies.user')
@@ -51,8 +52,8 @@ class EnquiryController extends Controller
         abort_unless($enquiry->email, 422, 'This enquiry has no email address.');
 
         $data = $request->validateWithBag('reply', [
-            'subject' => ['required', 'string', 'max:200'],
-            'body' => ['required', 'string', 'max:10000'],
+            'subject' => InputRules::text('subject', required: true),
+            'body' => InputRules::text('reply', required: true),
         ]);
 
         $reply = $enquiry->replies()->make([...$data, 'user_id' => $request->user()->id]);

@@ -33,11 +33,90 @@
                 <div class="px-4 py-3" style="background:var(--panel)"><p class="font-mono text-[10px] uppercase tracking-widest muted">Published</p><p class="font-display font-extrabold text-3xl" style="color:var(--ok)">{{ $stats['published'] }}</p></div>
                 <div class="px-4 py-3" style="background:var(--panel)"><p class="font-mono text-[10px] uppercase tracking-widest muted">Drafts</p><p class="font-display font-extrabold text-3xl">{{ $stats['total'] - $stats['published'] }}</p></div>
             </div>
-            <button type="button" @click="open()" class="btn btn-primary cut px-7 text-sm shrink-0">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-                Add product
-            </button>
+            <div class="flex gap-3 shrink-0" x-data="{ importing: @js($errors->import->any()), file: '' }" @keydown.escape.window="importing = false">
+                <button type="button" @click="importing = true" class="btn btn-ghost flex-1 sm:flex-none px-5 text-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg>
+                    Import CSV
+                </button>
+                <button type="button" @click="open()" class="btn btn-primary cut flex-1 sm:flex-none px-7 text-sm">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                    Add product
+                </button>
+
+                {{-- BULK IMPORT --}}
+                <div x-show="importing" x-cloak x-transition.opacity class="overlay" @click="importing = false"></div>
+                <aside x-show="importing" x-cloak class="dialog-card" role="dialog" aria-modal="true" aria-labelledby="import-title"
+                       x-transition:enter="transition duration-200 ease-out" x-transition:enter-start="opacity-0 scale-95"
+                       x-transition:leave="transition duration-150 ease-in" x-transition:leave-end="opacity-0 scale-95">
+                    <div class="brand-bar h-1.5"></div>
+                    <div class="flex items-center justify-between px-6 py-5 border-b line">
+                        <h2 id="import-title" class="font-display font-extrabold uppercase text-3xl leading-none">Import products</h2>
+                        <button type="button" class="icon-btn" @click="importing = false" aria-label="Close">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                        </button>
+                    </div>
+
+                    <form method="POST" action="{{ route('admin.products.import') }}" enctype="multipart/form-data" class="flex-1 min-h-0 overflow-y-auto px-6 py-6 space-y-5"
+                          x-data="{ busy: false }" @submit="busy = true">
+                        @csrf
+                        <ol class="space-y-4 text-sm">
+                            <li class="flex gap-3">
+                                <span class="w-6 h-6 shrink-0 grid place-items-center bg-brand-600 text-white font-mono text-xs">1</span>
+                                <div class="flex-1 min-w-0">
+                                    <p>Download the template and fill in one product per row. Text only; add images afterwards.</p>
+                                    <div class="mt-2 flex flex-wrap gap-2">
+                                        <a href="{{ route('admin.products.import.template') }}" class="btn btn-ghost text-sm" download>
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>
+                                            Download template (CSV)
+                                        </a>
+                                        <a href="{{ route('admin.products.import.guide') }}" class="btn btn-ghost text-sm" download>
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h6"/></svg>
+                                            How to fill it in (PDF)
+                                        </a>
+                                    </div>
+                                </div>
+                            </li>
+                            <li class="flex gap-3">
+                                <span class="w-6 h-6 shrink-0 grid place-items-center bg-brand-600 text-white font-mono text-xs">2</span>
+                                <div class="flex-1 min-w-0">
+                                    <p>Save it as CSV and upload it here.</p>
+                                    <label class="mt-2 flex items-center gap-3 p-4 border border-dashed line cursor-pointer hover:border-[var(--brand)]">
+                                        <svg class="w-6 h-6 shrink-0 muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg>
+                                        <span class="min-w-0 truncate" :class="file ? 'font-semibold' : 'muted'" x-text="file || 'Choose a .csv file (1 MB max)'">Choose a .csv file (1 MB max)</span>
+                                        <input type="file" name="file" accept=".csv,text/csv" required class="sr-only" @change="file = $event.target.files[0]?.name ?? ''" />
+                                    </label>
+                                </div>
+                            </li>
+                        </ol>
+
+                        @if ($errors->import->any())
+                            <div class="p-4 border text-sm" style="border-color:var(--danger)" role="alert">
+                                <p class="font-semibold" style="color:var(--danger)">Nothing was imported. Fix these and upload the file again:</p>
+                                <ul class="mt-2 space-y-1 list-disc pl-5 max-h-48 overflow-y-auto">
+                                    @foreach (array_slice($errors->import->all(), 0, 30) as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                                @if (count($errors->import->all()) > 30)
+                                    <p class="mt-2 muted">…and {{ count($errors->import->all()) - 30 }} more.</p>
+                                @endif
+                            </div>
+                        @endif
+
+                        <button type="submit" class="btn btn-primary cut w-full py-4" :disabled="busy || !file" x-text="busy ? 'Importing…' : 'Import products'">Import products</button>
+                    </form>
+                </aside>
+            </div>
         </div>
+
+        @if (session('import_skipped'))
+            <details class="mt-3 panel-2 px-5 py-3 text-sm">
+                <summary class="cursor-pointer font-semibold">{{ count(session('import_skipped')) }} {{ Str::plural('product', count(session('import_skipped'))) }} skipped because they already exist</summary>
+                <ul class="mt-2 list-disc pl-5 muted">
+                    @foreach (session('import_skipped') as $line)<li>{{ $line }}</li>@endforeach
+                </ul>
+            </details>
+        @endif
 
         {{-- Row 2: toolbar (filters live in the URL) --}}
         <form method="GET" action="{{ route('admin.products.index') }}" class="mt-3 flex flex-col xl:flex-row gap-3 xl:items-center"
@@ -151,10 +230,10 @@
                             <p class="mt-3 font-semibold">Drop an image or click to upload</p>
                             <p class="text-sm muted">JPG, PNG or WebP — up to 4 MB</p>
                         </div>
-                        <input x-ref="file" name="image_file" type="file" accept="image/*" class="sr-only" @click.stop @change="pickFile($event.target.files[0])" />
+                        <input x-ref="file" name="image_file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only" @click.stop @change="pickFile($event.target.files[0])" />
                     </div>
                     <div class="mt-2 flex gap-2">
-                        <input name="image_url" x-model="form.image_url" @change="useUrl()" class="a-field text-sm" placeholder="…or paste an image URL (Unsplash, Pinterest, etc.)" />
+                        <input name="image_url" type="url" maxlength="2048" x-model="form.image_url" @change="useUrl()" class="a-field text-sm" placeholder="…or paste an image URL (Unsplash, Pinterest, etc.)" />
                         <button type="button" @click="clearImage()" class="btn btn-ghost px-3! shrink-0" title="Remove image">✕</button>
                     </div>
                     @foreach (['image_file', 'image_url'] as $f)
@@ -164,7 +243,7 @@
 
                 <label class="block">
                     <span class="a-label">Product name *</span>
-                    <input name="name" x-ref="name" x-model="form.name" class="a-field" required placeholder="e.g. Ceramic Fibre Blanket 128kg/m³" @error('name', 'product') aria-invalid="true" @enderror />
+                    <input name="name" x-ref="name" x-model="form.name" class="a-field" required maxlength="160" placeholder="e.g. Ceramic Fibre Blanket 128kg/m³" @error('name', 'product') aria-invalid="true" @enderror />
                     @error('name', 'product') <p class="a-error">{{ $message }}</p> @enderror
                 </label>
 
@@ -179,26 +258,26 @@
                     </label>
                     <label class="block">
                         <span class="a-label">Spec badge</span>
-                        <input name="spec" x-model="form.spec" class="a-field" placeholder="e.g. 1600°C" />
+                        <input name="spec" x-model="form.spec" class="a-field" maxlength="60" placeholder="e.g. 1600°C" />
                         @error('spec', 'product') <p class="a-error">{{ $message }}</p> @enderror
                     </label>
                 </div>
 
                 <label class="block">
                     <span class="a-label">Description *</span>
-                    <textarea name="description" x-model="form.description" class="a-field min-h-[110px]" required placeholder="What it is and why it matters…" @error('description', 'product') aria-invalid="true" @enderror></textarea>
+                    <textarea name="description" x-model="form.description" class="a-field min-h-[110px]" required maxlength="2000" placeholder="What it is and why it matters…" @error('description', 'product') aria-invalid="true" @enderror></textarea>
                     @error('description', 'product') <p class="a-error">{{ $message }}</p> @enderror
                 </label>
 
                 <label class="block">
                     <span class="a-label">Typical applications</span>
-                    <input name="uses" x-model="form.uses" class="a-field" placeholder="Furnaces · Kilns · Boilers" />
+                    <input name="uses" x-model="form.uses" class="a-field" maxlength="255" placeholder="Furnaces · Kilns · Boilers" />
                 </label>
 
                 <div class="grid grid-cols-2 gap-4">
                     <label class="block">
                         <span class="a-label">Price (KES)</span>
-                        <input name="price" x-model="form.price" type="number" min="0" step="1" class="a-field" placeholder="Leave blank if no fixed price" />
+                        <input name="price" x-model="form.price" type="number" min="0" max="{{ \App\Support\InputRules::MAX_AMOUNT }}" step="1" class="a-field" placeholder="Leave blank if no fixed price" />
                         @error('price', 'product') <p class="a-error">{{ $message }}</p> @enderror
                     </label>
                     <label class="block">

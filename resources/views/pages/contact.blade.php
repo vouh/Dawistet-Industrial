@@ -2,15 +2,9 @@
     title="Contact & Request a Quote | Dawistet Industrial"
     description="Request a quote for industrial insulation, refractory materials or installation. Call {{ config('site.phone') }} or message Dawistet on WhatsApp.">
 
-    <section class="relative overflow-hidden bg-ink-900">
-        <div class="absolute inset-0 heat-glow"></div>
-        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 pt-40 pb-20">
-            <p class="reveal font-mono text-xs uppercase tracking-mega text-brand-300 flex items-center gap-3"><span class="w-10 h-0.5 bg-gold-400"></span> Contact</p>
-            <h1 class="reveal mt-6 font-display font-extrabold uppercase leading-[.95] text-[10vw] sm:text-[7.5vw] lg:text-[6rem] text-white" data-delay="1">Let's get<br /><span class="text-brand-400">to work.</span></h1>
-        </div>
-    </section>
+    <h1 class="sr-only">Contact Dawistet</h1>
 
-    <section id="quote" class="scroll-mt-24 py-20 sm:py-28">
+    <section id="quote" class="scroll-mt-24 pt-32 pb-20 sm:pt-40 sm:pb-28">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-12">
             {{-- Contact cards --}}
             <aside class="lg:col-span-5 space-y-4">
@@ -39,7 +33,7 @@
                     <div class="relative bg-ink-900 border border-white/10 p-6 sm:p-10" role="status">
                         <div class="brand-bar h-1.5 -mt-6 sm:-mt-10 -mx-6 sm:-mx-10 mb-8"></div>
                         <p class="font-mono text-xs uppercase tracking-mega text-brand-400">Request received</p>
-                        <h2 class="mt-2 font-display font-extrabold uppercase text-4xl sm:text-5xl text-white">Thanks — we've got it.</h2>
+                        <h2 class="mt-2 font-display font-extrabold uppercase text-[2rem] min-[380px]:text-4xl sm:text-5xl text-white">Thanks — we've got it.</h2>
                         <p class="mt-3 text-steel-300">Your request is with our team and we'll be in touch shortly. For the fastest reply, send it to us on WhatsApp too.</p>
                         <div class="mt-8 flex flex-wrap gap-4">
                             <a href="{{ session('enquiry_whatsapp') }}" target="_blank" rel="noopener" class="inline-flex items-center gap-3 bg-[#25D366] text-ink-950 font-bold uppercase tracking-wider px-8 py-5 transition hover:brightness-110">
@@ -52,7 +46,7 @@
                     <form method="POST" action="{{ route('enquiries.store') }}" class="reveal relative bg-ink-900 border border-white/10 p-6 sm:p-10">
                         @csrf
                         <div class="brand-bar h-1.5 -mt-6 sm:-mt-10 -mx-6 sm:-mx-10 mb-8"></div>
-                        <h2 class="font-display font-extrabold uppercase text-4xl sm:text-5xl text-white">Request a quote</h2>
+                        <h2 class="font-display font-extrabold uppercase text-[2rem] min-[380px]:text-4xl sm:text-5xl text-white">Request a quote</h2>
                         <p class="mt-2 text-steel-400">Tell us what you need and our team will get back to you — by phone, email or WhatsApp.</p>
 
                         @if ($errors->any())
@@ -71,7 +65,7 @@
                             ] as [$field, $label, $type, $autocomplete, $placeholder, $required])
                                 <label class="block">
                                     <span class="font-mono text-xs uppercase tracking-widest text-steel-300">{{ $label }}</span>
-                                    <input class="field mt-2" name="{{ $field }}" type="{{ $type }}" value="{{ old($field) }}" autocomplete="{{ $autocomplete }}" placeholder="{{ $placeholder }}" @required($required) @error($field) aria-invalid="true" @enderror />
+                                    <input class="field mt-2" name="{{ $field }}" type="{{ $type }}" value="{{ old($field) }}" autocomplete="{{ $autocomplete }}" placeholder="{{ $placeholder }}" maxlength="{{ \App\Support\InputRules::MAX[$field] }}" @if ($type === 'tel') @include('partials.phone-attrs') @endif @required($required) @error($field) aria-invalid="true" @enderror />
                                     @error($field) <span class="mt-1 block text-sm text-red-300">{{ $message }}</span> @enderror
                                 </label>
                             @endforeach
@@ -91,7 +85,7 @@
                             </label>
                             <label class="block sm:col-span-2">
                                 <span class="font-mono text-xs uppercase tracking-widest text-steel-300">Project details *</span>
-                                <textarea class="field mt-2 min-h-[150px]" name="message" required placeholder="Quantities, dimensions, operating temperature, site location, timeline..." @error('message') aria-invalid="true" @enderror>{{ old('message', $prefill) }}</textarea>
+                                <textarea class="field mt-2 min-h-[150px]" name="message" required maxlength="{{ \App\Support\InputRules::MAX['message'] }}" placeholder="Quantities, dimensions, operating temperature, site location, timeline..." @error('message') aria-invalid="true" @enderror>{{ old('message', $prefill) }}</textarea>
                                 @error('message') <span class="mt-1 block text-sm text-red-300">{{ $message }}</span> @enderror
                             </label>
                         </div>

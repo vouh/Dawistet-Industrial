@@ -10,7 +10,7 @@
         ] as [$field, $label, $type, $required])
             <label class="block">
                 <span class="a-label">{{ $label }}</span>
-                <input class="a-field" name="{{ $field }}" type="{{ $type }}" value="{{ old($field, $doc->$field) }}" @required($required) @error($field) aria-invalid="true" @enderror />
+                <input class="a-field" name="{{ $field }}" type="{{ $type }}" value="{{ old($field, $doc->$field) }}" maxlength="{{ \App\Support\InputRules::MAX[$field === 'customer_name' ? 'name' : $field] }}" @if ($type === 'tel') @include('partials.phone-attrs') @endif @required($required) @error($field) aria-invalid="true" @enderror />
                 @error($field) <p class="a-error">{{ $message }}</p> @enderror
             </label>
         @endforeach

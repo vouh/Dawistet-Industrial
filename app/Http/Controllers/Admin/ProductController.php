@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\ProductCategory;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Support\InputRules;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -16,7 +17,7 @@ class ProductController extends Controller
     public function index(Request $request): View
     {
         $filters = [
-            'q' => trim((string) $request->query('q')),
+            'q' => mb_substr(trim((string) $request->query('q')), 0, InputRules::MAX['search']),
             'category' => ProductCategory::tryFrom((string) $request->query('category'))?->value,
             'status' => in_array($request->query('status'), ['published', 'draft'], true) ? $request->query('status') : null,
         ];
@@ -81,15 +82,15 @@ class ProductController extends Controller
     private function validated(Request $request, ?Product $product = null): array
     {
         $data = $request->validateWithBag('product', [
-            'name' => ['required', 'string', 'max:160'],
+            'name' => InputRules::text('160', required: true),
             'category' => ['required', Rule::enum(ProductCategory::class)],
-            'spec' => ['nullable', 'string', 'max:60'],
-            'description' => ['required', 'string', 'max:2000'],
-            'uses' => ['nullable', 'string', 'max:255'],
-            'price' => ['nullable', 'integer', 'min:0'],
+            'spec' => InputRules::text('60'),
+            'description' => InputRules::text('2000', required: true),
+            'uses' => InputRules::text('255'),
+            'price' => InputRules::amount(required: false),
             'status' => ['required', Rule::in(['published', 'draft'])],
-            'image_file' => ['nullable', 'image', 'max:4096'],
-            'image_url' => ['nullable', 'url', 'max:2048'],
+            'image_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:4096'],
+            'image_url' => ['nullable', 'url:http,https', 'max:2048'],
             'remove_image' => ['nullable', 'boolean'],
         ]);
 

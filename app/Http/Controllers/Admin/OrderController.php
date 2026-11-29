@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\Concerns\ValidatesLineItems;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Product;
+use App\Support\InputRules;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -20,7 +21,7 @@ class OrderController extends Controller
     public function index(Request $request): View
     {
         $status = OrderStatus::tryFrom((string) $request->query('status'));
-        $q = trim((string) $request->query('q'));
+        $q = mb_substr(trim((string) $request->query('q')), 0, InputRules::MAX['search']);
 
         return view('admin.orders.index', [
             'orders' => Order::latest()->with('items')
@@ -118,7 +119,7 @@ class OrderController extends Controller
     {
         return [
             'status' => ['required', Rule::enum(OrderStatus::class)],
-            'amount_paid' => ['required', 'integer', 'min:0'],
+            'amount_paid' => InputRules::amount(),
             'due_date' => ['nullable', 'date'],
         ];
     }

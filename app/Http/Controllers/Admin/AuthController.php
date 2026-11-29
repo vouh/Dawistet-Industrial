@@ -2,28 +2,19 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\ThrottlesAdminAccess;
 use App\Http\Controllers\Controller;
-use App\Mail\AdminLoginCode;
 use App\Models\User;
+use App\Support\InputRules;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class AuthController extends Controller
 {
-    private const CODE_MINUTES = 10;
-
-    // Wrong passwords and wrong codes both count. Hitting the limit locks the IP out.
-    private const MAX_FAILURES = 3;
-
-    private const LOCKOUT_SECONDS = 300;
-
-    private const LOCKED_MESSAGE = 'Too many failed attempts. Try again later.';
+    use ThrottlesAdminAccess;
 
     public function create(): View
     {
@@ -36,8 +27,8 @@ class AuthController extends Controller
         $this->ensureNotLocked($request);
 
         $credentials = $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required', 'string'],
+            'email' => InputRules::email(required: true),
+            'password' => ['required', 'string', 'max:'.InputRules::MAX['password']],
         ]);
 
         if (! Auth::validate($credentials)) {
@@ -49,7 +40,18 @@ class AuthController extends Controller
         }
 
         $user = User::where('email', $credentials['email'])->firstOrFail();
-        $this->sendCode($request, $user);
+
+        // First sign-in with the temporary password from the super admin: no code, straight to
+        // choosing a new password. Every sign-in after that uses the emailed code.
+        if ($user->must_change_password) {
+            $this->clearFailures($request);
+            Auth::login($user);
+            $request->session()->regenerate();
+
+            return redirect()->route('admin.password.change');
+        }
+
+        $this->sendCode($request, $user, 'admin_login', 'sign-in', 'admin.login');
 
         return redirect()->route('admin.login.verify');
     }
@@ -67,7 +69,7 @@ class AuthController extends Controller
     public function verify(Request $request): RedirectResponse
     {
         $this->ensureNotLocked($request);
-        $request->validate(['code' => ['required', 'string']]);
+        $request->validate(['code' => ['required', 'string', 'max:12']]);
         $pending = $request->session()->get('admin_login');
 
         if (! $pending || now()->timestamp > $pending['expires_at']) {
@@ -78,13 +80,13 @@ class AuthController extends Controller
             ]);
         }
 
-        if (! Hash::check(preg_replace('/\D/', '', $request->input('code')), $pending['code_hash'])) {
+        if (! $this->codeMatches($request, $pending)) {
             $this->recordFailure($request);
 
             throw ValidationException::withMessages(['code' => 'That code isn’t right. Try again.']);
         }
 
-        Cache::forget($this->failuresKey($request));
+        $this->clearFailures($request);
         $request->session()->forget('admin_login');
         Auth::loginUsingId($pending['user_id']);
         $request->session()->regenerate();
@@ -101,7 +103,7 @@ class AuthController extends Controller
             return redirect()->route('admin.login');
         }
 
-        $this->sendCode($request, $user);
+        $this->sendCode($request, $user, 'admin_login', 'sign-in', 'admin.login');
 
         return back()->with('status', 'New code sent.');
     }
@@ -113,61 +115,5 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('admin.login');
-    }
-
-    private function sendCode(Request $request, User $user): void
-    {
-        $code = (string) random_int(100000, 999999);
-
-        $request->session()->put('admin_login', [
-            'user_id' => $user->id,
-            'code_hash' => Hash::make($code),
-            'expires_at' => now()->addMinutes(self::CODE_MINUTES)->timestamp,
-        ]);
-
-        try {
-            Mail::to($user->email)->send(new AdminLoginCode($code, self::CODE_MINUTES));
-        } catch (\Throwable $e) {
-            report($e);
-            $request->session()->forget('admin_login');
-
-            throw ValidationException::withMessages([
-                'email' => 'We couldn’t send your sign-in code. Try again in a minute.',
-            ])->redirectTo(route('admin.login'));
-        }
-    }
-
-    private function ensureNotLocked(Request $request): void
-    {
-        if (Cache::has($this->lockKey($request))) {
-            $request->session()->forget('admin_login');
-
-            throw ValidationException::withMessages(['email' => self::LOCKED_MESSAGE])
-                ->redirectTo(route('admin.login'));
-        }
-    }
-
-    private function recordFailure(Request $request): void
-    {
-        $key = $this->failuresKey($request);
-        Cache::add($key, 0, now()->addMinutes(15));
-
-        if (Cache::increment($key) < self::MAX_FAILURES) {
-            return;
-        }
-
-        Cache::forget($key);
-        Cache::put($this->lockKey($request), true, self::LOCKOUT_SECONDS);
-        $this->ensureNotLocked($request);
-    }
-
-    private function failuresKey(Request $request): string
-    {
-        return 'admin-login-failures:'.$request->ip();
-    }
-
-    private function lockKey(Request $request): string
-    {
-        return 'admin-login-lock:'.$request->ip();
     }
 }

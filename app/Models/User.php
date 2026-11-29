@@ -10,8 +10,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
+#[Fillable(['name', 'email', 'password', 'role', 'must_change_password', 'temp_password'])]
+#[Hidden(['password', 'remember_token', 'temp_password'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -27,6 +27,18 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'must_change_password' => 'boolean',
+            'temp_password' => 'encrypted',
         ];
+    }
+
+    public const SUPER_ADMIN = 'super_admin';
+
+    public const ADMIN = 'admin';
+
+    /** The super admin manages admin accounts and can never be deleted. */
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === self::SUPER_ADMIN;
     }
 }

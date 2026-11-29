@@ -2,7 +2,7 @@
     title="Services | Industrial Installation — Dawistet"
     description="Boiler installation, industrial cladding, cyclones, incinerators, pizza ovens, fireplaces and roofing installed by Dawistet across Kenya.">
 
-    <x-page-hero image="https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=2000&q=80" kicker="Engineering & installation" size="text-[9.5vw] sm:text-[7vw] lg:text-[5.5rem]">
+    <x-page-hero image="https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=2000&q=80" size="text-[9.5vw] sm:text-[7vw] lg:text-[5.5rem]">
         We supply it.<br /><span class="text-brand-400">We install it.</span>
     </x-page-hero>
 
@@ -13,7 +13,7 @@
                 @php($flip = $loop->even)
                 <article id="{{ $service['id'] }}" class="scroll-mt-32 grid lg:grid-cols-12 gap-10 items-center">
                     <div @class(['reveal zoom lg:col-span-7 relative aspect-[16/10] overflow-hidden cut-corner bg-ink-800', 'lg:order-2' => $flip])>
-                        <img src="{{ $service['image'] }}" alt="{{ $service['alt'] }}" class="img-cover" loading="lazy" />
+                        <img src="{{ str_starts_with($service['image'], 'http') ? $service['image'] : asset($service['image']) }}" alt="{{ $service['alt'] }}" class="img-cover" loading="lazy" />
                     </div>
                     <div @class(['lg:col-span-5', 'lg:order-1' => $flip])>
                         <p class="reveal font-display font-extrabold text-8xl text-outline-gold leading-none">0{{ $loop->iteration }}</p>

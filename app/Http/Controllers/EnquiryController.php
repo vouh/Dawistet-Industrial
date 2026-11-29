@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Mail\NewEnquiryReceived;
 use App\Models\Enquiry;
 use App\Support\ForwardToTeam;
+use App\Support\InputRules;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -15,7 +16,7 @@ class EnquiryController extends Controller
 {
     public function create(Request $request): View
     {
-        $product = $request->string('product')->limit(120)->toString();
+        $product = strip_tags($request->string('product')->limit(120, '')->toString());
 
         return view('pages.contact', [
             'prefill' => $product ? "I'd like a quote for: {$product}\n\nQuantity / size: " : '',
@@ -30,13 +31,13 @@ class EnquiryController extends Controller
         }
 
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:120'],
-            'company' => ['nullable', 'string', 'max:120'],
-            'phone' => ['required', 'string', 'max:40'],
-            'email' => ['nullable', 'email', 'max:160'],
-            'interest' => ['required', Rule::in(Arr::flatten(config('site.interests')))],
-            'message' => ['required', 'string', 'max:5000'],
-        ]);
+            'name' => InputRules::name(),
+            'company' => InputRules::company(),
+            'phone' => InputRules::phone(),
+            'email' => InputRules::email(),
+            'interest' => ['required', 'string', Rule::in(Arr::flatten(config('site.interests')))],
+            'message' => InputRules::text('message', required: true, public: true),
+        ], InputRules::messages());
 
         $enquiry = Enquiry::create($data);
         ForwardToTeam::send(new NewEnquiryReceived($enquiry));

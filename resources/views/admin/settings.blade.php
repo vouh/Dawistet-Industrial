@@ -1,5 +1,6 @@
 <x-layouts.admin title="Settings" section="Settings">
-    <section class="panel-flat p-5 sm:p-6 max-w-2xl">
+    <div class="max-w-3xl space-y-6">
+    <section class="panel-flat p-5 sm:p-6">
         <h2 class="font-display font-extrabold uppercase text-2xl leading-none">Notification emails</h2>
         <p class="mt-2 text-sm muted">Every new website order and enquiry is forwarded to these addresses.</p>
 
@@ -7,7 +8,7 @@
             @csrf
             <label class="flex-1">
                 <span class="sr-only">Email address</span>
-                <input class="a-field" type="email" name="email" value="{{ old('email') }}" required placeholder="name@example.com" @error('email', 'notify') aria-invalid="true" @enderror />
+                <input class="a-field" type="email" name="email" value="{{ $errors->notify->any() ? old('email') : '' }}" required maxlength="160" placeholder="name@example.com" @error('email', 'notify') aria-invalid="true" @enderror />
             </label>
             <button type="submit" class="btn btn-primary cut px-6">Add email</button>
         </form>
@@ -31,4 +32,141 @@
             @endforelse
         </ul>
     </section>
+
+    @if ($admins)
+        @php
+            $links = \App\Http\Controllers\Admin\AdminUserController::loginLinks();
+        @endphp
+        {{-- ADMIN ACCOUNTS (super admin only) --}}
+        <section class="panel-flat p-5 sm:p-6" x-data="{ confirm: null, copied: null,
+                 copy(text, key) { navigator.clipboard?.writeText(text).then(() => { this.copied = key; setTimeout(() => this.copied = null, 1600) }) } }"
+                 @keydown.escape.window="confirm = null">
+            <h2 class="font-display font-extrabold uppercase text-2xl leading-none">Admin accounts</h2>
+            <p class="mt-2 text-sm muted">New admins sign in with a temporary password, then choose their own. After that, every sign-in asks for a code sent to their email.</p>
+
+            {{-- Add an admin --}}
+            <form method="POST" action="{{ route('admin.admins.store') }}" class="mt-5 grid sm:grid-cols-2 gap-3" x-data="{ pw: @js($errors->admin->any() ? old('temp_password', $suggestedPassword) : $suggestedPassword) }">
+                @csrf
+                <label class="block">
+                    <span class="a-label">Name</span>
+                    <input class="a-field" name="name" value="{{ $errors->admin->any() ? old('name') : '' }}" required maxlength="80" autocomplete="off" placeholder="Full name" @error('name', 'admin') aria-invalid="true" @enderror />
+                </label>
+                <label class="block">
+                    <span class="a-label">Email</span>
+                    <input class="a-field" type="email" name="email" value="{{ $errors->admin->any() ? old('email') : '' }}" required maxlength="160" autocomplete="off" placeholder="name@example.com" @error('email', 'admin') aria-invalid="true" @enderror />
+                </label>
+                <label class="block sm:col-span-2">
+                    <span class="a-label">Temporary password</span>
+                    <span class="flex gap-2">
+                        <input class="a-field font-mono" name="temp_password" x-model="pw" required minlength="6" maxlength="100" autocomplete="off" spellcheck="false" @error('temp_password', 'admin') aria-invalid="true" @enderror />
+                        <button type="button" class="btn btn-ghost shrink-0" title="Generate another" @click="pw = ['Kiln','Brick','Steam','Flame','Boiler','Oven','Torch','Forge','Ember','Cinder'][Math.floor(Math.random() * 10)] + '-' + (1000 + Math.floor(Math.random() * 9000))">New</button>
+                    </span>
+                    <span class="mt-1 block text-xs muted">Generated for you. You can type your own (at least 6 characters, no spaces).</span>
+                </label>
+                @if ($errors->admin->any())
+                    <p class="a-error sm:col-span-2" role="alert">{{ $errors->admin->first() }}</p>
+                @endif
+                <button type="submit" class="btn btn-primary cut sm:col-span-2 sm:justify-self-start px-6">Create admin account</button>
+            </form>
+
+            {{-- Existing accounts: each one expands to its sign-in details --}}
+            <ul class="mt-6 border-t line">
+                @foreach ($admins as $admin)
+                    @php
+                        $details = [...$links, 'Email' => $admin->email];
+                        if ($admin->temp_password) {
+                            $details['Temporary password'] = $admin->temp_password;
+                        }
+                        $message = "Hi {$admin->name}, you have access to the Dawistet admin.\n\nSign in: ".reset($links)."\nEmail: {$admin->email}"
+                            .($admin->temp_password ? "\nTemporary password: {$admin->temp_password}\n\nYou will be asked to choose your own password the first time you sign in." : '');
+                    @endphp
+                    <li class="border-b line" x-data="{ open: @js(session('admin_opened') === $admin->id), resetting: false }">
+                        <div class="py-4 flex items-center gap-3">
+                            <button type="button" class="flex-1 min-w-0 flex items-center gap-3 text-left" @click="open = !open" :aria-expanded="open.toString()" aria-controls="admin-{{ $admin->id }}">
+                                <svg class="w-4 h-4 shrink-0 muted transition-transform" :class="open && 'rotate-90'" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+                                <span class="min-w-0">
+                                    <span class="block font-semibold truncate">{{ $admin->name }}@if ($admin->is(auth()->user()))<span class="muted font-normal"> (you)</span>@endif</span>
+                                    <span x-show="open" x-cloak class="block text-sm muted break-all">{{ $admin->email }}</span>
+                                    <span class="mt-1.5 flex flex-wrap gap-2">
+                                        <span @class(['pill', 'completed' => $admin->isSuperAdmin(), 'sent' => ! $admin->isSuperAdmin()])>{{ $admin->isSuperAdmin() ? 'Super admin' : 'Admin' }}</span>
+                                        @if ($admin->must_change_password)<span class="pill pending">Waiting for first sign-in</span>@endif
+                                    </span>
+                                </span>
+                            </button>
+                            @unless ($admin->isSuperAdmin())
+                                <button type="button" class="icon-btn danger shrink-0" @click="confirm = @js(['name' => $admin->name, 'email' => $admin->email, 'url' => route('admin.admins.destroy', $admin)])" aria-label="Delete {{ $admin->email }}" title="Delete">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+                                </button>
+                            @endunless
+                        </div>
+
+                        <div id="admin-{{ $admin->id }}" x-show="open" x-transition.opacity x-cloak class="pb-5 pl-0 sm:pl-7">
+                            <div class="p-4 panel-2">
+                                <div class="flex items-start justify-between gap-3">
+                                    <p class="text-sm font-semibold">Sign-in details</p>
+                                    <button type="button" class="text-xs muted hover:text-brand-400 flex items-center gap-1" @click="open = false">
+                                        Collapse
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
+                                    </button>
+                                </div>
+                                <dl class="mt-3 space-y-2 text-sm">
+                                    @foreach ($details as $label => $value)
+                                        @php($key = $admin->id.'-'.$label)
+                                        <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
+                                            <dt class="sm:w-40 shrink-0 muted">{{ $label }}</dt>
+                                            <dd class="flex-1 min-w-0 flex items-center gap-2">
+                                                <code class="flex-1 min-w-0 break-all px-2 py-1.5 font-mono text-[13px]" style="background:var(--panel)">{{ $value }}</code>
+                                                <button type="button" class="icon-btn w-9! h-9! shrink-0" @click="copy(@js($value), @js($key))" aria-label="Copy {{ $label }}" title="Copy">
+                                                    <svg x-show="copied !== @js($key)" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11"/><path d="M5 15V5h10"/></svg>
+                                                    <svg x-show="copied === @js($key)" x-cloak class="w-4 h-4" style="color:var(--ok)" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
+                                                </button>
+                                            </dd>
+                                        </div>
+                                    @endforeach
+                                </dl>
+                                @if (! $admin->isSuperAdmin() && ! $admin->temp_password)
+                                    <p class="mt-3 text-xs muted">{{ strtok($admin->name, ' ') }} has chosen their own password. Use “Reset password” to give them a new temporary one.</p>
+                                @endif
+
+                                <div class="mt-4 flex flex-wrap gap-2">
+                                    <button type="button" class="btn btn-primary cut text-sm" @click="copy(@js($message), @js($admin->id.'-all'))"
+                                            x-text="copied === @js($admin->id.'-all') ? 'Copied. Paste it in WhatsApp or email' : 'Copy message with all details'">Copy message with all details</button>
+                                    @if ($admin->isSuperAdmin())
+                                        <span class="self-center text-xs muted">The super admin account can’t be deleted.</span>
+                                    @else
+                                        <button type="button" class="btn btn-ghost text-sm" @click="resetting = !resetting" :aria-expanded="resetting.toString()">Reset password</button>
+                                    @endif
+                                </div>
+
+                                @unless ($admin->isSuperAdmin())
+                                    <form x-show="resetting" x-cloak method="POST" action="{{ route('admin.admins.password', $admin) }}" class="mt-3 flex flex-col sm:flex-row gap-2">
+                                        @csrf @method('PUT')
+                                        <label class="flex-1">
+                                            <span class="sr-only">New temporary password for {{ $admin->email }}</span>
+                                            <input class="a-field font-mono" name="temp_password" value="{{ \App\Http\Controllers\Admin\AdminUserController::generatePassword() }}" required minlength="6" maxlength="100" autocomplete="off" spellcheck="false" />
+                                        </label>
+                                        <button type="submit" class="btn btn-primary cut px-5">Set temporary password</button>
+                                    </form>
+                                @endunless
+                            </div>
+                        </div>
+                    </li>
+                @endforeach
+            </ul>
+
+            {{-- Delete confirmation --}}
+            <div x-show="confirm" x-cloak x-transition.opacity class="overlay" @click="confirm = null"></div>
+            <div x-show="confirm" x-cloak x-transition class="modal panel p-7" role="alertdialog" aria-modal="true" aria-labelledby="admin-confirm-title">
+                <p class="font-mono text-[10px] uppercase tracking-[0.3em]" style="color:var(--danger)">Can’t be undone</p>
+                <h3 id="admin-confirm-title" class="mt-2 font-display font-extrabold uppercase text-3xl leading-none" x-text="`Delete ${confirm?.name}?`"></h3>
+                <p class="mt-3 muted" x-text="confirm && `${confirm.email} will no longer be able to sign in.`"></p>
+                <form method="POST" :action="confirm?.url" class="mt-6 flex gap-3">
+                    @csrf @method('DELETE')
+                    <button type="button" class="btn btn-ghost flex-1" @click="confirm = null">Cancel</button>
+                    <button type="submit" class="btn btn-danger flex-1">Delete</button>
+                </form>
+            </div>
+        </section>
+    @endif
+    </div>
 </x-layouts.admin>

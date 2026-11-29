@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
                 'name' => $admin['name'],
                 'email' => $admin['email'],
                 'password' => $password,
+                'role' => User::SUPER_ADMIN,
             ]);
 
             $this->command->info("Admin account: {$admin['email']}");

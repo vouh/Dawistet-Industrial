@@ -2,7 +2,7 @@
     title="About | Dawistet Technology Industrial Limited"
     description="One company for industrial insulation materials and installation in Kenya — Dawistet Technology Industrial Limited.">
 
-    <x-page-hero image="https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=2000&q=80" kicker="About us">
+    <x-page-hero image="https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=2000&q=80">
         One company.<br /><span class="text-brand-400">Every</span> <span class="text-outline">degree.</span>
     </x-page-hero>
 
@@ -10,8 +10,7 @@
     <section class="py-28 sm:py-36">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-14">
             <div class="lg:col-span-5">
-                <p class="reveal font-mono text-xs uppercase tracking-mega text-brand-400">// Who we are</p>
-                <h2 class="reveal mt-5 font-display font-extrabold uppercase text-4xl sm:text-5xl leading-[1] text-white" data-delay="1">One company for industrial materials and installation.</h2>
+                <h2 class="reveal font-display font-extrabold uppercase text-[2rem] min-[380px]:text-4xl sm:text-5xl leading-[1] text-white" data-delay="1">One company for industrial materials and installation.</h2>
             </div>
             <div class="lg:col-span-7 space-y-6 text-lg text-steel-300 leading-relaxed">
                 <p class="reveal">Dawistet Technology Industrial Limited supplies thermal insulation, refractory, acoustic and specialist insulation materials to industrial and commercial customers in Kenya.</p>
@@ -22,10 +21,10 @@
 
         <div class="max-w-7xl mx-auto px-4 sm:px-6 mt-20 grid md:grid-cols-3 gap-4">
             <div class="reveal zoom md:col-span-2 relative aspect-[16/10] overflow-hidden cut-corner bg-ink-800">
-                <img src="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1600&q=80" alt="Installation crew on an industrial site" class="img-cover" loading="lazy" />
+                <img src="{{ asset('images/40.webp') }}" alt="Dawistet technician installing panels on site" class="img-cover" loading="lazy" />
             </div>
             <div class="reveal zoom relative aspect-[16/10] md:aspect-auto overflow-hidden bg-ink-800" data-delay="1">
-                <img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=900&q=80" alt="Engineer reviewing specifications" class="img-cover" loading="lazy" />
+                <img src="{{ asset('images/42.webp') }}" alt="Building a refractory firebox" class="img-cover" loading="lazy" />
             </div>
         </div>
     </section>
@@ -34,8 +33,7 @@
     <section class="bg-ink-900 py-28 sm:py-36 cut-top">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-14">
             <div class="lg:col-span-5">
-                <p class="reveal font-mono text-xs uppercase tracking-mega text-brand-400">// Our product range</p>
-                <h2 class="reveal mt-5 font-display font-extrabold uppercase text-4xl sm:text-5xl leading-[1] text-white" data-delay="1">Four categories. Most of your heat, insulation and noise problems.</h2>
+                <h2 class="reveal font-display font-extrabold uppercase text-[2rem] min-[380px]:text-4xl sm:text-5xl leading-[1] text-white" data-delay="1">Four categories. Most of your heat, insulation and noise problems.</h2>
             </div>
             <div class="lg:col-span-7 grid sm:grid-cols-2 gap-px bg-white/10 border border-white/10">
                 @foreach ([
@@ -70,8 +68,7 @@
     {{-- VALUES --}}
     <section class="py-28 sm:py-36">
         <div class="max-w-7xl mx-auto px-4 sm:px-6">
-            <p class="reveal font-mono text-xs uppercase tracking-mega text-brand-400">// Why clients choose us</p>
-            <h2 class="reveal mt-5 font-display font-extrabold uppercase text-4xl sm:text-6xl leading-[1] text-white max-w-4xl" data-delay="1">Specified right. Installed right. <span class="text-brand-400">First time.</span></h2>
+            <h2 class="reveal font-display font-extrabold uppercase text-[2rem] min-[380px]:text-4xl sm:text-6xl leading-[1] text-white max-w-4xl" data-delay="1">Specified right. Installed right. <span class="text-brand-400">First time.</span></h2>
             <div class="mt-16 grid md:grid-cols-3 gap-4">
                 @foreach ([
                     ['A', 'Technical accuracy', 'Every material is matched to its temperature rating, density and thickness — confirmed against the datasheet.'],

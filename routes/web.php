@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin;
 use App\Http\Controllers\EnquiryController;
 use App\Http\Controllers\OrderRequestController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\SiteSearchController;
 use Illuminate\Support\Facades\Route;
 
 // ---------- Public site ----------
@@ -14,7 +15,10 @@ Route::get('/products/{product}/{slug?}', [ProductController::class, 'show'])->w
 Route::post('/orders', [OrderRequestController::class, 'store'])->middleware('throttle:5,1')->name('orders.store');
 Route::view('/services', 'pages.services')->name('services');
 Route::view('/projects', 'pages.projects')->name('projects');
+Route::view('/terms', 'pages.terms')->name('terms');
+Route::view('/privacy', 'pages.privacy')->name('privacy');
 Route::get('/contact', [EnquiryController::class, 'create'])->name('contact');
+Route::get('/search/suggest', [SiteSearchController::class, 'suggest'])->middleware('throttle:60,1')->name('search.suggest');
 Route::post('/contact', [EnquiryController::class, 'store'])->middleware('throttle:5,1')->name('enquiries.store');
 
 // Keep links to the old static pages working.
@@ -30,14 +34,27 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/login/verify', [Admin\AuthController::class, 'verifyForm'])->name('login.verify');
         Route::post('/login/verify', [Admin\AuthController::class, 'verify'])->middleware('throttle:10,1');
         Route::post('/login/resend', [Admin\AuthController::class, 'resend'])->middleware('throttle:3,1')->name('login.resend');
+
+        Route::get('/password/forgot', [Admin\PasswordController::class, 'forgotForm'])->name('password.forgot');
+        Route::post('/password/forgot', [Admin\PasswordController::class, 'sendResetCode'])->middleware('throttle:3,1');
+        Route::get('/password/reset', [Admin\PasswordController::class, 'resetForm'])->name('password.reset');
+        Route::post('/password/reset', [Admin\PasswordController::class, 'reset'])->middleware('throttle:10,1');
     });
 
     Route::middleware('auth')->group(function () {
         Route::post('/logout', [Admin\AuthController::class, 'destroy'])->name('logout');
+        Route::get('/password/change', [Admin\PasswordController::class, 'changeForm'])->name('password.change');
+        Route::put('/password/change', [Admin\PasswordController::class, 'change'])->name('password.update');
+    });
+
+    Route::middleware(['auth', 'password.changed'])->group(function () {
         Route::get('/', Admin\DashboardController::class)->name('dashboard');
         Route::get('/search', Admin\SearchController::class)->name('search');
         Route::get('/search/suggest', [Admin\SearchController::class, 'suggest'])->name('search.suggest');
 
+        Route::get('/products/import/template', [Admin\ProductImportController::class, 'template'])->name('products.import.template');
+        Route::get('/products/import/guide', [Admin\ProductImportController::class, 'guide'])->name('products.import.guide');
+        Route::post('/products/import', [Admin\ProductImportController::class, 'store'])->middleware('throttle:10,1')->name('products.import');
         Route::patch('/products/{product}/toggle', [Admin\ProductController::class, 'toggle'])->name('products.toggle');
         Route::resource('products', Admin\ProductController::class)->only(['index', 'store', 'update', 'destroy']);
 
@@ -53,5 +70,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/settings', [Admin\SettingsController::class, 'index'])->name('settings');
         Route::post('/settings/emails', [Admin\SettingsController::class, 'addEmail'])->name('settings.emails.store');
         Route::delete('/settings/emails', [Admin\SettingsController::class, 'removeEmail'])->name('settings.emails.destroy');
+
+        Route::middleware('super_admin')->group(function () {
+            Route::post('/settings/admins', [Admin\AdminUserController::class, 'store'])->name('admins.store');
+            Route::put('/settings/admins/{user}/password', [Admin\AdminUserController::class, 'resetPassword'])->name('admins.password');
+            Route::delete('/settings/admins/{user}', [Admin\AdminUserController::class, 'destroy'])->name('admins.destroy');
+        });
     });
 });

@@ -43,13 +43,14 @@ class Product extends Model
     /** Whether the image is one we stored, rather than an external URL. */
     public function hasStoredImage(): bool
     {
-        return $this->image && ! Str::startsWith($this->image, ['http://', 'https://']);
+        return $this->image && ! Str::startsWith($this->image, ['http://', 'https://', 'images/']);
     }
 
     protected function imageUrl(): Attribute
     {
         return Attribute::get(fn () => match (true) {
             ! $this->image => null,
+            Str::startsWith($this->image, 'images/') => asset($this->image),
             $this->hasStoredImage() => Storage::disk('public')->url($this->image),
             default => $this->image,
         });

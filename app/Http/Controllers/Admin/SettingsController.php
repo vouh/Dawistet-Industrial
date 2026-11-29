@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
+use App\Models\User;
+use App\Support\InputRules;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -11,9 +13,13 @@ use Illuminate\View\View;
 
 class SettingsController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        return view('admin.settings', ['emails' => Setting::notifyEmails()]);
+        return view('admin.settings', [
+            'emails' => Setting::notifyEmails(),
+            'admins' => $request->user()->isSuperAdmin() ? User::orderByRaw("role = ? desc", [User::SUPER_ADMIN])->orderBy('name')->get() : null,
+            'suggestedPassword' => AdminUserController::generatePassword(),
+        ]);
     }
 
     public function addEmail(Request $request): RedirectResponse
@@ -22,8 +28,8 @@ class SettingsController extends Controller
         $request->merge(['email' => mb_strtolower(trim((string) $request->input('email')))]);
 
         $email = $request->validateWithBag('notify', [
-            'email' => ['required', 'email', 'max:160', Rule::notIn($emails)],
-        ], ['email.not_in' => 'That email is already on the list.'])['email'];
+            'email' => [...InputRules::email(required: true), Rule::notIn($emails)],
+        ], ['email.not_in' => 'That email is already on the list.', ...InputRules::messages()])['email'];
 
         Setting::put('notify_emails', [...$emails, $email]);
 
