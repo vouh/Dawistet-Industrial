@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Mail\AdminLoginCode;
+use App\Mail\AdminPasswordResetLink;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -24,19 +25,17 @@ class AdminAccountsTest extends TestCase
         return User::factory()->create(['email' => 'staff@dawistet.test', 'password' => 'secret-pass1', 'role' => User::ADMIN, ...$attributes]);
     }
 
-    /** Capture the code from the last AdminLoginCode email. */
-    private function sentCode(string $purpose): string
+    /** The reset link from the last AdminPasswordResetLink email. */
+    private function sentResetUrl(): string
     {
-        $code = null;
-        Mail::assertSent(AdminLoginCode::class, function (AdminLoginCode $mail) use (&$code, $purpose) {
-            if ($mail->purpose === $purpose) {
-                $code = $mail->code;
-            }
+        $url = null;
+        Mail::assertSent(AdminPasswordResetLink::class, function (AdminPasswordResetLink $mail) use (&$url) {
+            $url = $mail->url;
 
             return true;
         });
 
-        return $code;
+        return $url;
     }
 
     // ---------- Forgot password ----------
@@ -44,6 +43,7 @@ class AdminAccountsTest extends TestCase
     public function test_login_page_links_to_forgot_password(): void
     {
         $this->get('/admin/login')->assertSee('Forgot password?')->assertSee('/admin/password/forgot', false);
+        $this->get('/admin/password/forgot')->assertOk()->assertSee('Enter your email')->assertSee('Send reset link');
     }
 
     public function test_forgot_password_says_when_account_does_not_exist(): void
@@ -54,40 +54,68 @@ class AdminAccountsTest extends TestCase
         Mail::assertNothingSent();
     }
 
-    public function test_reset_password_with_emailed_code(): void
+    public function test_reset_password_with_emailed_link(): void
     {
         Mail::fake();
-        $user = $this->admin();
+        $user = $this->admin(['must_change_password' => true, 'temp_password' => 'Oven-1234']);
 
-        $this->post('/admin/password/forgot', ['email' => 'staff@dawistet.test'])->assertRedirect('/admin/password/reset');
-        $code = $this->sentCode('reset');
-        Mail::assertSent(AdminLoginCode::class, fn ($m) => $m->hasTo('staff@dawistet.test') && str_contains($m->envelope()->subject, 'password reset'));
-        $this->get('/admin/password/reset')->assertOk()->assertSee('Expires in');
+        $this->post('/admin/password/forgot', ['email' => 'staff@dawistet.test'])
+            ->assertSessionHas('status', 'Reset link sent to staff@dawistet.test. It expires in 24 hours.');
 
-        // Weak password and wrong code are both refused.
-        $this->post('/admin/password/reset', ['code' => $code, 'password' => 'short', 'password_confirmation' => 'short'])->assertSessionHasErrors('password');
-        $wrong = $code === '000000' ? '111111' : '000000';
-        $this->post('/admin/password/reset', ['code' => $wrong, 'password' => 'NewPass123!', 'password_confirmation' => 'NewPass123!'])->assertSessionHasErrors('code');
+        // The link points at this site (APP_URL: localhost here, the live domain in production).
+        $url = $this->sentResetUrl();
+        $this->assertStringStartsWith(url('/admin/password/reset/'), $url);
+        $this->assertStringContainsString('email=staff%40dawistet.test', $url);
+        Mail::assertSent(AdminPasswordResetLink::class, fn ($m) => $m->hasTo('staff@dawistet.test') && $m->hours === 24
+            && str_contains($m->render(), 'Reset password') && str_contains($m->render(), $url));
 
-        $this->post('/admin/password/reset', ['code' => $code, 'password' => 'NewPass123!', 'password_confirmation' => 'NewPass123!'])
+        // Asking again straight away is refused rather than sending a second email.
+        $this->post('/admin/password/forgot', ['email' => 'staff@dawistet.test'])->assertSessionHasErrors('email');
+
+        $this->get($url)->assertOk()->assertSee('Enter a new password for')->assertSee('staff@dawistet.test');
+        $token = basename(parse_url($url, PHP_URL_PATH));
+
+        // Weak passwords are refused with every missing rule listed.
+        $this->post('/admin/password/reset', ['token' => $token, 'email' => 'staff@dawistet.test', 'password' => 'weakpass', 'password_confirmation' => 'weakpass'])
+            ->assertSessionHasErrors('password');
+
+        $this->post('/admin/password/reset', ['token' => $token, 'email' => 'staff@dawistet.test', 'password' => 'NewPass123!', 'password_confirmation' => 'NewPass123!'])
             ->assertRedirect('/admin/login')
             ->assertSessionHas('status', 'Password changed. Sign in with your new password.');
 
-        $this->assertTrue(Hash::check('NewPass123!', $user->fresh()->password));
+        $user->refresh();
+        $this->assertTrue(Hash::check('NewPass123!', $user->password));
+        $this->assertFalse($user->must_change_password);
+        $this->assertNull($user->temp_password);
         $this->assertGuest();
+
+        // The link works only once.
+        $this->get($url)->assertOk()->assertSee('This reset link has expired or was already used.');
+        $this->post('/admin/password/reset', ['token' => $token, 'email' => 'staff@dawistet.test', 'password' => 'Other123!', 'password_confirmation' => 'Other123!'])
+            ->assertRedirect('/admin/password/forgot')->assertSessionHasErrors('email');
     }
 
-    public function test_three_bad_reset_codes_lock_out(): void
+    public function test_reset_link_expires_after_24_hours(): void
     {
         Mail::fake();
         $this->admin();
         $this->post('/admin/password/forgot', ['email' => 'staff@dawistet.test']);
-        $wrong = $this->sentCode('reset') === '000000' ? '111111' : '000000';
-        $body = ['code' => $wrong, 'password' => 'NewPass123!', 'password_confirmation' => 'NewPass123!'];
+        $url = $this->sentResetUrl();
 
-        $this->post('/admin/password/reset', $body);
-        $this->post('/admin/password/reset', $body);
-        $this->post('/admin/password/reset', $body)->assertSessionHasErrors(['email' => 'Too many failed attempts. Try again later.']);
+        $this->travel(23)->hours();
+        $this->get($url)->assertSee('Enter a new password for');
+
+        $this->travel(2)->hours();
+        $this->get($url)->assertSee('This reset link has expired or was already used.');
+    }
+
+    public function test_forged_reset_links_are_rejected(): void
+    {
+        $this->admin();
+        $this->get('/admin/password/reset/not-a-real-token?email=staff@dawistet.test')->assertSee('This reset link has expired or was already used.');
+        $this->post('/admin/password/reset', ['token' => 'not-a-real-token', 'email' => 'staff@dawistet.test', 'password' => 'NewPass123!', 'password_confirmation' => 'NewPass123!'])
+            ->assertSessionHasErrors('email');
+        $this->assertFalse(Hash::check('NewPass123!', User::where('email', 'staff@dawistet.test')->value('password')));
     }
 
     // ---------- Super admin manages admins ----------
@@ -96,10 +124,10 @@ class AdminAccountsTest extends TestCase
     {
         $this->actingAs($this->superAdmin());
 
-        $page = $this->get('/admin/settings')->assertOk()->assertSee('Admin accounts')->assertSee('Super admin')->assertSee('The super admin account can’t be deleted.', false);
+        $page = $this->get('/admin/settings')->assertOk()->assertSee('Admin accounts')->assertSee('Super admin')->assertSee('This is you.', false);
         $this->assertMatchesRegularExpression('/name="temp_password" x-model="pw"/', $page->getContent());
 
-        $this->post('/admin/settings/admins', ['name' => 'Mary Wanjiru', 'email' => ' Mary@Dawistet.test ', 'temp_password' => '123456'])
+        $this->post('/admin/settings/admins', ['name' => 'Mary Wanjiru', 'email' => ' Mary@Dawistet.test ', 'temp_password' => '123456', 'role' => 'admin'])
             ->assertSessionHasNoErrors();
 
         $mary = User::where('email', 'mary@dawistet.test')->sole();
@@ -120,8 +148,8 @@ class AdminAccountsTest extends TestCase
             ->assertSee('Collapse');
 
         // Duplicate emails and bad temporary passwords are refused.
-        $this->post('/admin/settings/admins', ['name' => 'Mary', 'email' => 'mary@dawistet.test', 'temp_password' => '123456'])->assertSessionHasErrorsIn('admin', 'email');
-        $this->post('/admin/settings/admins', ['name' => 'Joe', 'email' => 'joe@dawistet.test', 'temp_password' => '123'])->assertSessionHasErrorsIn('admin', 'temp_password');
+        $this->post('/admin/settings/admins', ['name' => 'Mary', 'email' => 'mary@dawistet.test', 'temp_password' => '123456', 'role' => 'admin'])->assertSessionHasErrorsIn('admin', 'email');
+        $this->post('/admin/settings/admins', ['name' => 'Joe', 'email' => 'joe@dawistet.test', 'temp_password' => '123', 'role' => 'admin'])->assertSessionHasErrorsIn('admin', 'temp_password');
     }
 
     public function test_login_links_show_live_site_and_local_link_only_when_local(): void
@@ -155,6 +183,63 @@ class AdminAccountsTest extends TestCase
         $this->assertModelExists($boss);
     }
 
+    public function test_super_admin_can_create_another_super_admin(): void
+    {
+        $this->actingAs($this->superAdmin());
+        $this->get('/admin/settings')->assertSee('name="role"', false)->assertSee('Super admin');
+
+        $this->post('/admin/settings/admins', ['name' => 'Grace Achieng', 'email' => 'grace@dawistet.test', 'temp_password' => '123456', 'role' => 'super_admin'])
+            ->assertSessionHasNoErrors()
+            ->assertSessionHas('status', 'Super admin account created for grace@dawistet.test');
+
+        $grace = User::where('email', 'grace@dawistet.test')->sole();
+        $this->assertTrue($grace->isSuperAdmin());
+        $this->assertTrue($grace->must_change_password);
+
+        $this->post('/admin/settings/admins', ['name' => 'Joe', 'email' => 'joe@dawistet.test', 'temp_password' => '123456', 'role' => 'owner'])
+            ->assertSessionHasErrorsIn('admin', 'role');
+    }
+
+    public function test_promote_and_demote_with_safety_rules(): void
+    {
+        $boss = $this->superAdmin();
+        $staff = $this->admin();
+        $this->actingAs($boss);
+
+        // Promote an admin; they then can't be deleted while a super admin.
+        $this->patch("/admin/settings/admins/{$staff->id}/role", ['role' => 'super_admin'])
+            ->assertSessionHas('status', "{$staff->name} is now a super admin");
+        $this->assertTrue($staff->fresh()->isSuperAdmin());
+        $this->delete("/admin/settings/admins/{$staff->id}")->assertForbidden();
+        $this->get('/admin/settings')->assertSee('Make admin');
+
+        // Demote back, then deleting works.
+        $this->patch("/admin/settings/admins/{$staff->id}/role", ['role' => 'admin']);
+        $this->assertFalse($staff->fresh()->isSuperAdmin());
+        $this->delete("/admin/settings/admins/{$staff->id}")->assertRedirect();
+        $this->assertModelMissing($staff);
+
+        // Nobody can change their own role, so the last super admin can never demote themselves.
+        $this->patch("/admin/settings/admins/{$boss->id}/role", ['role' => 'admin'])->assertForbidden();
+        $this->assertTrue($boss->fresh()->isSuperAdmin());
+        $this->patch("/admin/settings/admins/{$boss->id}/role", ['role' => 'nonsense'])->assertForbidden();
+    }
+
+    public function test_promoted_super_admin_can_manage_accounts_including_other_super_admins(): void
+    {
+        $boss = $this->superAdmin();
+        $staff = $this->admin(['role' => User::SUPER_ADMIN]);
+        $this->actingAs($staff);
+
+        $this->get('/admin/settings')->assertSee('Admin accounts');
+        $this->put("/admin/settings/admins/{$boss->id}/password", ['temp_password' => 'Oven-1234'])->assertSessionHasNoErrors();
+        $this->assertSame('Oven-1234', $boss->fresh()->temp_password);
+
+        $this->patch("/admin/settings/admins/{$boss->id}/role", ['role' => 'admin']);
+        $this->assertFalse($boss->fresh()->isSuperAdmin());
+        $this->assertSame(1, User::where('role', User::SUPER_ADMIN)->count());
+    }
+
     public function test_regular_admins_cannot_manage_accounts(): void
     {
         $boss = $this->superAdmin();
@@ -163,9 +248,10 @@ class AdminAccountsTest extends TestCase
         $this->actingAs($staff);
 
         $this->get('/admin/settings')->assertOk()->assertSee('Notification emails')->assertDontSee('Admin accounts');
-        $this->post('/admin/settings/admins', ['name' => 'Joe', 'email' => 'joe@dawistet.test', 'temp_password' => '123456'])->assertForbidden();
+        $this->post('/admin/settings/admins', ['name' => 'Joe', 'email' => 'joe@dawistet.test', 'temp_password' => '123456', 'role' => 'admin'])->assertForbidden();
         $this->delete("/admin/settings/admins/{$boss->id}")->assertForbidden();
         $this->delete("/admin/settings/admins/{$other->id}")->assertForbidden();
+        $this->patch("/admin/settings/admins/{$other->id}/role", ['role' => 'super_admin'])->assertForbidden();
         $this->put("/admin/settings/admins/{$other->id}/password", ['temp_password' => '123456'])->assertForbidden();
         $this->assertSame(3, User::count());
     }
@@ -205,6 +291,6 @@ class AdminAccountsTest extends TestCase
         $this->post('/admin/logout');
         $this->post('/admin/login', ['email' => 'staff@dawistet.test', 'password' => 'NewPass123!'])->assertRedirect('/admin/login/verify');
         $this->assertGuest();
-        Mail::assertSent(AdminLoginCode::class, fn ($m) => $m->purpose === 'sign-in');
+        Mail::assertSent(AdminLoginCode::class);
     }
 }

@@ -36,7 +36,14 @@ class User extends Authenticatable
 
     public const ADMIN = 'admin';
 
-    /** The super admin manages admin accounts and can never be deleted. */
+    public const ROLES = [self::ADMIN, self::SUPER_ADMIN];
+
+    public static function roleLabel(string $role): string
+    {
+        return $role === self::SUPER_ADMIN ? 'a super admin' : 'an admin';
+    }
+
+    /** Super admins manage admin accounts and cannot be deleted while they hold the role. */
     public function isSuperAdmin(): bool
     {
         return $this->role === self::SUPER_ADMIN;

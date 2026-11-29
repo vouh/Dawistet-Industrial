@@ -31,10 +31,26 @@ class ProductImportTest extends TestCase
             ->assertDownload('dawistet-products-template.csv')
             ->assertSee('name,category,description,spec,uses,price,status,high_temp', false);
 
-        $pdf = $this->get('/admin/products/import/guide')->assertOk()->assertHeader('Content-Type', 'application/pdf');
-        $this->assertStringStartsWith('%PDF', $pdf->getContent());
+        $pdf = $this->get('/admin/products/import/guide')->assertOk()->assertHeader('Content-Type', 'application/pdf')
+            ->assertDownload('dawistet-product-import-guide.pdf');
+        $file = $pdf->baseResponse->getFile()->getPathname();
+        $this->assertStringStartsWith('%PDF', file_get_contents($file));
+
+        // Built once, then reused.
+        $this->assertSame($file, $this->get('/admin/products/import/guide')->baseResponse->getFile()->getPathname());
 
         $this->get('/admin/products')->assertOk()->assertSee('Import CSV')->assertSee('Download template (CSV)');
+    }
+
+    public function test_guide_failure_shows_a_message_instead_of_a_broken_download(): void
+    {
+        // No saved copy yet, and the storage folder can't be written.
+        array_map('unlink', glob(storage_path('app/pdf/product-import-guide-*.pdf')) ?: []);
+        \Illuminate\Support\Facades\File::partialMock()->shouldReceive('ensureDirectoryExists')->andThrow(new \RuntimeException('disk full'));
+
+        $this->get('/admin/products/import/guide')
+            ->assertRedirect('/admin/products')
+            ->assertSessionHas('error', 'The PDF guide couldn’t be created right now. Try again in a minute.');
     }
 
     public function test_guests_cannot_import(): void

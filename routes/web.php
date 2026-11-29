@@ -36,9 +36,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/login/resend', [Admin\AuthController::class, 'resend'])->middleware('throttle:3,1')->name('login.resend');
 
         Route::get('/password/forgot', [Admin\PasswordController::class, 'forgotForm'])->name('password.forgot');
-        Route::post('/password/forgot', [Admin\PasswordController::class, 'sendResetCode'])->middleware('throttle:3,1');
-        Route::get('/password/reset', [Admin\PasswordController::class, 'resetForm'])->name('password.reset');
-        Route::post('/password/reset', [Admin\PasswordController::class, 'reset'])->middleware('throttle:10,1');
+        Route::post('/password/forgot', [Admin\PasswordController::class, 'sendResetLink'])->middleware('throttle:3,1');
+        Route::get('/password/reset/{token}', [Admin\PasswordController::class, 'resetForm'])->name('password.reset');
+        Route::post('/password/reset', [Admin\PasswordController::class, 'reset'])->middleware('throttle:10,1')->name('password.store');
     });
 
     Route::middleware('auth')->group(function () {
@@ -74,6 +74,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::middleware('super_admin')->group(function () {
             Route::post('/settings/admins', [Admin\AdminUserController::class, 'store'])->name('admins.store');
             Route::put('/settings/admins/{user}/password', [Admin\AdminUserController::class, 'resetPassword'])->name('admins.password');
+            Route::patch('/settings/admins/{user}/role', [Admin\AdminUserController::class, 'updateRole'])->name('admins.role');
             Route::delete('/settings/admins/{user}', [Admin\AdminUserController::class, 'destroy'])->name('admins.destroy');
         });
     });

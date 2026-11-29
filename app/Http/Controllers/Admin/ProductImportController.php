@@ -10,6 +10,7 @@ use Dompdf\Dompdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Symfony\Component\HttpFoundation\Response;
 
 /** Bulk product import: CSV template, PDF guide and the upload itself. */
@@ -23,7 +24,8 @@ class ProductImportController extends Controller
         ]);
     }
 
-    public function guide(): Response
+    /** PDF instructions. Built once and kept in storage, so later downloads are instant. */
+    public function guide(): Response|RedirectResponse
     {
         $html = view('admin.pdf.product-import-guide', [
             'columns' => ProductCsv::columns(),
@@ -32,15 +34,35 @@ class ProductImportController extends Controller
             'logo' => 'data:image/png;base64,'.base64_encode(file_get_contents(public_path('images/logo-mark-200.png'))),
         ])->render();
 
-        $pdf = new Dompdf(['isRemoteEnabled' => false, 'defaultFont' => 'DejaVu Sans']);
-        $pdf->loadHtml($html, 'UTF-8');
-        $pdf->setPaper('A4');
-        $pdf->render();
+        $dir = storage_path('app/pdf');
+        $path = $dir.'/product-import-guide-'.md5($html).'.pdf';
 
-        return response($pdf->output(), 200, [
-            'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="dawistet-product-import-guide.pdf"',
-        ]);
+        if (! is_file($path)) {
+            try {
+                File::ensureDirectoryExists($dir);
+                // Font cache and temp files go in storage, which is writable on shared hosting.
+                $pdf = new Dompdf([
+                    'isRemoteEnabled' => false,
+                    'defaultFont' => 'DejaVu Sans',
+                    'fontCache' => $dir,
+                    'tempDir' => $dir,
+                    'chroot' => base_path(),
+                ]);
+                $pdf->loadHtml($html, 'UTF-8');
+                $pdf->setPaper('A4');
+                $pdf->render();
+
+                File::delete(File::glob($dir.'/product-import-guide-*.pdf'));
+                File::put($path, $pdf->output());
+            } catch (\Throwable $e) {
+                report($e);
+
+                return redirect()->route('admin.products.index')
+                    ->with('error', 'The PDF guide couldn’t be created right now. Try again in a minute.');
+            }
+        }
+
+        return response()->download($path, 'dawistet-product-import-guide.pdf', ['Content-Type' => 'application/pdf']);
     }
 
     public function store(Request $request): RedirectResponse

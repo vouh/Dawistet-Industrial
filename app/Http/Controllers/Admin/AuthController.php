@@ -51,7 +51,7 @@ class AuthController extends Controller
             return redirect()->route('admin.password.change');
         }
 
-        $this->sendCode($request, $user, 'admin_login', 'sign-in', 'admin.login');
+        $this->sendCode($request, $user, 'admin_login', 'admin.login');
 
         return redirect()->route('admin.login.verify');
     }
@@ -103,7 +103,7 @@ class AuthController extends Controller
             return redirect()->route('admin.login');
         }
 
-        $this->sendCode($request, $user, 'admin_login', 'sign-in', 'admin.login');
+        $this->sendCode($request, $user, 'admin_login', 'admin.login');
 
         return back()->with('status', 'New code sent.');
     }

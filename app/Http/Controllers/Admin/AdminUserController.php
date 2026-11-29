@@ -21,23 +21,24 @@ class AdminUserController extends Controller
             'name' => InputRules::name(),
             'email' => [...InputRules::email(required: true), Rule::unique('users', 'email')],
             'temp_password' => self::tempPasswordRules(),
+            'role' => ['required', Rule::in(User::ROLES)],
         ], ['email.unique' => 'There is already an admin with this email.', ...InputRules::messages()]);
 
         $user = User::create([
             'name' => $data['name'],
             'email' => $data['email'],
             'password' => $data['temp_password'],
-            'role' => User::ADMIN,
+            'role' => $data['role'],
             'must_change_password' => true,
             'temp_password' => $data['temp_password'],
         ]);
 
-        return back()->with('status', "Admin account created for {$user->email}")->with('admin_opened', $user->id);
+        return back()->with('status', ($user->isSuperAdmin() ? 'Super admin' : 'Admin')." account created for {$user->email}")->with('admin_opened', $user->id);
     }
 
     public function resetPassword(Request $request, User $user): RedirectResponse
     {
-        abort_if($user->isSuperAdmin(), 403, 'The super admin resets their password with “Forgot password?”.');
+        abort_if($user->is($request->user()), 403, 'Change your own password with “Forgot password?” on the sign-in page.');
 
         $password = $request->validateWithBag('admin', ['temp_password' => self::tempPasswordRules()])['temp_password'];
         $user->update(['password' => $password, 'must_change_password' => true, 'temp_password' => $password]);
@@ -45,9 +46,25 @@ class AdminUserController extends Controller
         return back()->with('status', "New temporary password set for {$user->email}")->with('admin_opened', $user->id);
     }
 
+    /** Promote an admin to super admin, or demote a super admin back to admin. */
+    public function updateRole(Request $request, User $user): RedirectResponse
+    {
+        abort_if($user->is($request->user()), 403, 'You cannot change your own role.');
+
+        $role = $request->validateWithBag('admin', ['role' => ['required', Rule::in(User::ROLES)]])['role'];
+
+        if ($user->isSuperAdmin() && $role !== User::SUPER_ADMIN && User::where('role', User::SUPER_ADMIN)->count() <= 1) {
+            return back()->withErrors(['role' => 'There must always be at least one super admin.'], 'admin');
+        }
+
+        $user->update(['role' => $role]);
+
+        return back()->with('status', "{$user->name} is now ".User::roleLabel($role))->with('admin_opened', $user->id);
+    }
+
     public function destroy(Request $request, User $user): RedirectResponse
     {
-        abort_if($user->isSuperAdmin(), 403, 'The super admin account cannot be deleted.');
+        abort_if($user->isSuperAdmin(), 403, 'Super admin accounts cannot be deleted. Make them an admin first.');
         abort_if($user->is($request->user()), 403, 'You cannot delete your own account.');
 
         $user->delete();

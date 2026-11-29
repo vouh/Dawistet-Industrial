@@ -1,6 +1,10 @@
 @props(['title', 'section'])
 @php
-    $flash = session('status') ? ['text' => session('status'), 'kind' => 'ok'] : null;
+    $flash = match (true) {
+        (bool) session('error') => ['text' => session('error'), 'kind' => 'error'],
+        (bool) session('status') => ['text' => session('status'), 'kind' => 'ok'],
+        default => null,
+    };
     $newEnquiries = \App\Models\Enquiry::where('status', 'new')->count();
     $newWebOrders = \App\Models\Order::where('source', 'website')->where('status', 'pending')->count();
     $nav = [

@@ -65,11 +65,11 @@
                                 <div class="flex-1 min-w-0">
                                     <p>Download the template and fill in one product per row. Text only; add images afterwards.</p>
                                     <div class="mt-2 flex flex-wrap gap-2">
-                                        <a href="{{ route('admin.products.import.template') }}" class="btn btn-ghost text-sm" download>
+                                        <a href="{{ route('admin.products.import.template') }}" class="btn btn-ghost text-sm">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg>
                                             Download template (CSV)
                                         </a>
-                                        <a href="{{ route('admin.products.import.guide') }}" class="btn btn-ghost text-sm" download>
+                                        <a href="{{ route('admin.products.import.guide') }}" class="btn btn-ghost text-sm">
                                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h6"/></svg>
                                             How to fill it in (PDF)
                                         </a>

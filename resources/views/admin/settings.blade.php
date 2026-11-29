@@ -63,10 +63,21 @@
                     </span>
                     <span class="mt-1 block text-xs muted">Generated for you. You can type your own (at least 6 characters, no spaces).</span>
                 </label>
+                <fieldset class="sm:col-span-2">
+                    <legend class="a-label">Role</legend>
+                    <div class="grid sm:grid-cols-2 gap-2">
+                        @foreach ([\App\Models\User::ADMIN => ['Admin', 'Manages products, orders, enquiries and settings.'], \App\Models\User::SUPER_ADMIN => ['Super admin', 'Everything an admin can do, plus adding and removing admin accounts.']] as $value => [$label, $help])
+                            <label class="flex items-start gap-3 p-3 border line cursor-pointer has-[:checked]:border-[var(--brand)]">
+                                <input type="radio" name="role" value="{{ $value }}" class="mt-1 accent-[#0a5cd6]" @checked(($errors->admin->any() ? old('role') : null) === $value || (! old('role') && $value === \App\Models\User::ADMIN)) />
+                                <span><span class="block font-semibold text-sm">{{ $label }}</span><span class="block text-xs muted">{{ $help }}</span></span>
+                            </label>
+                        @endforeach
+                    </div>
+                </fieldset>
                 @if ($errors->admin->any())
                     <p class="a-error sm:col-span-2" role="alert">{{ $errors->admin->first() }}</p>
                 @endif
-                <button type="submit" class="btn btn-primary cut sm:col-span-2 sm:justify-self-start px-6">Create admin account</button>
+                <button type="submit" class="btn btn-primary cut sm:col-span-2 sm:justify-self-start px-6">Create account</button>
             </form>
 
             {{-- Existing accounts: each one expands to its sign-in details --}}
@@ -93,7 +104,7 @@
                                     </span>
                                 </span>
                             </button>
-                            @unless ($admin->isSuperAdmin())
+                            @unless ($admin->isSuperAdmin() || $admin->is(auth()->user()))
                                 <button type="button" class="icon-btn danger shrink-0" @click="confirm = @js(['name' => $admin->name, 'email' => $admin->email, 'url' => route('admin.admins.destroy', $admin)])" aria-label="Delete {{ $admin->email }}" title="Delete">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
                                 </button>
@@ -124,21 +135,29 @@
                                         </div>
                                     @endforeach
                                 </dl>
-                                @if (! $admin->isSuperAdmin() && ! $admin->temp_password)
+                                @if (! $admin->is(auth()->user()) && ! $admin->temp_password)
                                     <p class="mt-3 text-xs muted">{{ strtok($admin->name, ' ') }} has chosen their own password. Use “Reset password” to give them a new temporary one.</p>
                                 @endif
 
                                 <div class="mt-4 flex flex-wrap gap-2">
                                     <button type="button" class="btn btn-primary cut text-sm" @click="copy(@js($message), @js($admin->id.'-all'))"
                                             x-text="copied === @js($admin->id.'-all') ? 'Copied. Paste it in WhatsApp or email' : 'Copy message with all details'">Copy message with all details</button>
-                                    @if ($admin->isSuperAdmin())
-                                        <span class="self-center text-xs muted">The super admin account can’t be deleted.</span>
+                                    @if ($admin->is(auth()->user()))
+                                        <span class="self-center text-xs muted">This is you. Change your own password with “Forgot password?” on the sign-in page.</span>
                                     @else
                                         <button type="button" class="btn btn-ghost text-sm" @click="resetting = !resetting" :aria-expanded="resetting.toString()">Reset password</button>
+                                        <form method="POST" action="{{ route('admin.admins.role', $admin) }}">
+                                            @csrf @method('PATCH')
+                                            <input type="hidden" name="role" value="{{ $admin->isSuperAdmin() ? \App\Models\User::ADMIN : \App\Models\User::SUPER_ADMIN }}" />
+                                            <button type="submit" class="btn btn-ghost text-sm">{{ $admin->isSuperAdmin() ? 'Make admin' : 'Make super admin' }}</button>
+                                        </form>
                                     @endif
                                 </div>
+                                @if ($admin->isSuperAdmin() && ! $admin->is(auth()->user()))
+                                    <p class="mt-3 text-xs muted">Super admins can’t be deleted. Make them an admin first if they should be removed.</p>
+                                @endif
 
-                                @unless ($admin->isSuperAdmin())
+                                @unless ($admin->is(auth()->user()))
                                     <form x-show="resetting" x-cloak method="POST" action="{{ route('admin.admins.password', $admin) }}" class="mt-3 flex flex-col sm:flex-row gap-2">
                                         @csrf @method('PUT')
                                         <label class="flex-1">

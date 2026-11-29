@@ -4,14 +4,18 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Admin\Concerns\ThrottlesAdminAccess;
 use App\Http\Controllers\Controller;
+use App\Mail\AdminPasswordResetLink;
 use App\Models\User;
 use App\Support\InputRules;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
-/** Forgot password (emailed code) and the forced change after signing in with a temporary password. */
+/** Forgot password (emailed reset link) and the forced change after signing in with a temporary password. */
 class PasswordController extends Controller
 {
     use ThrottlesAdminAccess;
@@ -21,7 +25,8 @@ class PasswordController extends Controller
         return view('admin.password-forgot');
     }
 
-    public function sendResetCode(Request $request): RedirectResponse
+    /** Email a one-time reset link (valid 24 hours) to an existing admin. */
+    public function sendResetLink(Request $request): RedirectResponse
     {
         $this->ensureNotLocked($request, 'admin.password.forgot');
         $email = $request->validate(['email' => InputRules::email(required: true)])['email'];
@@ -33,46 +38,60 @@ class PasswordController extends Controller
             throw ValidationException::withMessages(['email' => 'This account does not exist.']);
         }
 
-        $this->sendCode($request, $user, 'admin_reset', 'reset', 'admin.password.forgot');
-
-        return redirect()->route('admin.password.reset');
-    }
-
-    public function resetForm(Request $request): View|RedirectResponse
-    {
-        if (! $request->session()->has('admin_reset.user_id')) {
-            return redirect()->route('admin.password.forgot');
+        $broker = Password::broker();
+        if ($broker->getRepository()->recentlyCreatedToken($user)) {
+            throw ValidationException::withMessages(['email' => 'A reset link was just sent. Check your email, or wait a minute and try again.']);
         }
 
-        return view('admin.password-reset', ['expiresAt' => $request->session()->get('admin_reset.expires_at')]);
+        // The link uses this site's own address: localhost when running locally, the live domain in production.
+        $url = route('admin.password.reset', ['token' => $broker->createToken($user), 'email' => $user->email]);
+        $hours = intdiv((int) config('auth.passwords.users.expire'), 60);
+
+        try {
+            Mail::to($user->email)->send(new AdminPasswordResetLink($user->name, $url, $hours));
+        } catch (\Throwable $e) {
+            report($e);
+            $broker->deleteToken($user);
+
+            throw ValidationException::withMessages(['email' => 'We couldn’t send the email. Try again in a minute.']);
+        }
+
+        return back()->with('status', "Reset link sent to {$user->email}. It expires in {$hours} hours.");
+    }
+
+    public function resetForm(Request $request, string $token): View
+    {
+        $user = User::where('email', (string) $request->query('email'))->first();
+
+        return view('admin.password-reset', [
+            'token' => $token,
+            'email' => $user?->email,
+            'valid' => $user && Password::broker()->tokenExists($user, $token),
+        ]);
     }
 
     public function reset(Request $request): RedirectResponse
     {
-        $this->ensureNotLocked($request, 'admin.password.forgot');
         $data = $request->validate([
-            'code' => ['required', 'string', 'max:12'],
+            'token' => ['required', 'string', 'max:200'],
+            'email' => InputRules::email(required: true),
             'password' => InputRules::newPassword(),
         ]);
-        $pending = $request->session()->get('admin_reset');
 
-        if (! $pending || now()->timestamp > $pending['expires_at']) {
-            $request->session()->forget('admin_reset');
+        $status = Password::broker()->reset($data, function (User $user, string $password) {
+            $user->forceFill([
+                'password' => $password,
+                'must_change_password' => false,
+                'temp_password' => null,
+                'remember_token' => Str::random(60),
+            ])->save();
+        });
 
+        if ($status !== Password::PASSWORD_RESET) {
             return redirect()->route('admin.password.forgot')->withErrors([
-                'email' => 'That code has expired. Ask for a new one.',
+                'email' => 'That reset link has expired or was already used. Ask for a new one.',
             ]);
         }
-
-        if (! $this->codeMatches($request, $pending)) {
-            $this->recordFailure($request, 'admin.password.forgot');
-
-            throw ValidationException::withMessages(['code' => 'That code isn’t right. Try again.']);
-        }
-
-        User::findOrFail($pending['user_id'])->update(['password' => $data['password'], 'must_change_password' => false, 'temp_password' => null]);
-        $this->clearFailures($request);
-        $request->session()->forget('admin_reset');
 
         return redirect()->route('admin.login')->with('status', 'Password changed. Sign in with your new password.');
     }

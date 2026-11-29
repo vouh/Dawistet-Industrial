@@ -170,3 +170,15 @@ html.light body .keep-dark .bg-ink-950\/80 { background-color: rgba(4,11,36,.8);
 .legal strong { color: #fff; font-weight: 600; }
 .legal a { color: var(--color-brand-400); text-decoration: underline; }
 html.light .legal h2, html.light .legal strong { color: #0a1f4d; }
+
+/* Glowing blue "powered by" credit */
+.credit-glow { color: #4da3ff; text-shadow: 0 0 6px rgba(77, 163, 255, .75), 0 0 16px rgba(10, 92, 214, .55); transition: color .2s, text-shadow .2s; }
+.credit-glow:hover { color: #8cc4ff; text-shadow: 0 0 8px rgba(140, 196, 255, .9), 0 0 24px rgba(77, 163, 255, .7); }
+html.light .credit-glow { color: #0a5cd6; text-shadow: 0 0 10px rgba(10, 92, 214, .35); }
+.credit-glow { animation: credit-flicker 4s linear infinite; }
+@keyframes credit-flicker {
+    0%, 18%, 22%, 25%, 53%, 57%, 100% { opacity: 1; text-shadow: 0 0 6px rgba(77, 163, 255, .85), 0 0 14px rgba(77, 163, 255, .6), 0 0 28px rgba(10, 92, 214, .55); }
+    20%, 24%, 55% { opacity: .55; text-shadow: none; }
+    70% { text-shadow: 0 0 4px rgba(77, 163, 255, .6), 0 0 10px rgba(10, 92, 214, .4); }
+}
+@media (prefers-reduced-motion: reduce) { .credit-glow { animation: none; } }

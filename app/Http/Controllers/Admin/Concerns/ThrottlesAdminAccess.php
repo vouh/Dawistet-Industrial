@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Shared by sign-in and password reset: emailed one-time codes, and an IP lockout after
+ * Shared by sign-in and forgot password: emailed one-time codes, and an IP lockout after
  * 3 failed attempts (wrong passwords and wrong codes both count) lasting 5 minutes.
  */
 trait ThrottlesAdminAccess
@@ -25,7 +25,7 @@ trait ThrottlesAdminAccess
     protected const LOCKED_MESSAGE = 'Too many failed attempts. Try again later.';
 
     /** Email a 6-digit code and remember it (hashed) in the session under $key. */
-    protected function sendCode(Request $request, User $user, string $key, string $purpose, string $failRoute): void
+    protected function sendCode(Request $request, User $user, string $key, string $failRoute): void
     {
         $code = (string) random_int(100000, 999999);
 
@@ -36,7 +36,7 @@ trait ThrottlesAdminAccess
         ]);
 
         try {
-            Mail::to($user->email)->send(new AdminLoginCode($code, self::CODE_MINUTES, $purpose));
+            Mail::to($user->email)->send(new AdminLoginCode($code, self::CODE_MINUTES));
         } catch (\Throwable $e) {
             report($e);
             $request->session()->forget($key);
@@ -55,7 +55,7 @@ trait ThrottlesAdminAccess
     protected function ensureNotLocked(Request $request, string $redirectRoute = 'admin.login'): void
     {
         if (Cache::has($this->lockKey($request))) {
-            $request->session()->forget(['admin_login', 'admin_reset']);
+            $request->session()->forget('admin_login');
 
             throw ValidationException::withMessages(['email' => self::LOCKED_MESSAGE])
                 ->redirectTo(route($redirectRoute));
