@@ -1,5 +1,9 @@
 <?php
 
+// RESEND_FROM_EMAIL may be "Name <address>" or a bare address.
+$resendFrom = env('RESEND_FROM_EMAIL');
+preg_match('/^\s*(.*?)\s*<([^>]+)>\s*$/', (string) $resendFrom, $resendFromParts);
+
 return [
 
     /*
@@ -14,7 +18,7 @@ return [
     |
     */
 
-    'default' => env('MAIL_MAILER', 'log'),
+    'default' => env('MAIL_MAILER', env('RESEND_API_KEY') ? 'resend' : 'log'),
 
     /*
     |--------------------------------------------------------------------------
@@ -111,8 +115,8 @@ return [
     */
 
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
-        'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
+        'address' => $resendFromParts[2] ?? $resendFrom ?: env('MAIL_FROM_ADDRESS', 'hello@example.com'),
+        'name' => ($resendFromParts[1] ?? '') ?: env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
 ];

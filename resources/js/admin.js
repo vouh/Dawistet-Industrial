@@ -24,15 +24,6 @@ Alpine.data('adminShell', (flash = null) => ({
         const collapsed = document.documentElement.classList.toggle('sb-collapsed');
         try { localStorage.setItem('dawistet_sidebar', collapsed ? 'collapsed' : 'open'); } catch (e) { /* storage blocked */ }
     },
-    // Press "/" anywhere (outside a field) to jump to the search box.
-    focusSearch(e) {
-        if (e.key !== '/' || e.target.closest('input, textarea, select, [contenteditable]')) return;
-        const box = this.$refs.search;
-        if (box && box.offsetParent !== null) {
-            e.preventDefault();
-            box.focus();
-        }
-    },
     notify(text, kind = 'ok') {
         this.toast = { show: true, text, kind };
         clearTimeout(this.timer);
@@ -49,7 +40,7 @@ Alpine.data('themeToggle', () => ({
 
 // Products page: add/edit drawer and delete confirmation.
 // `reopen` carries the product id and old input after a failed save, so the drawer comes back with the errors.
-Alpine.data('productsPage', ({ storeUrl, defaultCategory, reopen }) => ({
+Alpine.data('productsPage', ({ storeUrl, defaultCategory, reopen, autoOpen = null, autoAdd = false }) => ({
     drawer: false,
     editing: null,       // product being edited, or null when adding
     form: {},
@@ -60,7 +51,10 @@ Alpine.data('productsPage', ({ storeUrl, defaultCategory, reopen }) => ({
     lastFocus: null,
 
     init() {
+        // Reopen after a failed save, or open from a search suggestion (?edit=ID / ?add=1).
         if (reopen) this.open(reopen.product, reopen.old);
+        else if (autoOpen) this.open(autoOpen);
+        else if (autoAdd) this.open();
     },
 
     blank() {
@@ -172,6 +166,79 @@ Alpine.data('documentForm', ({ items, products, discount = 0, vat_rate = 0 }) =>
         },
         money(n) {
             return 'KES ' + Math.round(n).toLocaleString('en-KE');
+        },
+    };
+});
+
+// Top-bar search: live suggestions (pages, products, enquiries, orders) while typing.
+// Arrow keys move, Enter opens the highlighted suggestion (or the full results page), Esc closes.
+Alpine.data('adminSearch', (suggestUrl) => {
+    let controller = null;
+    const escapeHtml = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    return {
+        q: '',
+        groups: [],
+        flat: [],
+        open: false,
+        active: -1,
+        loading: false,
+
+        init() {
+            this.q = this.$refs.input.value;
+        },
+        async lookup() {
+            const term = this.q.trim();
+            if (term.length < 2) {
+                this.groups = []; this.flat = []; this.open = false; this.active = -1;
+                return;
+            }
+            this.loading = true;
+            this.open = true;
+            controller?.abort();
+            controller = new AbortController();
+            try {
+                const res = await fetch(`${suggestUrl}?q=${encodeURIComponent(term)}`, {
+                    headers: { Accept: 'application/json' }, signal: controller.signal,
+                });
+                const data = await res.json();
+                let i = 0;
+                this.groups = data.groups.map(g => ({ ...g, items: g.items.map(item => ({ ...item, i: i++ })) }));
+                this.flat = this.groups.flatMap(g => g.items);
+                this.active = -1;
+            } catch (e) {
+                if (e.name !== 'AbortError') { this.groups = []; this.flat = []; }
+            } finally {
+                this.loading = false;
+            }
+        },
+        move(step) {
+            if (!this.flat.length) return;
+            this.open = true;
+            this.active = (this.active + step + this.flat.length) % this.flat.length;
+            this.$nextTick(() => document.getElementById(`sugg-${this.active}`)?.scrollIntoView({ block: 'nearest' }));
+        },
+        choose(e) {
+            const item = this.open && this.flat[this.active];
+            if (item) {
+                e.preventDefault();
+                window.location.href = item.url;
+            }
+            // Otherwise the form submits to the full results page.
+        },
+        slash(e) {
+            if (e.key !== '/' || e.target.closest('input, textarea, select, [contenteditable]')) return;
+            if (this.$refs.input.offsetParent === null) return;
+            e.preventDefault();
+            this.$refs.input.focus();
+        },
+        // Escape the text, then highlight the typed term.
+        mark(text) {
+            const safe = escapeHtml(text);
+            const term = this.q.trim();
+            if (!term) return safe;
+            const pattern = escapeHtml(term).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            return safe.replace(new RegExp('(' + pattern + ')', 'ig'), '<mark>$1</mark>');
         },
     };
 });

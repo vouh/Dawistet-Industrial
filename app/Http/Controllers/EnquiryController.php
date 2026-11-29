@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\NewEnquiryReceived;
 use App\Models\Enquiry;
+use App\Support\ForwardToTeam;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
@@ -37,6 +39,7 @@ class EnquiryController extends Controller
         ]);
 
         $enquiry = Enquiry::create($data);
+        ForwardToTeam::send(new NewEnquiryReceived($enquiry));
 
         return redirect()->to(route('contact').'#quote')
             ->with('enquiry_whatsapp', $enquiry->whatsappUrl());

@@ -23,7 +23,7 @@ class OrderController extends Controller
         $q = trim((string) $request->query('q'));
 
         return view('admin.orders.index', [
-            'orders' => Order::latest()
+            'orders' => Order::latest()->with('items')
                 ->when($status, fn ($query, $s) => $query->where('status', $s))
                 ->when($q, fn ($query, $term) => $query->where(fn ($w) => $w
                     ->where('reference', 'like', "%{$term}%")
@@ -38,7 +38,7 @@ class OrderController extends Controller
         ]);
     }
 
-    /** Headline numbers for the orders page (cancelled orders excluded from money). */
+    /** Headline numbers for the orders page (cancelled orders excluded from the worth). */
     private function kpis(): array
     {
         $active = Order::where('status', '!=', OrderStatus::Cancelled->value)->get(['total', 'amount_paid']);
@@ -47,8 +47,7 @@ class OrderController extends Controller
             'total' => Order::count(),
             'open' => Order::whereNotIn('status', [OrderStatus::Completed->value, OrderStatus::Cancelled->value])->count(),
             'web_new' => Order::where('source', 'website')->where('status', OrderStatus::Pending->value)->count(),
-            'collected' => (int) $active->sum('amount_paid'),
-            'outstanding' => $active->sum(fn (Order $o) => $o->balance()),
+            'worth' => (int) $active->sum('total'),
         ];
     }
 
@@ -93,6 +92,21 @@ class OrderController extends Controller
         $order->delete();
 
         return redirect()->route('admin.orders.index')->with('status', "Order {$order->reference} deleted");
+    }
+
+    public function updateStatus(Request $request, Order $order): RedirectResponse
+    {
+        $order->update($request->validate(['status' => ['required', Rule::enum(OrderStatus::class)]]));
+
+        return back()->with('status', "{$order->reference} marked {$order->status->label()}");
+    }
+
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        $ids = $request->validate(['ids' => ['required', 'array'], 'ids.*' => ['integer']])['ids'];
+        $deleted = Order::whereKey($ids)->get()->each->delete()->count();
+
+        return redirect()->route('admin.orders.index')->with('status', $deleted === 1 ? '1 order deleted' : "{$deleted} orders deleted");
     }
 
     public function print(Order $order): View

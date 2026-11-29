@@ -8,6 +8,7 @@
         ['admin.products.index', 'Products', '<path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>', null],
         ['admin.enquiries.index', 'Enquiries', '<path d="M4 4h16v16H4z"/><path d="M4 7l8 6 8-6"/>', $newEnquiries ?: null],
         ['admin.orders.index', 'Orders', '<path d="M3 3h2l2.4 12h11l2-8H6"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/>', $newWebOrders ?: null],
+        ['admin.settings', 'Settings', '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>', null],
     ];
     $hour = now()->hour; // app timezone: Africa/Nairobi
     $greeting = $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good evening');
@@ -25,7 +26,7 @@
     <script>try { if (localStorage.getItem('dawistet_sidebar') === 'collapsed') document.documentElement.classList.add('sb-collapsed'); } catch (e) {}</script>
     @vite(['resources/css/admin.css', 'resources/js/admin.js'])
 </head>
-<body class="font-sans min-h-screen" x-data="adminShell(@js($flash))" @notify.window="notify($event.detail.text, $event.detail.kind)" @keydown.escape.window="sidebarOpen = false" @keydown.window="focusSearch($event)">
+<body class="font-sans min-h-screen" x-data="adminShell(@js($flash))" @notify.window="notify($event.detail.text, $event.detail.kind)" @keydown.escape.window="sidebarOpen = false">
 
     {{-- SIDEBAR --}}
     <aside class="sidebar fixed inset-y-0 left-0 z-50 w-72 flex flex-col panel-flat border-y-0! border-l-0!" :class="{ open: sidebarOpen }">
@@ -82,12 +83,40 @@
                     <h1 class="mt-1 font-mono text-[11px] uppercase tracking-widest muted truncate">{{ $section }}</h1>
                 </div>
 
-                <form method="GET" action="{{ route('admin.search') }}" role="search" class="relative ml-auto hidden md:block w-full max-w-sm">
+                <form method="GET" action="{{ route('admin.search') }}" role="search" class="relative ml-auto hidden md:block w-full max-w-md"
+                      x-data="adminSearch(@js(route('admin.search.suggest')))" @keydown.window="slash($event)" @click.outside="open = false">
                     <label for="admin-search" class="sr-only">Search the admin</label>
-                    <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 muted pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-                    <input id="admin-search" name="q" type="search" value="{{ request()->routeIs('admin.search') ? request('q') : '' }}" x-ref="search"
-                           class="a-field pl-10! pr-10!" placeholder="Search products, enquiries, orders…" autocomplete="off" />
-                    <kbd class="absolute right-3 top-1/2 -translate-y-1/2 font-mono text-[10px] muted border line px-1.5 py-0.5 pointer-events-none" aria-hidden="true">/</kbd>
+                    <svg class="w-4 h-4 absolute left-3.5 top-[1.35rem] -translate-y-1/2 muted pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+                    <input id="admin-search" name="q" type="search" value="{{ request()->routeIs('admin.search') ? request('q') : '' }}" x-ref="input" x-model="q"
+                           class="a-field pl-10! pr-10!" placeholder="Search products, enquiries, orders, pages…" autocomplete="off"
+                           role="combobox" aria-autocomplete="list" aria-controls="search-suggestions" :aria-expanded="open.toString()"
+                           :aria-activedescendant="active >= 0 ? 'sugg-' + active : null"
+                           @input.debounce.200ms="lookup()" @focus="if (groups.length) open = true"
+                           @keydown.arrow-down.prevent="move(1)" @keydown.arrow-up.prevent="move(-1)"
+                           @keydown.enter="choose($event)" @keydown.escape="open = false" />
+                    <kbd class="absolute right-3 top-[1.35rem] -translate-y-1/2 font-mono text-[10px] muted border line px-1.5 py-0.5 pointer-events-none" aria-hidden="true">/</kbd>
+
+                    {{-- Suggestions --}}
+                    <div id="search-suggestions" x-show="open" x-cloak x-transition.opacity.duration.150ms role="listbox"
+                         class="search-pop absolute left-0 right-0 top-full mt-2 panel z-50 max-h-[70vh] overflow-y-auto">
+                        <p x-show="loading && !flat.length" class="px-4 py-3 text-sm muted">Searching…</p>
+                        <template x-for="group in groups" :key="group.label">
+                            <div class="py-1">
+                                <p class="px-4 pt-2 pb-1 font-mono text-[10px] uppercase tracking-widest muted" x-text="group.label"></p>
+                                <template x-for="item in group.items" :key="item.i">
+                                    <a :href="item.url" :id="'sugg-' + item.i" role="option" :aria-selected="(active === item.i).toString()"
+                                       @mouseenter="active = item.i" :class="{ 'is-active': active === item.i }" class="sugg block px-4 py-2">
+                                        <span class="block text-sm font-semibold truncate" x-html="mark(item.title)"></span>
+                                        <span class="block text-xs muted truncate" x-text="item.subtitle"></span>
+                                    </a>
+                                </template>
+                            </div>
+                        </template>
+                        <p x-show="!loading && q.trim().length >= 2 && !flat.length" class="px-4 py-3 text-sm muted">No matches for “<span x-text="q.trim()"></span>”.</p>
+                        <button type="submit" x-show="q.trim().length >= 2" class="sugg w-full text-left px-4 py-3 border-t line text-sm font-semibold">
+                            See all results for “<span x-text="q.trim()"></span>” <span aria-hidden="true">→</span>
+                        </button>
+                    </div>
                 </form>
 
                 <div class="flex items-center gap-2 ml-auto md:ml-0">

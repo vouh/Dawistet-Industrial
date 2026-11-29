@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\NewOrderReceived;
 use App\Models\Order;
 use App\Models\Product;
+use App\Support\ForwardToTeam;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -57,6 +59,8 @@ class OrderRequestController extends Controller
 
             return $order;
         });
+
+        ForwardToTeam::send(new NewOrderReceived($order));
 
         // Back to the page the order was placed from (products list or a product's details page).
         $from = url()->previous();

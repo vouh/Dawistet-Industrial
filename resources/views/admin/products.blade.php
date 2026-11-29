@@ -22,7 +22,8 @@
     $filterUrl = fn (array $change) => route('admin.products.index', array_filter([...$filters, ...$change]));
 @endphp
 <x-layouts.admin title="Products" section="Products">
-    <div x-data="productsPage(@js(['storeUrl' => route('admin.products.store'), 'defaultCategory' => $filters['category'] ?? 'thermal', 'reopen' => $reopen]))"
+    <div x-data="productsPage(@js(['storeUrl' => route('admin.products.store'), 'defaultCategory' => $filters['category'] ?? 'thermal', 'reopen' => $reopen,
+             'autoOpen' => $rows[request()->integer('edit')] ?? null, 'autoAdd' => request()->boolean('add')]))"
          @keydown.escape.window="escape()">
 
         {{-- Row 1: compact stats + Add product in one strip --}}

@@ -64,6 +64,7 @@
         width: 100%; background: var(--panel-2); border: 1px solid var(--line); color: var(--text);
         padding: .8rem .95rem; font-size: .95rem; transition: border-color .2s, box-shadow .2s, background .2s;
     }
+    [x-cloak] { display: none !important; }
     .a-field::placeholder { color: var(--muted); opacity: .7; }
     .a-field:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(15, 116, 234, .22); }
     .a-field[aria-invalid="true"] { border-color: var(--danger); }
@@ -125,6 +126,12 @@
     @media (min-width: 1024px) {
         .main-wrap { padding-left: 18rem; }
     }
+
+    /* Search suggestions */
+    .sugg { color: var(--text); transition: background .12s; }
+    .sugg:hover, .sugg.is-active { background: var(--panel-2); }
+    .sugg.is-active { box-shadow: inset 3px 0 0 var(--brand); }
+    .sugg mark { background: transparent; color: var(--brand-ink); font-weight: 800; }
 
     /* Dropzone */
     .dropzone { border: 2px dashed var(--line-strong); background: var(--panel-2); transition: border-color .2s, background .2s; }

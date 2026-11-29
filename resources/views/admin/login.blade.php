@@ -13,13 +13,8 @@
 
     <main class="min-h-screen grid place-items-center px-4 py-16">
         <div class="w-full max-w-sm rise">
-            <a href="{{ route('home') }}" class="flex flex-col items-center gap-4 mb-8 text-center" aria-label="Dawistet Technology Industrial Limited — back to site">
+            <a href="{{ route('home') }}" class="flex flex-col items-center gap-3 mb-8" aria-label="Back to site">
                 <img src="{{ asset('images/logo-mark-420.png') }}" alt="" class="h-20 w-auto" width="420" height="225" />
-                <span class="leading-none">
-                    <span class="wordmark wordmark-name text-[30px]">Dawistet</span>
-                    <span class="wordmark wordmark-tech text-[14px] mt-1.5 justify-center">Technology</span>
-                    <span class="wordmark wordmark-ltd text-[9px] mt-1.5">Industrial Limited</span>
-                </span>
                 <span class="font-mono text-[10px] tracking-[0.3em] uppercase muted">Admin</span>
             </a>
 
@@ -33,15 +28,17 @@
                         <span class="a-label">Email</span>
                         <input class="a-field" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="username" placeholder="you@dawistet.co.ke" @error('email') aria-invalid="true" @enderror />
                     </label>
-                    <label class="block">
-                        <span class="a-label flex justify-between">Password
-                            <button type="button" @click="show = !show" class="normal-case tracking-normal font-sans text-xs hover:text-brand-400" x-text="show ? 'Hide' : 'Show'">Show</button>
-                        </span>
-                        <input class="a-field" :type="show ? 'text' : 'password'" type="password" name="password" required autocomplete="current-password" placeholder="••••••••" />
-                    </label>
-                    <label class="flex items-center gap-2 text-sm muted select-none">
-                        <input type="checkbox" name="remember" value="1" class="w-4 h-4 accent-[#0a5cd6]" /> Keep me signed in
-                    </label>
+                    <div>
+                        <label for="password" class="a-label">Password</label>
+                        <div class="relative">
+                            <input id="password" class="a-field pr-12" :type="show ? 'text' : 'password'" type="password" name="password" required autocomplete="current-password" placeholder="••••••••" />
+                            <button type="button" @click="show = !show" class="absolute inset-y-0 right-0 w-12 grid place-items-center muted hover:text-brand-400"
+                                    :aria-label="show ? 'Hide password' : 'Show password'" aria-label="Show password" :aria-pressed="show.toString()">
+                                <svg x-show="!show" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                                <svg x-show="show" x-cloak class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 002.8 2.8M9.9 5.2A9.7 9.7 0 0112 5c6.5 0 10 7 10 7a17.6 17.6 0 01-3.2 4.2M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7a9.8 9.8 0 005.4-1.6"/></svg>
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
                 @if ($errors->any())

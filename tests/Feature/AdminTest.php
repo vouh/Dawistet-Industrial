@@ -2,12 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Mail\AdminLoginCode;
 use App\Models\Enquiry;
 use App\Models\Product;
 use App\Models\User;
 use Database\Seeders\ProductSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -35,9 +37,73 @@ class AdminTest extends TestCase
             ->assertSessionHasErrors('email');
         $this->assertGuest();
 
+        Mail::fake();
         $this->post('/admin/login', ['email' => 'admin@dawistet.test', 'password' => 'secret-pass'])
-            ->assertRedirect('/admin');
+            ->assertRedirect('/admin/login/verify');
+        $this->assertGuest();
+
+        $code = null;
+        Mail::assertSent(AdminLoginCode::class, function (AdminLoginCode $mail) use (&$code) {
+            $code = $mail->code;
+
+            return $mail->hasTo('admin@dawistet.test');
+        });
+
+        $this->get('/admin/login/verify')->assertOk()->assertSee('Enter sign-in code sent to your email')->assertSee('Expires in');
+
+        $this->post('/admin/login/verify', ['code' => $code === '000000' ? '111111' : '000000'])
+            ->assertSessionHasErrors('code');
+        $this->assertGuest();
+
+        $this->post('/admin/login/verify', ['code' => $code])->assertRedirect('/admin');
         $this->assertAuthenticated();
+    }
+
+    public function test_three_wrong_codes_lock_out(): void
+    {
+        $this->admin();
+        Mail::fake();
+        $this->post('/admin/login', ['email' => 'admin@dawistet.test', 'password' => 'secret-pass']);
+
+        $code = null;
+        Mail::assertSent(AdminLoginCode::class, function (AdminLoginCode $mail) use (&$code) {
+            $code = $mail->code;
+
+            return true;
+        });
+        $wrong = $code === '000000' ? '111111' : '000000';
+
+        $this->post('/admin/login/verify', ['code' => $wrong])->assertSessionHasErrors('code');
+        $this->post('/admin/login/verify', ['code' => $wrong])->assertSessionHasErrors('code');
+        $this->post('/admin/login/verify', ['code' => $wrong])
+            ->assertRedirect('/admin/login')
+            ->assertSessionHasErrors(['email' => 'Too many failed attempts. Try again later.']);
+
+        // Even the right code is refused while locked out.
+        $this->post('/admin/login/verify', ['code' => $code])->assertRedirect('/admin/login');
+        $this->assertGuest();
+    }
+
+    public function test_three_wrong_passwords_lock_out_for_five_minutes(): void
+    {
+        $this->admin();
+        Mail::fake();
+
+        foreach (range(1, 2) as $i) {
+            $this->post('/admin/login', ['email' => 'admin@dawistet.test', 'password' => 'wrong'])
+                ->assertSessionHasErrors(['email' => 'Those details don’t match an admin account.']);
+        }
+        $this->post('/admin/login', ['email' => 'admin@dawistet.test', 'password' => 'wrong'])
+            ->assertSessionHasErrors(['email' => 'Too many failed attempts. Try again later.']);
+
+        // The right password is refused during the lockout, and no code is sent.
+        $this->post('/admin/login', ['email' => 'admin@dawistet.test', 'password' => 'secret-pass'])
+            ->assertSessionHasErrors(['email' => 'Too many failed attempts. Try again later.']);
+        Mail::assertNothingSent();
+
+        $this->travel(301)->seconds();
+        $this->post('/admin/login', ['email' => 'admin@dawistet.test', 'password' => 'secret-pass'])
+            ->assertRedirect('/admin/login/verify');
     }
 
     public function test_admin_pages_render(): void
@@ -118,6 +184,6 @@ class AdminTest extends TestCase
 
         $this->assertSame(20, Product::count());
         $this->post('/admin/login', ['email' => config('site.admin.email'), 'password' => 'from-env-123'])
-            ->assertRedirect('/admin');
+            ->assertRedirect('/admin/login/verify');
     }
 }
