@@ -70,7 +70,8 @@ class OrdersTest extends TestCase
 
         $order = Order::sole();
         // 2.5 × 4000 + 3000 = 13000; − 500 = 12500; VAT 16% = 2000; total 14500
-        $this->assertSame('O-0001', $order->reference);
+        // The reference is built from the id (MySQL doesn't reset ids between tests).
+        $this->assertSame('O-'.str_pad((string) $order->id, 4, '0', STR_PAD_LEFT), $order->reference);
         $this->assertSame([13000, 500, 2000, 14500], [$order->subtotal, $order->discount, $order->vat_amount, $order->total]);
         $this->assertCount(2, $order->items);
         $this->assertStringContainsString('wa.me/254712345678', $order->customerWhatsappUrl());
@@ -128,7 +129,7 @@ class OrdersTest extends TestCase
         $this->assertSame('paid', $order->fresh()->paymentStatus());
 
         $this->get('/admin')->assertOk();
-        $this->get('/admin/orders')->assertOk()->assertSee('O-0001');
+        $this->get('/admin/orders')->assertOk()->assertSee($order->reference);
     }
 
     public function test_order_pages_and_print_render(): void
@@ -137,7 +138,7 @@ class OrdersTest extends TestCase
         $order = Order::sole();
 
         $this->get('/admin/orders/create')->assertOk();
-        $this->get("/admin/orders/{$order->id}/edit")->assertOk()->assertSee('O-0001');
+        $this->get("/admin/orders/{$order->id}/edit")->assertOk()->assertSee($order->reference);
         $this->get("/admin/orders/{$order->id}/print")->assertOk()->assertSee('KES 14,500')->assertSee('Balance due');
     }
 
@@ -200,7 +201,9 @@ class OrdersTest extends TestCase
             ->assertSee('KES 16,500')     // worth: 2,000 + 14,500
             ->assertDontSee('Outstanding')
             ->assertDontSee('overflow-x-auto');
-        $this->get('/admin/orders?status=pending')->assertOk()->assertSee('O-0001')->assertDontSee('O-0002');
+        $website = Order::where('source', 'website')->sole();
+        $admin = Order::where('source', 'admin')->sole();
+        $this->get('/admin/orders?status=pending')->assertOk()->assertSee($website->reference)->assertDontSee($admin->reference);
     }
 
     public function test_delete_order(): void
