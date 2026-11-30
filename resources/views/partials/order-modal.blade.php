@@ -1,5 +1,5 @@
 {{-- Centred order form. Must sit inside an element with x-data="orderForm(...)". --}}
-<div x-show="product" x-cloak x-transition.opacity class="fixed inset-0 z-[60] bg-[rgba(4,11,36,.7)] backdrop-blur-sm" @click="close()"></div>
+<div x-show="product" x-cloak x-transition.opacity class="fixed inset-0 z-[60] bg-[rgba(7,9,12,.7)] backdrop-blur-sm" @click="close()"></div>
 <div x-show="product" x-cloak x-transition class="fixed inset-0 z-[61] grid place-items-center p-4 pointer-events-none">
     <form method="POST" action="{{ route('orders.store') }}" role="dialog" aria-modal="true" aria-labelledby="order-title"
           class="pointer-events-auto w-full max-w-xl max-h-[92vh] overflow-y-auto bg-ink-950 border border-white/10 shadow-2xl">

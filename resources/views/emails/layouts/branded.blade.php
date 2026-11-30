@@ -7,18 +7,18 @@
     <meta name="color-scheme" content="light only" />
     <title>{{ $title ?? config('site.company') }}</title>
 </head>
-<body style="margin:0;padding:0;background:#eef2f9;-webkit-text-size-adjust:100%">
+<body style="margin:0;padding:0;background:#f3efeb;-webkit-text-size-adjust:100%">
     @isset($preheader)
         <div style="display:none;max-height:0;overflow:hidden;opacity:0">{{ $preheader }}</div>
     @endisset
 
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#eef2f9">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#f3efeb">
         <tr>
             <td align="center" style="padding:32px 16px">
-                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;background:#ffffff;border-radius:10px;overflow:hidden;border:1px solid #dbe3f1">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;background:#ffffff;border-radius:10px;overflow:hidden;border:1px solid #e5ded7">
                     {{-- Brand stripe --}}
                     <tr>
-                        <td style="height:6px;line-height:6px;font-size:0;background:#0a5cd6;border-bottom:3px solid #fa8c1e">&nbsp;</td>
+                        <td style="height:6px;line-height:6px;font-size:0;background:#cc4a0b;border-bottom:3px solid #fa8c1e">&nbsp;</td>
                     </tr>
 
                     {{-- Header --}}
@@ -30,22 +30,22 @@
 
                     {{-- Body --}}
                     <tr>
-                        <td style="padding:16px 32px 32px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#0a1f4d">
+                        <td style="padding:16px 32px 32px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#1f1a17">
                             @yield('content')
                         </td>
                     </tr>
 
                     {{-- Footer --}}
                     <tr>
-                        <td style="padding:20px 32px;background:#f6f8fc;border-top:1px solid #e3e9f4;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#56688c;text-align:center">
-                            <strong style="color:#0a1f4d">{{ config('site.company') }}</strong><br />
+                        <td style="padding:20px 32px;background:#faf8f6;border-top:1px solid #ebe5df;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.6;color:#5f5a55;text-align:center">
+                            <strong style="color:#1f1a17">{{ config('site.company') }}</strong><br />
                             {{ config('site.location') }} &middot; {{ config('site.phone') }}
                         </td>
                     </tr>
                 </table>
 
                 @unless ($personal ?? false)
-                    <p style="margin:16px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#8a97b3">This is an automated message. Please don’t reply to it.</p>
+                    <p style="margin:16px 0 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;color:#9a938c">This is an automated message. Please don’t reply to it.</p>
                 @endunless
             </td>
         </tr>

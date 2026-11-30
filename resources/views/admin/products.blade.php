@@ -290,7 +290,7 @@
                 </div>
 
                 <label class="flex items-center gap-3 p-4 border line cursor-pointer select-none">
-                    <input type="checkbox" name="is_hot" value="1" x-model="form.is_hot" class="w-4 h-4 accent-[#0a5cd6]" />
+                    <input type="checkbox" name="is_hot" value="1" x-model="form.is_hot" class="w-4 h-4 accent-[#cc4a0b]" />
                     <span><span class="font-semibold">High-temperature highlight</span><span class="block text-sm muted">Shows the spec badge in gold on the site.</span></span>
                 </label>
             </form>

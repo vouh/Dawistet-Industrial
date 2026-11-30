@@ -18,7 +18,7 @@
         @media print { .no-print { display: none !important; } body { background: #fff !important; } .sheet { box-shadow: none !important; border: 0 !important; margin: 0 !important; padding: 0 !important; } }
     </style>
 </head>
-<body class="font-sans bg-[#eef3fb] text-[#0a1f4d] min-h-screen">
+<body class="font-sans bg-[#f4f0ec] text-[#1f1a17] min-h-screen">
     <div class="no-print max-w-[210mm] mx-auto px-4 pt-6 flex flex-wrap gap-3 justify-between">
         <a href="{{ route('admin.orders.edit', $doc) }}" class="btn btn-ghost">← Back</a>
         <button type="button" onclick="window.print()" class="btn btn-primary">Print / Save as PDF</button>
@@ -37,29 +37,29 @@
                         <span class="wordmark wordmark-ltd text-[8px] mt-1">Industrial Limited</span>
                     </div>
                 </div>
-                <p class="mt-4 text-sm text-[#56688c] leading-relaxed">{{ config('site.company') }}<br>{{ config('site.location') }}<br>{{ config('site.phone') }} · {{ config('site.email') }}</p>
+                <p class="mt-4 text-sm text-[#5f5a55] leading-relaxed">{{ config('site.company') }}<br>{{ config('site.location') }}<br>{{ config('site.phone') }} · {{ config('site.email') }}</p>
             </div>
             <div class="text-right">
                 <p class="font-display font-extrabold uppercase text-4xl leading-none">{{ $kind }}</p>
                 <p class="mt-2 font-mono text-lg font-semibold">{{ $doc->reference }}</p>
                 <dl class="mt-3 text-sm grid grid-cols-[auto_auto] gap-x-4 gap-y-1 justify-end">
-                    <dt class="text-[#56688c]">Date</dt><dd>{{ $doc->created_at->format('j M Y') }}</dd>
+                    <dt class="text-[#5f5a55]">Date</dt><dd>{{ $doc->created_at->format('j M Y') }}</dd>
                     @if ($doc->due_date)
-                        <dt class="text-[#56688c]">Due</dt><dd>{{ $doc->due_date->format('j M Y') }}</dd>
+                        <dt class="text-[#5f5a55]">Due</dt><dd>{{ $doc->due_date->format('j M Y') }}</dd>
                     @endif
                 </dl>
             </div>
         </header>
 
         <section class="mt-8 border-t border-black/10 pt-5">
-            <p class="font-mono text-[10px] uppercase tracking-[0.3em] text-[#0a5cd6]">Customer</p>
+            <p class="font-mono text-[10px] uppercase tracking-[0.3em] text-[#cc4a0b]">Customer</p>
             <p class="mt-1 font-semibold text-lg">{{ $doc->customer_name }}</p>
-            <p class="text-sm text-[#56688c]">{{ collect([$doc->company, $doc->phone, $doc->email])->filter()->implode(' · ') }}</p>
+            <p class="text-sm text-[#5f5a55]">{{ collect([$doc->company, $doc->phone, $doc->email])->filter()->implode(' · ') }}</p>
         </section>
 
         <table class="mt-6 w-full text-sm border-collapse">
             <thead>
-                <tr class="bg-[#0a2272] text-white text-left">
+                <tr class="bg-[#6b280d] text-white text-left">
                     <th class="py-2 px-3 font-semibold w-8">#</th>
                     <th class="py-2 px-3 font-semibold">Description</th>
                     <th class="py-2 px-3 font-semibold text-right">Qty</th>
@@ -70,7 +70,7 @@
             <tbody>
                 @foreach ($doc->items as $item)
                     <tr class="border-b border-black/10">
-                        <td class="py-2 px-3 text-[#56688c]">{{ $loop->iteration }}</td>
+                        <td class="py-2 px-3 text-[#5f5a55]">{{ $loop->iteration }}</td>
                         <td class="py-2 px-3">{{ $item->description }}</td>
                         <td class="py-2 px-3 text-right font-mono">{{ $qty($item->quantity) }}{{ $item->unit ? ' '.$item->unit : '' }}</td>
                         <td class="py-2 px-3 text-right font-mono">{{ number_format($item->unit_price) }}</td>
@@ -82,30 +82,30 @@
 
         <div class="mt-4 flex justify-end">
             <dl class="w-72 text-sm space-y-1">
-                <div class="flex justify-between"><dt class="text-[#56688c]">Subtotal</dt><dd class="font-mono">KES {{ number_format($doc->subtotal) }}</dd></div>
+                <div class="flex justify-between"><dt class="text-[#5f5a55]">Subtotal</dt><dd class="font-mono">KES {{ number_format($doc->subtotal) }}</dd></div>
                 @if ($doc->discount)
-                    <div class="flex justify-between"><dt class="text-[#56688c]">Discount</dt><dd class="font-mono">− KES {{ number_format($doc->discount) }}</dd></div>
+                    <div class="flex justify-between"><dt class="text-[#5f5a55]">Discount</dt><dd class="font-mono">− KES {{ number_format($doc->discount) }}</dd></div>
                 @endif
                 @if ($doc->vat_rate)
-                    <div class="flex justify-between"><dt class="text-[#56688c]">VAT {{ $doc->vat_rate }}%</dt><dd class="font-mono">KES {{ number_format($doc->vat_amount) }}</dd></div>
+                    <div class="flex justify-between"><dt class="text-[#5f5a55]">VAT {{ $doc->vat_rate }}%</dt><dd class="font-mono">KES {{ number_format($doc->vat_amount) }}</dd></div>
                 @endif
-                <div class="flex justify-between items-baseline border-t-2 border-[#0a2272] pt-2 mt-2">
+                <div class="flex justify-between items-baseline border-t-2 border-[#6b280d] pt-2 mt-2">
                     <dt class="font-display font-extrabold uppercase text-xl">Total</dt>
                     <dd class="font-display font-extrabold text-2xl">KES {{ number_format($doc->total) }}</dd>
                 </div>
-                <div class="flex justify-between"><dt class="text-[#56688c]">Paid</dt><dd class="font-mono">KES {{ number_format($doc->amount_paid) }}</dd></div>
+                <div class="flex justify-between"><dt class="text-[#5f5a55]">Paid</dt><dd class="font-mono">KES {{ number_format($doc->amount_paid) }}</dd></div>
                 <div class="flex justify-between font-semibold"><dt>Balance due</dt><dd class="font-mono">KES {{ number_format($doc->balance()) }}</dd></div>
             </dl>
         </div>
 
         @if ($doc->notes)
             <section class="mt-8 border-t border-black/10 pt-5">
-                <p class="font-mono text-[10px] uppercase tracking-[0.3em] text-[#0a5cd6]">Notes</p>
+                <p class="font-mono text-[10px] uppercase tracking-[0.3em] text-[#cc4a0b]">Notes</p>
                 <p class="mt-2 text-sm whitespace-pre-line">{{ $doc->notes }}</p>
             </section>
         @endif
 
-        <footer class="mt-10 pt-5 border-t border-black/10 text-xs text-[#56688c] flex flex-wrap justify-between gap-2">
+        <footer class="mt-10 pt-5 border-t border-black/10 text-xs text-[#5f5a55] flex flex-wrap justify-between gap-2">
             <span>Thank you for your business.</span>
             <span>{{ config('site.phone') }} · WhatsApp available</span>
         </footer>

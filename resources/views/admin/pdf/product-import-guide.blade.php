@@ -6,21 +6,21 @@
     <title>Product import guide</title>
     <style>
         @page { margin: 28mm 18mm 20mm; }
-        body { font-family: 'DejaVu Sans', sans-serif; font-size: 10pt; line-height: 1.5; color: #0a1f4d; }
-        header { position: fixed; top: -20mm; left: 0; right: 0; height: 14mm; border-bottom: 2px solid #0a5cd6; }
+        body { font-family: 'DejaVu Sans', sans-serif; font-size: 10pt; line-height: 1.5; color: #1f1a17; }
+        header { position: fixed; top: -20mm; left: 0; right: 0; height: 14mm; border-bottom: 2px solid #cc4a0b; }
         header img { height: 11mm; }
-        header span { position: absolute; right: 0; top: 4mm; font-size: 8pt; color: #56688c; }
-        footer { position: fixed; bottom: -12mm; left: 0; right: 0; font-size: 8pt; color: #8a97b3; text-align: center; }
+        header span { position: absolute; right: 0; top: 4mm; font-size: 8pt; color: #5f5a55; }
+        footer { position: fixed; bottom: -12mm; left: 0; right: 0; font-size: 8pt; color: #9a938c; text-align: center; }
         h1 { font-size: 20pt; margin: 0 0 2mm; }
-        h2 { font-size: 12.5pt; margin: 8mm 0 3mm; padding-bottom: 1mm; border-bottom: 1px solid #dbe3f1; }
+        h2 { font-size: 12.5pt; margin: 8mm 0 3mm; padding-bottom: 1mm; border-bottom: 1px solid #e5ded7; }
         p { margin: 0 0 3mm; }
-        .lead { color: #56688c; font-size: 10.5pt; }
+        .lead { color: #5f5a55; font-size: 10.5pt; }
         table { width: 100%; border-collapse: collapse; margin: 2mm 0 3mm; }
-        th { background: #eef4fe; text-align: left; font-size: 8.5pt; text-transform: uppercase; letter-spacing: .5px; padding: 2mm; border: 1px solid #dbe3f1; }
-        td { padding: 2mm; border: 1px solid #dbe3f1; vertical-align: top; }
-        code { font-family: 'DejaVu Sans Mono', monospace; font-size: 9pt; background: #f3f6fb; padding: 0 1mm; }
+        th { background: #fdf1e8; text-align: left; font-size: 8.5pt; text-transform: uppercase; letter-spacing: .5px; padding: 2mm; border: 1px solid #e5ded7; }
+        td { padding: 2mm; border: 1px solid #e5ded7; vertical-align: top; }
+        code { font-family: 'DejaVu Sans Mono', monospace; font-size: 9pt; background: #f7f4f1; padding: 0 1mm; }
         .req { color: #b45309; font-weight: bold; }
-        .steps td.n { width: 8mm; text-align: center; font-weight: bold; color: #fff; background: #0a5cd6; border-color: #0a5cd6; }
+        .steps td.n { width: 8mm; text-align: center; font-weight: bold; color: #fff; background: #cc4a0b; border-color: #cc4a0b; }
         .note { margin-top: 4mm; padding: 3mm 4mm; background: #fff6ec; border-left: 3px solid #fa8c1e; }
         .small { font-size: 8.5pt; }
         tr, .note { page-break-inside: avoid; }

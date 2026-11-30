@@ -65,13 +65,13 @@
 
     <div class="mt-4 panel overflow-hidden">
         <div class="hidden md:grid grid-cols-[24px_minmax(0,1fr)_minmax(0,1fr)_120px_120px_128px] gap-4 items-center px-5 py-3 border-b line font-mono text-[10px] uppercase tracking-[0.2em] muted panel-2">
-            <input type="checkbox" class="w-4 h-4 accent-[#0a5cd6]" :checked="allSelected" @change="toggleAll()" aria-label="Select all enquiries on this page" @disabled($enquiries->isEmpty()) />
+            <input type="checkbox" class="w-4 h-4 accent-[#cc4a0b]" :checked="allSelected" @change="toggleAll()" aria-label="Select all enquiries on this page" @disabled($enquiries->isEmpty()) />
             <span>Customer</span><span>Interested in</span><span>Received</span><span>Status</span><span class="text-right">Actions</span>
         </div>
         @forelse ($enquiries as $enquiry)
             <div class="row grid grid-cols-[24px_1fr_auto] md:grid-cols-[24px_minmax(0,1fr)_minmax(0,1fr)_120px_120px_128px] gap-x-4 gap-y-1 items-center px-5 py-4 border-b line cursor-pointer"
                  :class="selected.includes({{ $enquiry->id }}) && 'panel-2'" @click="view = @js($rows[$enquiry->id])">
-                <input type="checkbox" class="w-4 h-4 accent-[#0a5cd6]" value="{{ $enquiry->id }}" x-model.number="selected" @click.stop aria-label="Select enquiry from {{ $enquiry->name }}" />
+                <input type="checkbox" class="w-4 h-4 accent-[#cc4a0b]" value="{{ $enquiry->id }}" x-model.number="selected" @click.stop aria-label="Select enquiry from {{ $enquiry->name }}" />
                 <span class="min-w-0">
                     <span class="block truncate"><span class="font-semibold">{{ $enquiry->name }}</span>@if ($enquiry->company)<span class="muted"> · {{ $enquiry->company }}</span>@endif</span>
                     <span class="block truncate text-sm muted">{{ $enquiry->message }}</span>

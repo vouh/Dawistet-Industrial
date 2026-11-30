@@ -79,14 +79,14 @@
 
     <div class="mt-4 panel overflow-hidden">
         <div class="hidden md:grid grid-cols-[24px_110px_minmax(0,1fr)_140px_130px_120px_128px] gap-4 items-center px-5 py-3 border-b line font-mono text-[10px] uppercase tracking-[0.2em] muted panel-2">
-            <input type="checkbox" class="w-4 h-4 accent-[#0a5cd6]" :checked="allSelected" @change="toggleAll()" aria-label="Select all orders on this page" @disabled($orders->isEmpty()) />
+            <input type="checkbox" class="w-4 h-4 accent-[#cc4a0b]" :checked="allSelected" @change="toggleAll()" aria-label="Select all orders on this page" @disabled($orders->isEmpty()) />
             <span>Ref</span><span>Customer</span><span class="text-right">Total</span><span>Status</span><span>Payment</span><span class="text-right">Actions</span>
         </div>
         @forelse ($orders as $order)
             @php($pay = $order->paymentStatus())
             <div class="row grid grid-cols-[24px_1fr_auto] md:grid-cols-[24px_110px_minmax(0,1fr)_140px_130px_120px_128px] gap-x-4 gap-y-1 items-center px-5 py-4 border-b line cursor-pointer"
                  :class="selected.includes({{ $order->id }}) && 'panel-2'" @click="view = @js($rows[$order->id])">
-                <input type="checkbox" class="w-4 h-4 accent-[#0a5cd6]" value="{{ $order->id }}" x-model.number="selected" @click.stop aria-label="Select {{ $order->reference }}" />
+                <input type="checkbox" class="w-4 h-4 accent-[#cc4a0b]" value="{{ $order->id }}" x-model.number="selected" @click.stop aria-label="Select {{ $order->reference }}" />
                 <span class="font-mono font-semibold">{{ $order->reference }}</span>
                 <span class="md:hidden text-right">@include('admin.orders.status-select')</span>
                 <span class="col-start-2 md:col-start-auto min-w-0 truncate"><span class="font-semibold">{{ $order->customer_name }}</span>@if ($order->company)<span class="muted"> · {{ $order->company }}</span>@endif @if ($order->isFromWebsite())<span class="ml-2 align-middle font-mono text-[10px] uppercase tracking-widest px-1.5 py-0.5 border line text-brand-400">Website</span>@endif</span>

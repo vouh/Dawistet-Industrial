@@ -1,4 +1,4 @@
-{{-- Button for <x-cta> (sits on the blue band): solid white or white outline. --}}
+{{-- Button for <x-cta> (sits on the orange band): solid white or white outline. --}}
 @props(['href', 'icon' => '→', 'outline' => false])
 <a href="{{ $href }}" @class([
     'flex justify-between items-center font-bold uppercase tracking-wider px-8 py-5 transition',

@@ -68,7 +68,7 @@
                     <div class="grid sm:grid-cols-2 gap-2">
                         @foreach ([\App\Models\User::ADMIN => ['Admin', 'Manages products, orders, enquiries and settings.'], \App\Models\User::SUPER_ADMIN => ['Super admin', 'Everything an admin can do, plus adding and removing admin accounts.']] as $value => [$label, $help])
                             <label class="flex items-start gap-3 p-3 border line cursor-pointer has-[:checked]:border-[var(--brand)]">
-                                <input type="radio" name="role" value="{{ $value }}" class="mt-1 accent-[#0a5cd6]" @checked(($errors->admin->any() ? old('role') : null) === $value || (! old('role') && $value === \App\Models\User::ADMIN)) />
+                                <input type="radio" name="role" value="{{ $value }}" class="mt-1 accent-[#cc4a0b]" @checked(($errors->admin->any() ? old('role') : null) === $value || (! old('role') && $value === \App\Models\User::ADMIN)) />
                                 <span><span class="block font-semibold text-sm">{{ $label }}</span><span class="block text-xs muted">{{ $help }}</span></span>
                             </label>
                         @endforeach
