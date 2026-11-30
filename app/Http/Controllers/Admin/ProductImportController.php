@@ -31,7 +31,7 @@ class ProductImportController extends Controller
             'columns' => ProductCsv::columns(),
             'categories' => ProductCategory::cases(),
             'maxRows' => ProductCsv::MAX_ROWS,
-            'logo' => 'data:image/png;base64,'.base64_encode(file_get_contents(public_path('images/logo-mark-200.png'))),
+            'logo' => 'data:image/jpeg;base64,'.base64_encode(file_get_contents(public_path('images/logo-email.jpg'))),
         ])->render();
 
         $dir = storage_path('app/pdf');

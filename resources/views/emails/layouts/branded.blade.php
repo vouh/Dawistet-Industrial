@@ -24,7 +24,7 @@
                     {{-- Header --}}
                     <tr>
                         <td align="center" style="padding:28px 32px 8px">
-                            <img src="{{ $message->embed(public_path('images/logo-mark-200.png')) }}" width="96" alt="{{ config('site.company') }}" style="display:block;width:96px;height:auto;border:0" />
+                            <img src="{{ $message->embed(public_path('images/logo-email.jpg')) }}" width="200" alt="{{ config('site.company') }}" style="display:block;width:200px;height:auto;border:0" />
                         </td>
                     </tr>
 

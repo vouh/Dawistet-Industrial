@@ -16,7 +16,7 @@
     <main class="min-h-screen grid place-items-center px-4 py-16">
         <div class="w-full max-w-sm rise">
             <a href="{{ route('home') }}" class="flex flex-col items-center gap-3 mb-8" aria-label="Back to site">
-                <img src="{{ asset('images/logo-mark-420.png') }}" alt="" class="h-20 w-auto" width="420" height="225" />
+                <img src="{{ asset('images/logo-600.webp') }}" srcset="{{ asset('images/logo-600.webp') }} 600w, {{ asset('images/logo-1200.webp') }} 1200w" sizes="240px" alt="{{ config('site.company') }}" class="w-60 h-auto rounded-xl bg-white" width="600" height="362" />
                 <span class="font-mono text-[10px] tracking-[0.3em] uppercase muted">Admin</span>
             </a>
             {{ $slot }}

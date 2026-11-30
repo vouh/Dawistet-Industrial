@@ -2,7 +2,7 @@
 
 Dawistet Technology Industrial Limited — website and admin dashboard
 
-This guide defines how the site looks. Everything comes from the **company logo**: its blue "D", the gear and globe, the circuit lines, and the gold-to-orange swoosh. When adding a page or component, follow these rules. If something isn't covered, pick the option that looks most like the logo.
+This guide defines how the site looks. Everything comes from the **company logo**: its orange gear, the brick furnace and steel ducting, the gold swoosh and the "Quality Solution, Better Tomorrow." tagline. When adding a page or component, follow these rules. If something isn't covered, pick the option that looks most like the logo.
 
 Where the rules live in code:
 
@@ -28,20 +28,22 @@ Where the rules live in code:
 
 ### Files (`public/images/`)
 
+Source artwork: `resources/brand/DAWISTET_Company_Logo.pdf` (1536 × 1024 raster on white). The logo is drawn on white, so it is always shown on white; on dark surfaces it sits on a rounded white chip.
+
 | File | Size | Use |
 | --- | --- | --- |
-| `logo.png` | 1672 × 941, transparent | Master artwork. Don't load directly on pages (≈950 KB) |
-| `logo-mark-200.png` | 200 × 107 | Header, mobile menu, admin sidebar, printed documents |
-| `logo-mark-420.png` | 420 × 225 | Admin login, large placements |
+| `logo-600.webp`, `logo-1200.webp` | 600 / 1200 wide | Full logo with tagline: admin login, printed documents |
+| `logo-emblem-240.webp`, `logo-emblem-480.webp` | 240 / 480 wide | Gear-and-furnace emblem: header, mobile menu, admin sidebar |
+| `logo-email.jpg` | 480 wide | Emails and the PDF guide (no WebP support there) |
 | `favicon.ico`, `favicon-32.png` | 16–48 px | Browser tab |
-| `apple-touch-icon.png` | 180 × 180, white background | Phone home screen |
+| `apple-touch-icon.png` | 180 × 180 | Phone home screen |
 
 ### Lockup
 
-The full logo is the **mark** with the **name** to its right, set as real text so it stays sharp at every size:
+The header lockup is the **emblem** with the **name** to its right, set as real text so it stays sharp at every size:
 
 ```
-[D mark]  DAWISTET              ← Montserrat 900, orange gradient
+[emblem]  DAWISTET              ← Montserrat 900, orange gradient
           — TECHNOLOGY —        ← Montserrat 800, near-black, gold-orange dashes
           INDUSTRIAL LIMITED    ← Montserrat 600, wide tracking (.28em), orange
 ```
@@ -57,13 +59,13 @@ On charcoal backgrounds the lockup switches automatically to light oranges and w
 
 ### Rules
 - **Clear space:** at least the height of the word "TECHNOLOGY" on every side.
-- **Minimum size:** mark 32 px tall on screen.
-- **Don't:** recolour the mark, stretch it, add shadows or outlines, put it on busy photos without a charcoal overlay, or rewrite the name in another font.
+- **Minimum size:** emblem 32 px tall; full logo 200 px wide (the tagline must stay readable).
+- **Don't:** recolour the mark, stretch it, add shadows or outlines, remove its white background, put it on busy photos without a charcoal overlay, or rewrite the name in another font.
 - **Legal name:** "Dawistet Technology Industrial Limited" (`config('site.company')`).
 
 ## 3. Colour
 
-The primary colour is Dawistet Orange (the site's original "molten" orange, `#FF6A13`), on charcoal in dark mode and warm off-white in light mode. The logo artwork itself is still blue.
+The primary colour is Dawistet Orange (the site's original "molten" orange, `#FF6A13`), on charcoal in dark mode and warm off-white in light mode. The logo artwork uses the same orange.
 
 ### Dawistet Orange — primary
 
