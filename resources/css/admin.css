@@ -5,6 +5,7 @@
 @source '../views/admin';
 @source '../views/components/admin';
 @source '../views/components/layouts/admin.blade.php';
+@source '../views/partials/error-modal.blade.php';
 
 @layer base {
     :root {

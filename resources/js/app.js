@@ -1,6 +1,7 @@
 // Dawistet Industrial — public site interactions
 import Alpine from 'alpinejs';
 import { toggleTheme } from './theme';
+import { friendlyFetch, registerErrorModal } from './error-modal';
 
 document.documentElement.classList.add('js');
 
@@ -52,7 +53,7 @@ Alpine.data('siteSearch', (url) => ({
             this.request = new AbortController();
             this.loading = true;
             try {
-                const res = await fetch(`${url}?q=${encodeURIComponent(q)}`, { signal: this.request.signal, headers: { Accept: 'application/json' } });
+                const res = await friendlyFetch(`${url}?q=${encodeURIComponent(q)}`, { signal: this.request.signal, headers: { Accept: 'application/json' } });
                 this.results = res.ok ? (await res.json()).results : [];
                 this.active = this.results.length ? 0 : -1;
                 this.loading = false;
@@ -109,6 +110,7 @@ Alpine.data('orderForm', (reopen = null) => ({
     },
 }));
 
+registerErrorModal(Alpine);
 Alpine.start();
 
 function initReveal() {

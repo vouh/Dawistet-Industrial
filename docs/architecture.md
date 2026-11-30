@@ -160,6 +160,7 @@ docs/                    this documentation
 - **Server-rendered first.** Pages work without JavaScript. Alpine.js only adds behaviour such as menus, tabs, drawers and toasts.
 - **One source for shared UI.** Header, footer, hero, CTA band and logo are Blade components or partials, so each change is made once.
 - **Content in config, data in the database.** Rarely-changing copy lives in `config/site.php`; things the admin edits live in MySQL.
+- **Friendly errors, inline validation.** Form mistakes (422) are shown next to the fields. Anything that stops a whole page (401, 403, 404, 419, 429, 5xx, database unreachable) renders `resources/views/errors/layout.blade.php`, a self-contained pop-up page with no database, session or Vite dependency. Wording lives in `App\Support\FriendlyError`; JSON requests get the same wording, and `resources/js/error-modal.js` shows it in a pop-up for live-search failures and when the device goes offline.
 - **Dark-first theme with a light override.** Markup is written dark, and `html.light` rules remap the colours. The choice is saved in `localStorage` and applied before first paint to avoid a flash.
 
 ## 8. Environments & deployment

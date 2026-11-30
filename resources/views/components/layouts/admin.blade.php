@@ -149,5 +149,6 @@
             <p class="font-semibold" x-text="toast.text"></p>
         </div>
     </div>
+    @include('partials.error-modal')
 </body>
 </html>

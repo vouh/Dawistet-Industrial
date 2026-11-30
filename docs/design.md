@@ -32,8 +32,8 @@ Source artwork: `resources/brand/DAWISTET_Company_Logo.pdf` (1536 × 1024 raster
 
 | File | Size | Use |
 | --- | --- | --- |
-| `logo-600.webp`, `logo-1200.webp` | 600 / 1200 wide | Full logo with tagline: admin login, printed documents |
-| `logo-emblem-240.webp`, `logo-emblem-480.webp` | 240 / 480 wide | Gear-and-furnace emblem: header, mobile menu, admin sidebar |
+| (full logo) | — | Generate from the source PDF if a page needs the tagline; none does today |
+| `logo-emblem-240.webp`, `logo-emblem-480.webp` | 240 / 480 wide | Gear-and-furnace emblem: header, mobile menu, admin sidebar, admin login, printed documents, error pages |
 | `logo-email.jpg` | 480 wide | Emails and the PDF guide (no WebP support there) |
 | `favicon.ico`, `favicon-32.png` | 16–48 px | Browser tab |
 | `apple-touch-icon.png` | 180 × 180 | Phone home screen |

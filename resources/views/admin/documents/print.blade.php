@@ -29,7 +29,14 @@
 
         <header class="flex flex-wrap justify-between gap-6">
             <div>
-                <img src="{{ asset('images/logo-600.webp') }}" srcset="{{ asset('images/logo-600.webp') }} 600w, {{ asset('images/logo-1200.webp') }} 1200w" sizes="208px" alt="{{ config('site.company') }}" class="w-52 h-auto" width="600" height="362" />
+                <div class="flex items-center gap-3">
+                    <img src="{{ asset('images/logo-emblem-480.webp') }}" alt="" class="h-14 w-auto" width="480" height="218" />
+                    <div class="leading-none">
+                        <span class="wordmark wordmark-name text-[26px]">Dawistet</span>
+                        <span class="wordmark wordmark-tech text-[12px] mt-1">Technology</span>
+                        <span class="wordmark wordmark-ltd text-[8px] mt-1">Industrial Limited</span>
+                    </div>
+                </div>
                 <p class="mt-4 text-sm text-[#5f5a55] leading-relaxed">{{ config('site.company') }}<br>{{ config('site.location') }}<br>{{ config('site.phone') }} · {{ config('site.email') }}</p>
             </div>
             <div class="text-right">

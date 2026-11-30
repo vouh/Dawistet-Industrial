@@ -1,6 +1,7 @@
 // Dawistet Admin — Alpine components
 import Alpine from 'alpinejs';
 import { isDark, toggleTheme } from './theme';
+import { friendlyFetch, registerErrorModal } from './error-modal';
 
 window.Alpine = Alpine;
 
@@ -198,9 +199,10 @@ Alpine.data('adminSearch', (suggestUrl) => {
             controller?.abort();
             controller = new AbortController();
             try {
-                const res = await fetch(`${suggestUrl}?q=${encodeURIComponent(term)}`, {
+                const res = await friendlyFetch(`${suggestUrl}?q=${encodeURIComponent(term)}`, {
                     headers: { Accept: 'application/json' }, signal: controller.signal,
                 });
+                if (!res.ok) throw new Error(`Search failed: ${res.status}`);
                 const data = await res.json();
                 let i = 0;
                 this.groups = data.groups.map(g => ({ ...g, items: g.items.map(item => ({ ...item, i: i++ })) }));
@@ -243,4 +245,5 @@ Alpine.data('adminSearch', (suggestUrl) => {
     };
 });
 
+registerErrorModal(Alpine);
 Alpine.start();
