@@ -2,7 +2,7 @@
     title="Services | Industrial Installation — Dawistet"
     description="Boiler installation, industrial cladding, cyclones, incinerators, pizza ovens, fireplaces and roofing installed by Dawistet across Kenya.">
 
-    <x-page-hero image="https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=2000&q=80" size="text-[9.5vw] sm:text-[7vw] lg:text-[5.5rem]">
+    <x-page-hero image="https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=2000&q=80" size="text-[1.875rem] sm:text-[7vw] lg:text-[5.5rem]">
         We supply it.<br /><span class="text-brand-400">We install it.</span>
     </x-page-hero>
 
@@ -16,8 +16,8 @@
                         <img src="{{ str_starts_with($service['image'], 'http') ? $service['image'] : asset($service['image']) }}" alt="{{ $service['alt'] }}" class="img-cover" loading="lazy" />
                     </div>
                     <div @class(['lg:col-span-5', 'lg:order-1' => $flip])>
-                        <p class="reveal font-display font-extrabold text-8xl text-outline-gold leading-none">0{{ $loop->iteration }}</p>
-                        <h2 class="reveal mt-4 font-display font-extrabold uppercase text-3xl sm:text-5xl text-white" data-delay="1">{{ $service['title'] }}</h2>
+                        <p class="reveal font-display font-extrabold text-6xl sm:text-8xl text-outline-gold leading-none">0{{ $loop->iteration }}</p>
+                        <h2 class="reveal mt-4 font-display font-extrabold uppercase text-2xl sm:text-4xl lg:text-5xl text-white break-words" data-delay="1">{{ $service['title'] }}</h2>
                         <p class="reveal mt-5 text-lg text-steel-300" data-delay="2">{{ $service['text'] }}</p>
                         @if ($service['points'])
                             <ul class="reveal mt-6 space-y-2 text-steel-300" data-delay="3">

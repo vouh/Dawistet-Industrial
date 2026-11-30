@@ -93,7 +93,7 @@
                                         <span class="block font-semibold text-white truncate" x-text="hit.label"></span>
                                         <span x-show="hit.sub" class="block text-sm text-steel-400 truncate" x-text="hit.sub"></span>
                                     </span>
-                                    <span class="shrink-0 font-mono text-[10px] uppercase tracking-widest text-brand-300" x-text="hit.type"></span>
+                                    <span class="shrink-0 font-mono text-xs uppercase tracking-widest text-brand-300" x-text="hit.type"></span>
                                 </a>
                             </li>
                         </template>

@@ -29,9 +29,9 @@
         {{-- Row 1: compact stats + Add product in one strip --}}
         <div class="flex flex-col sm:flex-row gap-3 sm:items-stretch">
             <div class="flex-1 grid grid-cols-3 gap-px border line" style="background:var(--line)">
-                <div class="px-4 py-3" style="background:var(--panel)"><p class="font-mono text-[10px] uppercase tracking-widest muted">Total</p><p class="font-display font-extrabold text-3xl">{{ $stats['total'] }}</p></div>
-                <div class="px-4 py-3" style="background:var(--panel)"><p class="font-mono text-[10px] uppercase tracking-widest muted">Published</p><p class="font-display font-extrabold text-3xl" style="color:var(--ok)">{{ $stats['published'] }}</p></div>
-                <div class="px-4 py-3" style="background:var(--panel)"><p class="font-mono text-[10px] uppercase tracking-widest muted">Drafts</p><p class="font-display font-extrabold text-3xl">{{ $stats['total'] - $stats['published'] }}</p></div>
+                <div class="px-4 py-3" style="background:var(--panel)"><p class="font-mono text-xs uppercase tracking-widest muted">Total</p><p class="font-display font-extrabold text-xl sm:text-3xl">{{ $stats['total'] }}</p></div>
+                <div class="px-4 py-3" style="background:var(--panel)"><p class="font-mono text-xs uppercase tracking-widest muted">Published</p><p class="font-display font-extrabold text-xl sm:text-3xl" style="color:var(--ok)">{{ $stats['published'] }}</p></div>
+                <div class="px-4 py-3" style="background:var(--panel)"><p class="font-mono text-xs uppercase tracking-widest muted">Drafts</p><p class="font-display font-extrabold text-xl sm:text-3xl">{{ $stats['total'] - $stats['published'] }}</p></div>
             </div>
             <div class="flex gap-3 shrink-0" x-data="{ importing: @js($errors->import->any()), file: '' }" @keydown.escape.window="importing = false">
                 <button type="button" @click="importing = true" class="btn btn-ghost flex-1 sm:flex-none px-5 text-sm">
@@ -50,7 +50,7 @@
                        x-transition:leave="transition duration-150 ease-in" x-transition:leave-end="opacity-0 scale-95">
                     <div class="brand-bar h-1.5"></div>
                     <div class="flex items-center justify-between px-6 py-5 border-b line">
-                        <h2 id="import-title" class="font-display font-extrabold uppercase text-3xl leading-none">Import products</h2>
+                        <h2 id="import-title" class="font-display font-extrabold uppercase text-xl sm:text-3xl leading-none">Import products</h2>
                         <button type="button" class="icon-btn" @click="importing = false" aria-label="Close">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
                         </button>
@@ -144,13 +144,14 @@
 
         {{-- Table --}}
         <div class="mt-4 panel overflow-hidden">
-            <div class="hidden md:grid grid-cols-[minmax(0,1fr)_170px_150px_130px_110px] gap-4 px-5 py-3 border-b line font-mono text-[10px] uppercase tracking-[0.2em] muted panel-2">
+            <div class="hidden md:grid grid-cols-[minmax(0,1fr)_170px_150px_130px_110px] gap-4 px-5 py-3 border-b line font-mono text-xs uppercase tracking-[0.2em] muted panel-2">
                 <span>Product</span><span>Category</span><span>Price</span><span>Status</span><span class="text-right">Actions</span>
             </div>
             @forelse ($products as $product)
-                <div class="row grid grid-cols-[1fr_auto] md:grid-cols-[minmax(0,1fr)_170px_150px_130px_110px] gap-x-4 gap-y-3 items-center px-5 py-4 border-b line">
-                    <div class="flex items-center gap-4 min-w-0">
-                        <div class="w-14 h-14 shrink-0 overflow-hidden grid place-items-center font-display font-extrabold text-lg panel-2">
+                {{-- Phones: name gets the full width, status and actions sit on their own line below. --}}
+                <div class="row grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_170px_150px_130px_110px] gap-x-4 gap-y-3 md:items-center px-4 sm:px-5 py-4 border-b line">
+                    <div class="flex items-center gap-3 sm:gap-4 min-w-0">
+                        <div class="w-12 h-12 sm:w-14 sm:h-14 shrink-0 overflow-hidden grid place-items-center font-display font-extrabold text-lg panel-2">
                             @if ($product->image_url)
                                 <img src="{{ $product->image_url }}" alt="" class="w-full h-full object-cover" loading="lazy" onerror="this.replaceWith(document.createTextNode(@js(mb_strtoupper(mb_substr($product->name, 0, 2)))))" />
                             @else
@@ -158,7 +159,7 @@
                             @endif
                         </div>
                         <div class="min-w-0">
-                            <p class="font-display font-bold uppercase text-xl leading-tight truncate">{{ $product->name }}</p>
+                            <p class="font-display font-bold uppercase text-base sm:text-lg md:text-xl leading-tight line-clamp-2 md:truncate break-words">{{ $product->name }}</p>
                             <p class="text-sm muted truncate">@if ($product->spec)<span @class(['text-brand-400 font-semibold' => $product->is_hot])>{{ $product->spec }}</span> · @endif{{ $product->uses ?: $product->description }}</p>
                         </div>
                     </div>
@@ -168,15 +169,15 @@
                         @csrf @method('PATCH')
                         <button class="pill {{ $product->status }}" title="Click to {{ $product->isPublished() ? 'unpublish' : 'publish' }}">{{ $product->status }}</button>
                     </form>
-                    <div class="flex items-center justify-end gap-2">
-                        <form method="POST" action="{{ route('admin.products.toggle', $product) }}" class="md:hidden">
+                    <div class="flex items-center justify-between md:justify-end gap-2">
+                        <form method="POST" action="{{ route('admin.products.toggle', $product) }}" class="md:hidden mr-auto">
                             @csrf @method('PATCH')
                             <button class="pill {{ $product->status }}">{{ $product->isPublished() ? 'Live' : 'Draft' }}</button>
                         </form>
-                        <button type="button" class="icon-btn w-9! h-9!" @click="open(@js($rows[$product->id]))" aria-label="Edit {{ $product->name }}" title="Edit">
+                        <button type="button" class="icon-btn w-11! h-11! md:w-9! md:h-9!" @click="open(@js($rows[$product->id]))" aria-label="Edit {{ $product->name }}" title="Edit">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>
                         </button>
-                        <button type="button" class="icon-btn danger w-9! h-9!" @click="askDelete(@js($rows[$product->id]))" aria-label="Delete {{ $product->name }}" title="Delete">
+                        <button type="button" class="icon-btn danger w-11! h-11! md:w-9! md:h-9!" @click="askDelete(@js($rows[$product->id]))" aria-label="Delete {{ $product->name }}" title="Delete">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
                         </button>
                     </div>
@@ -184,13 +185,13 @@
             @empty
                 <div class="py-20 text-center">
                     <svg class="w-10 h-10 mx-auto muted" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>
-                    <p class="mt-4 font-display font-extrabold uppercase text-3xl">No products found</p>
+                    <p class="mt-4 font-display font-extrabold uppercase text-xl sm:text-3xl">No products found</p>
                     <p class="mt-1 muted">{{ $stats['total'] ? 'No products match your filters.' : 'Click “Add product” to get started.' }}</p>
                 </div>
             @endforelse
         </div>
 
-        <p class="mt-4 font-mono text-[11px] uppercase tracking-widest muted">Showing {{ $products->count() }} of {{ $stats['total'] }}</p>
+        <p class="mt-4 font-mono text-xs uppercase tracking-widest muted">Showing {{ $products->count() }} of {{ $stats['total'] }}</p>
 
         {{-- PRODUCT DETAILS (centred card) --}}
         <div x-show="drawer" x-cloak x-transition.opacity class="overlay" @click="close()"></div>
@@ -200,8 +201,8 @@
             <div class="brand-bar h-1.5"></div>
             <div class="flex items-center justify-between px-6 py-5 border-b line">
                 <div>
-                    <p class="font-mono text-[10px] uppercase tracking-[0.3em] text-brand-400" x-text="editing ? `ID ${editing.id}` : 'New entry'"></p>
-                    <h2 id="drawer-title" class="font-display font-extrabold uppercase text-3xl leading-none mt-1" x-text="editing ? 'Edit product' : 'Add product'"></h2>
+                    <p class="font-mono text-xs uppercase tracking-[0.3em] text-brand-400" x-text="editing ? `ID ${editing.id}` : 'New entry'"></p>
+                    <h2 id="drawer-title" class="font-display font-extrabold uppercase text-xl sm:text-3xl leading-none mt-1" x-text="editing ? 'Edit product' : 'Add product'"></h2>
                 </div>
                 <button type="button" class="icon-btn" @click="close()" aria-label="Close">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -304,8 +305,8 @@
         {{-- DELETE MODAL --}}
         <div x-show="confirm" x-cloak x-transition.opacity class="overlay" @click="confirm = null"></div>
         <div x-show="confirm" x-cloak x-transition class="modal panel p-7" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
-            <p class="font-mono text-[10px] uppercase tracking-[0.3em]" style="color:var(--danger)">Destructive action</p>
-            <h3 id="confirm-title" class="mt-2 font-display font-extrabold uppercase text-3xl leading-none">Delete product?</h3>
+            <p class="font-mono text-xs uppercase tracking-[0.3em]" style="color:var(--danger)">Destructive action</p>
+            <h3 id="confirm-title" class="mt-2 font-display font-extrabold uppercase text-xl sm:text-3xl leading-none">Delete product?</h3>
             <p class="mt-3 muted" x-text="confirm && `“${confirm.name}” will be removed from the catalogue and the public site.`"></p>
             <form method="POST" :action="confirm?.destroy_url" class="mt-6 flex gap-3">
                 @csrf @method('DELETE')

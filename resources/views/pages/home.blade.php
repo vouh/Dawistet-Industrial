@@ -9,7 +9,7 @@
         <div class="absolute inset-0 heat-glow"></div>
 
         <div class="relative w-full max-w-7xl mx-auto px-4 sm:px-6 pt-40 pb-32 sm:pb-40">
-            <h1 class="reveal font-display font-extrabold uppercase leading-[.95] text-[11vw] sm:text-[8vw] lg:text-[6.5rem] text-white" data-delay="1">
+            <h1 class="reveal font-display font-extrabold uppercase leading-[.95] text-[2.25rem] sm:text-[8vw] lg:text-[6.5rem] text-white" data-delay="1">
                 Quality solution,<br /><span class="text-brand-400">better</span> <span class="text-outline">tomorrow.</span>
             </h1>
             <div class="reveal mt-10 grid lg:grid-cols-12 gap-8 items-end" data-delay="2">
@@ -27,7 +27,7 @@
             </div>
         </div>
 
-        <div class="hidden lg:flex absolute right-6 top-1/2 -translate-y-1/2 flex-col gap-3 font-mono text-[11px] uppercase tracking-widest text-steel-400">
+        <div class="hidden lg:flex absolute right-6 top-1/2 -translate-y-1/2 flex-col gap-3 font-mono text-xs uppercase tracking-widest text-steel-400">
             <span class="[writing-mode:vertical-rl] rotate-180">Rated to 1750°C — Maxheat A</span>
         </div>
     </section>
@@ -81,7 +81,7 @@
                 <div class="reveal absolute -bottom-8 -left-4 sm:-left-10 bg-ink-800 border border-white/10 p-6 sm:p-8 w-[85%] sm:w-80" data-delay="2">
                     <div class="brand-bar h-1.5 -mt-6 sm:-mt-8 -mx-6 sm:-mx-8 mb-6"></div>
                     <p class="font-mono text-xs uppercase tracking-widest text-steel-400">Peak service rating</p>
-                    <p class="font-display font-extrabold text-6xl text-white mt-2"><span data-count="1750">0</span><span class="text-brand-400">°C</span></p>
+                    <p class="font-display font-extrabold text-5xl sm:text-6xl text-white mt-2"><span data-count="1750">0</span><span class="text-brand-400">°C</span></p>
                     <p class="text-steel-400 mt-2 text-sm">Maxheat A high-alumina castable for the most severe furnace duty.</p>
                 </div>
             </div>
@@ -172,7 +172,7 @@
                     ['Install', 'Our crews fit, finish and hand over — one accountable partner throughout.'],
                 ] as [$step, $text])
                     <div class="reveal bg-ink-900 p-8 hover:bg-ink-800 transition" @if ($loop->index) data-delay="{{ $loop->index }}" @endif>
-                        <p class="font-display font-extrabold text-7xl text-outline-gold">0{{ $loop->iteration }}</p>
+                        <p class="font-display font-extrabold text-5xl sm:text-7xl text-outline-gold">0{{ $loop->iteration }}</p>
                         <h3 class="mt-6 font-display font-bold uppercase text-2xl text-white">{{ $step }}</h3>
                         <p class="mt-3 text-steel-400">{{ $text }}</p>
                     </div>

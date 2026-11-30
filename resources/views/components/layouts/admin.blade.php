@@ -33,7 +33,7 @@
 <body class="font-sans min-h-screen" x-data="adminShell(@js($flash))" @notify.window="notify($event.detail.text, $event.detail.kind)" @keydown.escape.window="sidebarOpen = false">
 
     {{-- SIDEBAR --}}
-    <aside class="sidebar fixed inset-y-0 left-0 z-50 w-72 flex flex-col panel-flat border-y-0! border-l-0!" :class="{ open: sidebarOpen }">
+    <aside class="sidebar fixed inset-y-0 left-0 z-50 w-[85vw] max-w-72 flex flex-col panel-flat border-y-0! border-l-0!" :class="{ open: sidebarOpen }">
         <div class="brand-bar h-1.5"></div>
         {{-- When collapsed (html.sb-collapsed, desktop) only icons show; .sb-text parts are hidden. --}}
         <div class="sb-head p-6 flex items-center justify-between">
@@ -44,7 +44,7 @@
         </div>
 
         <nav class="flex-1 overflow-y-auto overflow-x-hidden px-3" aria-label="Admin">
-            <p class="sb-text px-4 pt-4 pb-3 font-mono text-[10px] uppercase tracking-[0.3em] muted">Main menu</p>
+            <p class="sb-text px-4 pt-4 pb-3 font-mono text-xs uppercase tracking-[0.3em] muted">Main menu</p>
             @foreach ($nav as [$route, $label, $icon, $badge])
                 @php($active = request()->routeIs(str_replace('.index', '.*', $route)))
                 <a href="{{ route($route) }}" @class(['nav-item relative', 'active' => $active]) @if ($active) aria-current="page" @endif title="{{ $label }}">
@@ -61,7 +61,7 @@
                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>
             </a>
             <div class="sb-text p-4 panel-2">
-                <p class="font-mono text-[10px] uppercase tracking-[0.2em] muted">Logged in as</p>
+                <p class="font-mono text-xs uppercase tracking-[0.2em] muted">Logged in as</p>
                 <p class="mt-1 font-semibold break-all">{{ auth()->user()->email }}</p>
             </div>
             <form method="POST" action="{{ route('admin.logout') }}">
@@ -83,8 +83,8 @@
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M9 4v16"/></svg>
                 </button>
                 <div class="min-w-0">
-                    <p class="font-display font-extrabold uppercase text-xl sm:text-2xl leading-none truncate">{{ $greeting }}, <span class="text-brand-400">{{ $firstName }}</span></p>
-                    <h1 class="mt-1 font-mono text-[11px] uppercase tracking-widest muted truncate">{{ $section }}</h1>
+                    <p class="font-display font-extrabold uppercase text-base sm:text-xl lg:text-2xl leading-none truncate">{{ $greeting }}, <span class="text-brand-400">{{ $firstName }}</span></p>
+                    <h1 class="mt-1 font-mono text-xs uppercase tracking-widest muted truncate">{{ $section }}</h1>
                 </div>
 
                 <form method="GET" action="{{ route('admin.search') }}" role="search" class="relative ml-auto hidden md:block w-full max-w-md"
@@ -98,7 +98,7 @@
                            @input.debounce.200ms="lookup()" @focus="if (groups.length) open = true"
                            @keydown.arrow-down.prevent="move(1)" @keydown.arrow-up.prevent="move(-1)"
                            @keydown.enter="choose($event)" @keydown.escape="open = false" />
-                    <kbd class="absolute right-3 top-[1.35rem] -translate-y-1/2 font-mono text-[10px] muted border line px-1.5 py-0.5 pointer-events-none" aria-hidden="true">/</kbd>
+                    <kbd class="absolute right-3 top-[1.35rem] -translate-y-1/2 font-mono text-xs muted border line px-1.5 py-0.5 pointer-events-none" aria-hidden="true">/</kbd>
 
                     {{-- Suggestions --}}
                     <div id="search-suggestions" x-show="open" x-cloak x-transition.opacity.duration.150ms role="listbox"
@@ -106,7 +106,7 @@
                         <p x-show="loading && !flat.length" class="px-4 py-3 text-sm muted">Searching…</p>
                         <template x-for="group in groups" :key="group.label">
                             <div class="py-1">
-                                <p class="px-4 pt-2 pb-1 font-mono text-[10px] uppercase tracking-widest muted" x-text="group.label"></p>
+                                <p class="px-4 pt-2 pb-1 font-mono text-xs uppercase tracking-widest muted" x-text="group.label"></p>
                                 <template x-for="item in group.items" :key="item.i">
                                     <a :href="item.url" :id="'sugg-' + item.i" role="option" :aria-selected="(active === item.i).toString()"
                                        @mouseenter="active = item.i" :class="{ 'is-active': active === item.i }" class="sugg block px-4 py-2">

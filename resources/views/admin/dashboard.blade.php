@@ -1,33 +1,33 @@
 <x-layouts.admin title="Overview" section="Overview">
     <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-px border line" style="background:var(--line)">
         <a href="{{ route('admin.products.index') }}" class="p-5 hover:opacity-90" style="background:var(--panel)">
-            <p class="font-mono text-[10px] uppercase tracking-widest muted">Products</p>
-            <p class="font-display font-extrabold text-5xl mt-1">{{ $stats['products'] }}</p>
+            <p class="font-mono text-xs uppercase tracking-widest muted">Products</p>
+            <p class="font-display font-extrabold text-3xl sm:text-5xl mt-1">{{ $stats['products'] }}</p>
         </a>
         <a href="{{ route('admin.products.index', ['status' => 'published']) }}" class="p-5 hover:opacity-90" style="background:var(--panel)">
-            <p class="font-mono text-[10px] uppercase tracking-widest muted">Live on site</p>
-            <p class="font-display font-extrabold text-5xl mt-1" style="color:var(--ok)">{{ $stats['published'] }}</p>
+            <p class="font-mono text-xs uppercase tracking-widest muted">Live on site</p>
+            <p class="font-display font-extrabold text-3xl sm:text-5xl mt-1" style="color:var(--ok)">{{ $stats['published'] }}</p>
         </a>
         <a href="{{ route('admin.enquiries.index') }}" class="p-5 hover:opacity-90" style="background:var(--panel)">
-            <p class="font-mono text-[10px] uppercase tracking-widest muted">Enquiries</p>
-            <p class="font-display font-extrabold text-5xl mt-1">{{ $stats['enquiries'] }}</p>
+            <p class="font-mono text-xs uppercase tracking-widest muted">Enquiries</p>
+            <p class="font-display font-extrabold text-3xl sm:text-5xl mt-1">{{ $stats['enquiries'] }}</p>
         </a>
         <a href="{{ route('admin.enquiries.index', ['status' => 'new']) }}" class="p-5 bg-brand-600 text-white hover:bg-brand-700">
-            <p class="font-mono text-[10px] uppercase tracking-widest">New — needs reply</p>
-            <p class="font-display font-extrabold text-5xl mt-1">{{ $stats['new'] }}</p>
+            <p class="font-mono text-xs uppercase tracking-widest">New — needs reply</p>
+            <p class="font-display font-extrabold text-3xl sm:text-5xl mt-1">{{ $stats['new'] }}</p>
         </a>
         <a href="{{ route('admin.orders.index') }}" class="p-5 hover:opacity-90" style="background:var(--panel)">
-            <p class="font-mono text-[10px] uppercase tracking-widest muted">Open orders</p>
-            <p class="font-display font-extrabold text-5xl mt-1">{{ $stats['orders_open'] }}</p>
+            <p class="font-mono text-xs uppercase tracking-widest muted">Open orders</p>
+            <p class="font-display font-extrabold text-3xl sm:text-5xl mt-1">{{ $stats['orders_open'] }}</p>
         </a>
         <a href="{{ route('admin.orders.index') }}" class="p-5 hover:opacity-90" style="background:var(--panel)">
-            <p class="font-mono text-[10px] uppercase tracking-widest muted">Balance outstanding</p>
+            <p class="font-mono text-xs uppercase tracking-widest muted">Balance outstanding</p>
             <p class="font-display font-extrabold text-2xl mt-3 truncate">KES {{ number_format($stats['outstanding']) }}</p>
         </a>
     </div>
 
     <div class="mt-10 flex items-end justify-between gap-4">
-        <h2 class="font-display font-extrabold uppercase text-3xl">Latest enquiries</h2>
+        <h2 class="font-display font-extrabold uppercase text-xl sm:text-3xl">Latest enquiries</h2>
         <a href="{{ route('admin.enquiries.index') }}" class="font-mono text-xs uppercase tracking-widest muted hover:text-brand-400">View all →</a>
     </div>
     <div class="mt-4 panel overflow-hidden">
@@ -42,7 +42,7 @@
             </a>
         @empty
             <div class="py-16 text-center">
-                <p class="font-display font-extrabold uppercase text-3xl">No enquiries yet</p>
+                <p class="font-display font-extrabold uppercase text-xl sm:text-3xl">No enquiries yet</p>
                 <p class="mt-1 muted">Quote requests from the contact page will appear here.</p>
             </div>
         @endforelse

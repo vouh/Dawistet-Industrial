@@ -1,5 +1,5 @@
 {{-- Full-bleed photo hero used by the inner pages. The slot is the <h1> content. --}}
-@props(['image', 'kicker' => null, 'height' => 'min-h-[75svh]', 'glow' => false, 'size' => 'text-[10vw] sm:text-[7.5vw] lg:text-[6rem]'])
+@props(['image', 'kicker' => null, 'height' => 'min-h-[75svh]', 'glow' => false, 'size' => 'text-[2rem] sm:text-[7.5vw] lg:text-[6rem]'])
 <section class="keep-dark relative {{ $height }} flex items-end overflow-hidden cut-bottom bg-ink-900">
     <img src="{{ $image }}" alt="" class="absolute inset-0 img-cover opacity-50" />
     <div class="absolute inset-0 bg-linear-to-t from-ink-950 via-ink-950/70 to-ink-950/30"></div>

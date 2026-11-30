@@ -14,8 +14,7 @@
     <main class="min-h-screen grid place-items-center px-4 py-16">
         <div class="w-full max-w-sm rise">
             <a href="{{ route('home') }}" class="flex flex-col items-center gap-3 mb-8" aria-label="Back to site">
-                <img src="{{ asset('images/logo-emblem-480.webp') }}" alt="{{ config('site.company') }}" class="h-24 w-auto rounded-xl bg-white" width="480" height="218" />
-                <span class="font-mono text-[10px] tracking-[0.3em] uppercase muted">Admin</span>
+                <span class="font-mono text-xs tracking-[0.3em] uppercase muted">Admin</span>
             </a>
 
             <form method="POST" action="{{ route('admin.login.verify') }}" @class(['panel p-8', 'shake' => $errors->any()])

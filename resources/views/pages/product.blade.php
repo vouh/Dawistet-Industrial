@@ -28,9 +28,9 @@
                         @if ($product->image_url)
                             <img src="{{ $product->image_url }}" alt="{{ $product->name }}" class="relative img-cover" />
                         @endif
-                        <span class="absolute top-4 left-4 bg-ink-950/80 backdrop-blur px-3 py-1 font-mono text-[11px] uppercase tracking-widest text-steel-200">{{ $product->category->badge() }}</span>
+                        <span class="absolute top-4 left-4 bg-ink-950/80 backdrop-blur px-3 py-1 font-mono text-xs uppercase tracking-widest text-steel-200">{{ $product->category->badge() }}</span>
                         @if ($product->spec)
-                            <span @class(['absolute top-4 right-4 px-3 py-1 font-mono text-[11px] uppercase tracking-widest', 'bg-gold-400 text-brand-950 font-semibold' => $product->is_hot, 'bg-white/10 text-white backdrop-blur' => ! $product->is_hot])>{{ $product->spec }}</span>
+                            <span @class(['absolute top-4 right-4 px-3 py-1 font-mono text-xs uppercase tracking-widest', 'bg-gold-400 text-brand-950 font-semibold' => $product->is_hot, 'bg-white/10 text-white backdrop-blur' => ! $product->is_hot])>{{ $product->spec }}</span>
                         @endif
                     </div>
                 </div>

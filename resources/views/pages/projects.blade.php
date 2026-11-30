@@ -18,7 +18,7 @@
                         <img src="{{ str_starts_with($project['image'], 'http') ? $project['image'] : asset($project['image']) }}" alt="{{ $project['alt'] }}" class="relative img-cover" loading="lazy" />
                         <div class="absolute inset-0 bg-linear-to-t from-ink-950 via-transparent to-transparent"></div>
                         <figcaption @class(['absolute bottom-0 inset-x-0', $large ? 'p-7' : 'p-6'])>
-                            <span class="font-mono text-[11px] uppercase tracking-widest text-brand-300">{{ $project['tag'] }}</span>
+                            <span class="font-mono text-xs uppercase tracking-widest text-brand-300">{{ $project['tag'] }}</span>
                             <h2 @class(['font-display font-extrabold uppercase text-white mt-1', $large ? 'text-4xl' : 'text-3xl'])>{{ $project['title'] }}</h2>
                             @isset($project['text'])
                                 <p class="text-steel-300 mt-1">{{ $project['text'] }}</p>

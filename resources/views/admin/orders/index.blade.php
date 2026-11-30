@@ -47,9 +47,9 @@
     {{-- Row 1: KPI cards + New order --}}
     <div class="flex flex-col sm:flex-row gap-3 sm:items-stretch">
         <div class="flex-1 grid grid-cols-2 lg:grid-cols-3 gap-px border line" style="background:var(--line)">
-            <div class="px-4 py-3" style="background:var(--panel)"><p class="font-mono text-[10px] uppercase tracking-widest muted">Total orders</p><p class="font-display font-extrabold text-3xl">{{ $kpis['total'] }}</p></div>
-            <div class="px-4 py-3" style="background:var(--panel)"><p class="font-mono text-[10px] uppercase tracking-widest muted">Open</p><p class="font-display font-extrabold text-3xl">{{ $kpis['open'] }}@if ($kpis['web_new'])<span class="ml-2 align-middle font-mono text-[10px] tracking-widest text-brand-400">{{ $kpis['web_new'] }} NEW FROM WEBSITE</span>@endif</p></div>
-            <div class="col-span-2 lg:col-span-1 px-4 py-3 bg-brand-600 text-white"><p class="font-mono text-[10px] uppercase tracking-widest">Orders worth</p><p class="font-display font-extrabold text-2xl mt-1 truncate">KES {{ number_format($kpis['worth']) }}</p></div>
+            <div class="px-4 py-3" style="background:var(--panel)"><p class="font-mono text-xs uppercase tracking-widest muted">Total orders</p><p class="font-display font-extrabold text-xl sm:text-3xl">{{ $kpis['total'] }}</p></div>
+            <div class="px-4 py-3" style="background:var(--panel)"><p class="font-mono text-xs uppercase tracking-widest muted">Open</p><p class="font-display font-extrabold text-xl sm:text-3xl">{{ $kpis['open'] }}@if ($kpis['web_new'])<span class="ml-2 align-middle font-mono text-xs tracking-widest text-brand-400">{{ $kpis['web_new'] }} NEW FROM WEBSITE</span>@endif</p></div>
+            <div class="col-span-2 lg:col-span-1 px-4 py-3 bg-brand-600 text-white"><p class="font-mono text-xs uppercase tracking-widest">Orders worth</p><p class="font-display font-extrabold text-2xl mt-1 truncate">KES {{ number_format($kpis['worth']) }}</p></div>
         </div>
         <a href="{{ route('admin.orders.create') }}" class="btn btn-primary cut px-7 text-sm shrink-0">+ New order</a>
     </div>
@@ -78,7 +78,7 @@
     </div>
 
     <div class="mt-4 panel overflow-hidden">
-        <div class="hidden md:grid grid-cols-[24px_110px_minmax(0,1fr)_140px_130px_120px_128px] gap-4 items-center px-5 py-3 border-b line font-mono text-[10px] uppercase tracking-[0.2em] muted panel-2">
+        <div class="hidden md:grid grid-cols-[24px_110px_minmax(0,1fr)_140px_130px_120px_128px] gap-4 items-center px-5 py-3 border-b line font-mono text-xs uppercase tracking-[0.2em] muted panel-2">
             <input type="checkbox" class="w-4 h-4 accent-[#cc4a0b]" :checked="allSelected" @change="toggleAll()" aria-label="Select all orders on this page" @disabled($orders->isEmpty()) />
             <span>Ref</span><span>Customer</span><span class="text-right">Total</span><span>Status</span><span>Payment</span><span class="text-right">Actions</span>
         </div>
@@ -89,7 +89,7 @@
                 <input type="checkbox" class="w-4 h-4 accent-[#cc4a0b]" value="{{ $order->id }}" x-model.number="selected" @click.stop aria-label="Select {{ $order->reference }}" />
                 <span class="font-mono font-semibold">{{ $order->reference }}</span>
                 <span class="md:hidden text-right">@include('admin.orders.status-select')</span>
-                <span class="col-start-2 md:col-start-auto min-w-0 truncate"><span class="font-semibold">{{ $order->customer_name }}</span>@if ($order->company)<span class="muted"> · {{ $order->company }}</span>@endif @if ($order->isFromWebsite())<span class="ml-2 align-middle font-mono text-[10px] uppercase tracking-widest px-1.5 py-0.5 border line text-brand-400">Website</span>@endif</span>
+                <span class="col-start-2 md:col-start-auto min-w-0 truncate"><span class="font-semibold">{{ $order->customer_name }}</span>@if ($order->company)<span class="muted"> · {{ $order->company }}</span>@endif @if ($order->isFromWebsite())<span class="ml-2 align-middle font-mono text-xs uppercase tracking-widest px-1.5 py-0.5 border line text-brand-400">Website</span>@endif</span>
                 <span class="col-start-2 md:col-start-auto md:text-right font-mono">KES {{ number_format($order->total) }}</span>
                 <span class="hidden md:block">@include('admin.orders.status-select')</span>
                 <span class="hidden md:block"><span class="pill pay-{{ $pay }}">{{ $pay === 'partial' ? 'Part-paid' : ucfirst($pay) }}</span></span>
@@ -107,7 +107,7 @@
             </div>
         @empty
             <div class="py-20 text-center">
-                <p class="font-display font-extrabold uppercase text-3xl">No orders {{ $status || $q ? 'found' : 'yet' }}</p>
+                <p class="font-display font-extrabold uppercase text-xl sm:text-3xl">No orders {{ $status || $q ? 'found' : 'yet' }}</p>
                 <p class="mt-1 muted">Add an order with “+ New order”.</p>
             </div>
         @endforelse
@@ -124,8 +124,8 @@
                 <div class="brand-bar h-1.5"></div>
                 <div class="flex items-start justify-between gap-4 px-6 py-5 border-b line">
                     <div class="min-w-0">
-                        <p class="font-mono text-[10px] uppercase tracking-[0.3em] text-brand-400" x-text="view.created"></p>
-                        <h2 id="order-title" class="font-display font-extrabold uppercase text-3xl leading-none mt-1" x-text="view.reference"></h2>
+                        <p class="font-mono text-xs uppercase tracking-[0.3em] text-brand-400" x-text="view.created"></p>
+                        <h2 id="order-title" class="font-display font-extrabold uppercase text-xl sm:text-3xl leading-none mt-1" x-text="view.reference"></h2>
                         <div class="mt-3 flex flex-wrap gap-2">
                             <span x-show="view.website" class="pill sent">Website</span>
                             <span class="pill" :class="view.status" x-text="view.status_label"></span>
@@ -198,8 +198,8 @@
     {{-- DELETE CONFIRM (single or bulk) --}}
     <div x-show="confirm" x-cloak x-transition.opacity class="overlay z-[80]!" @click="confirm = null"></div>
     <div x-show="confirm" x-cloak x-transition class="modal panel p-7 z-[90]!" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
-        <p class="font-mono text-[10px] uppercase tracking-[0.3em]" style="color:var(--danger)">Can’t be undone</p>
-        <h3 id="confirm-title" class="mt-2 font-display font-extrabold uppercase text-3xl leading-none"
+        <p class="font-mono text-xs uppercase tracking-[0.3em]" style="color:var(--danger)">Can’t be undone</p>
+        <h3 id="confirm-title" class="mt-2 font-display font-extrabold uppercase text-xl sm:text-3xl leading-none"
             x-text="confirm?.bulk ? (selected.length === 1 ? 'Delete 1 order?' : `Delete ${selected.length} orders?`) : `Delete ${confirm?.reference}?`"></h3>
         <form method="POST" :action="confirm?.bulk ? @js(route('admin.orders.bulk-destroy')) : confirm?.destroy_url" class="mt-6 flex gap-3">
             @csrf @method('DELETE')

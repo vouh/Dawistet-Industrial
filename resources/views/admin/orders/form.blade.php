@@ -6,7 +6,7 @@
     <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
             <a href="{{ route('admin.orders.index') }}" class="text-sm muted hover:text-brand-400">← All orders</a>
-            <h2 class="mt-1 font-display font-extrabold uppercase text-3xl leading-none">{{ $editing ? $order->reference : 'New order' }}</h2>
+            <h2 class="mt-1 font-display font-extrabold uppercase text-xl sm:text-3xl leading-none">{{ $editing ? $order->reference : 'New order' }}</h2>
         </div>
         @if ($editing)
             <div class="flex gap-2">

@@ -37,10 +37,9 @@
         <div class="mt-6 pt-6 border-t border-white/10 flex flex-col lg:flex-row gap-3 lg:items-center justify-between text-sm text-steel-400">
             <span>© {{ date('Y') }} {{ config('site.company') }}. All rights reserved.</span>
             <nav class="flex gap-5" aria-label="Legal">
-                <a href="{{ route('terms') }}" class="hover:text-white">Terms of Use</a>
-                <a href="{{ route('privacy') }}" class="hover:text-white">Privacy Policy</a>
+                <a href="{{ route('terms') }}" class="py-2 hover:text-white">Terms of Use</a>
+                <a href="{{ route('privacy') }}" class="py-2 hover:text-white">Privacy Policy</a>
             </nav>
-            <span class="font-mono text-xs uppercase tracking-widest">Quality Solution · Better Tomorrow</span>
         </div>
         @include('partials.powered-by', ['class' => 'mt-8 text-steel-400'])
     </div>

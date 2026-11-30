@@ -9,7 +9,7 @@
         <p class="a-error">{{ collect($errors->get('items.*'))->flatten()->unique()->implode(' ') }}</p>
     @endif
 
-    <div class="mt-4 hidden md:grid grid-cols-[minmax(0,1fr)_90px_90px_120px_120px_40px] gap-2 font-mono text-[10px] uppercase tracking-[0.2em] muted">
+    <div class="mt-4 hidden md:grid grid-cols-[minmax(0,1fr)_90px_90px_120px_120px_40px] gap-2 font-mono text-xs uppercase tracking-[0.2em] muted">
         <span>Description</span><span>Qty</span><span>Unit</span><span>Unit price</span><span class="text-right">Line total</span><span></span>
     </div>
 

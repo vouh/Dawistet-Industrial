@@ -176,8 +176,8 @@
             {{-- Delete confirmation --}}
             <div x-show="confirm" x-cloak x-transition.opacity class="overlay" @click="confirm = null"></div>
             <div x-show="confirm" x-cloak x-transition class="modal panel p-7" role="alertdialog" aria-modal="true" aria-labelledby="admin-confirm-title">
-                <p class="font-mono text-[10px] uppercase tracking-[0.3em]" style="color:var(--danger)">Can’t be undone</p>
-                <h3 id="admin-confirm-title" class="mt-2 font-display font-extrabold uppercase text-3xl leading-none" x-text="`Delete ${confirm?.name}?`"></h3>
+                <p class="font-mono text-xs uppercase tracking-[0.3em]" style="color:var(--danger)">Can’t be undone</p>
+                <h3 id="admin-confirm-title" class="mt-2 font-display font-extrabold uppercase text-xl sm:text-3xl leading-none" x-text="`Delete ${confirm?.name}?`"></h3>
                 <p class="mt-3 muted" x-text="confirm && `${confirm.email} will no longer be able to sign in.`"></p>
                 <form method="POST" :action="confirm?.url" class="mt-6 flex gap-3" x-data="{ busy: false }" @submit="if (busy) { $event.preventDefault() } else { busy = true }">
                     @csrf @method('DELETE')

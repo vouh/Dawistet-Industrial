@@ -7,12 +7,12 @@
 
     @if (mb_strlen($q) < 2)
         <div class="panel py-20 text-center">
-            <p class="font-display font-extrabold uppercase text-3xl">Search the admin</p>
+            <p class="font-display font-extrabold uppercase text-xl sm:text-3xl">Search the admin</p>
             <p class="mt-1 muted">Type at least 2 characters: a product name, customer, phone number or order reference such as O-0001.</p>
         </div>
     @elseif ($total === 0)
         <div class="panel py-20 text-center">
-            <p class="font-display font-extrabold uppercase text-3xl">No results</p>
+            <p class="font-display font-extrabold uppercase text-xl sm:text-3xl">No results</p>
             <p class="mt-1 muted">Nothing matches “{{ $q }}”.</p>
         </div>
     @else

@@ -35,9 +35,9 @@
 
     {{-- Row 1: KPI cards --}}
     <div class="grid grid-cols-2 lg:grid-cols-3 gap-px border line" style="background:var(--line)">
-        <div class="px-4 py-3" style="background:var(--panel)"><p class="font-mono text-[10px] uppercase tracking-widest muted">Total enquiries</p><p class="font-display font-extrabold text-3xl">{{ $counts->sum() }}</p></div>
-        <div class="px-4 py-3" style="background:var(--panel)"><p class="font-mono text-[10px] uppercase tracking-widest muted">This month</p><p class="font-display font-extrabold text-3xl">{{ $thisMonth }}</p></div>
-        <div class="col-span-2 lg:col-span-1 px-4 py-3 bg-brand-600 text-white"><p class="font-mono text-[10px] uppercase tracking-widest">New · not yet contacted</p><p class="font-display font-extrabold text-3xl">{{ $counts['new'] ?? 0 }}</p></div>
+        <div class="px-4 py-3" style="background:var(--panel)"><p class="font-mono text-xs uppercase tracking-widest muted">Total enquiries</p><p class="font-display font-extrabold text-xl sm:text-3xl">{{ $counts->sum() }}</p></div>
+        <div class="px-4 py-3" style="background:var(--panel)"><p class="font-mono text-xs uppercase tracking-widest muted">This month</p><p class="font-display font-extrabold text-xl sm:text-3xl">{{ $thisMonth }}</p></div>
+        <div class="col-span-2 lg:col-span-1 px-4 py-3 bg-brand-600 text-white"><p class="font-mono text-xs uppercase tracking-widest">New · not yet contacted</p><p class="font-display font-extrabold text-xl sm:text-3xl">{{ $counts['new'] ?? 0 }}</p></div>
     </div>
 
     {{-- Row 2: search + status dropdown --}}
@@ -64,7 +64,7 @@
     </div>
 
     <div class="mt-4 panel overflow-hidden">
-        <div class="hidden md:grid grid-cols-[24px_minmax(0,1fr)_minmax(0,1fr)_120px_120px_128px] gap-4 items-center px-5 py-3 border-b line font-mono text-[10px] uppercase tracking-[0.2em] muted panel-2">
+        <div class="hidden md:grid grid-cols-[24px_minmax(0,1fr)_minmax(0,1fr)_120px_120px_128px] gap-4 items-center px-5 py-3 border-b line font-mono text-xs uppercase tracking-[0.2em] muted panel-2">
             <input type="checkbox" class="w-4 h-4 accent-[#cc4a0b]" :checked="allSelected" @change="toggleAll()" aria-label="Select all enquiries on this page" @disabled($enquiries->isEmpty()) />
             <span>Customer</span><span>Interested in</span><span>Received</span><span>Status</span><span class="text-right">Actions</span>
         </div>
@@ -96,7 +96,7 @@
             </div>
         @empty
             <div class="py-20 text-center">
-                <p class="font-display font-extrabold uppercase text-3xl">No enquiries {{ $status || $q ? 'found' : 'yet' }}</p>
+                <p class="font-display font-extrabold uppercase text-xl sm:text-3xl">No enquiries {{ $status || $q ? 'found' : 'yet' }}</p>
                 <p class="mt-1 muted">{{ $status || $q ? 'Try a different search or status.' : 'Quote requests from the contact page will appear here.' }}</p>
             </div>
         @endforelse
@@ -113,8 +113,8 @@
                 <div class="brand-bar h-1.5"></div>
                 <div class="flex items-start justify-between gap-4 px-6 py-5 border-b line">
                     <div class="min-w-0">
-                        <p class="font-mono text-[10px] uppercase tracking-[0.3em] text-brand-400" x-text="view.received"></p>
-                        <h2 id="enquiry-title" class="font-display font-extrabold uppercase text-3xl leading-none mt-1 break-words" x-text="view.name"></h2>
+                        <p class="font-mono text-xs uppercase tracking-[0.3em] text-brand-400" x-text="view.received"></p>
+                        <h2 id="enquiry-title" class="font-display font-extrabold uppercase text-xl sm:text-3xl leading-none mt-1 break-words" x-text="view.name"></h2>
                         <div class="mt-3"><span class="pill" :class="view.status" x-text="view.status_label"></span></div>
                     </div>
                     <button type="button" class="icon-btn shrink-0" @click="view = null" aria-label="Close">
@@ -164,7 +164,7 @@
                         <div class="space-y-2">
                             <template x-for="r in view.replies">
                                 <div class="border line p-3 text-sm">
-                                    <p class="font-mono text-[11px] muted" x-text="r.sent + (r.by ? ' · ' + r.by : '')"></p>
+                                    <p class="font-mono text-xs muted" x-text="r.sent + (r.by ? ' · ' + r.by : '')"></p>
                                     <p class="mt-1 font-semibold" x-text="r.subject"></p>
                                     <p class="mt-1 whitespace-pre-line" x-text="r.body"></p>
                                 </div>
@@ -195,8 +195,8 @@
     {{-- DELETE CONFIRM (single or bulk) --}}
     <div x-show="confirm" x-cloak x-transition.opacity class="overlay z-[80]!" @click="confirm = null"></div>
     <div x-show="confirm" x-cloak x-transition class="modal panel p-7 z-[90]!" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
-        <p class="font-mono text-[10px] uppercase tracking-[0.3em]" style="color:var(--danger)">Can’t be undone</p>
-        <h3 id="confirm-title" class="mt-2 font-display font-extrabold uppercase text-3xl leading-none"
+        <p class="font-mono text-xs uppercase tracking-[0.3em]" style="color:var(--danger)">Can’t be undone</p>
+        <h3 id="confirm-title" class="mt-2 font-display font-extrabold uppercase text-xl sm:text-3xl leading-none"
             x-text="confirm?.bulk ? (selected.length === 1 ? 'Delete 1 enquiry?' : `Delete ${selected.length} enquiries?`) : `Delete enquiry from ${confirm?.name}?`"></h3>
         <form method="POST" :action="confirm?.bulk ? @js(route('admin.enquiries.bulk-destroy')) : confirm?.destroy_url" class="mt-6 flex gap-3">
             @csrf @method('DELETE')

@@ -3,7 +3,7 @@
     @csrf @method('PATCH')
     <label class="pill {{ $order->status->value }} relative pr-6! cursor-pointer hover:border-[var(--line-strong)]" title="Change status">
         <span class="sr-only">Status of {{ $order->reference }}</span>
-        <select name="status" onchange="this.form.requestSubmit()" class="appearance-none bg-transparent border-0 p-0 cursor-pointer uppercase tracking-[.1em] text-[11px] font-mono text-inherit focus:outline-none">
+        <select name="status" onchange="this.form.requestSubmit()" class="appearance-none bg-transparent border-0 p-0 cursor-pointer uppercase tracking-[.1em] text-xs font-mono text-inherit focus:outline-none">
             @foreach (\App\Enums\OrderStatus::cases() as $case)
                 <option value="{{ $case->value }}" @selected($order->status === $case) class="text-[var(--text)] bg-[var(--panel)]">{{ $case->label() }}</option>
             @endforeach

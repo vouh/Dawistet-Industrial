@@ -26,17 +26,17 @@
                             @if ($product->image_url)
                                 <img src="{{ $product->image_url }}" alt="{{ $product->name }}" class="relative img-cover" loading="lazy" />
                             @endif
-                            <span class="absolute top-4 left-4 bg-ink-950/80 backdrop-blur px-3 py-1 font-mono text-[11px] uppercase tracking-widest text-steel-200">{{ $product->category->badge() }}</span>
+                            <span class="absolute top-4 left-4 bg-ink-950/80 backdrop-blur px-3 py-1 font-mono text-xs uppercase tracking-widest text-steel-200">{{ $product->category->badge() }}</span>
                             @if ($product->spec)
-                                <span @class(['absolute top-4 right-4 px-3 py-1 font-mono text-[11px] uppercase tracking-widest', 'bg-gold-400 text-brand-950 font-semibold' => $product->is_hot, 'bg-white/10 text-white backdrop-blur' => ! $product->is_hot])>{{ $product->spec }}</span>
+                                <span @class(['absolute top-4 right-4 px-3 py-1 font-mono text-xs uppercase tracking-widest', 'bg-gold-400 text-brand-950 font-semibold' => $product->is_hot, 'bg-white/10 text-white backdrop-blur' => ! $product->is_hot])>{{ $product->spec }}</span>
                             @endif
                         </a>
                         <div class="flex-1 flex flex-col p-5 sm:p-7">
                             <span class="font-mono text-xs text-brand-400">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
-                            <h3 class="mt-1 font-display font-extrabold uppercase text-3xl text-white"><a href="{{ $product->url() }}" class="hover:text-brand-300 transition">{{ $product->name }}</a></h3>
+                            <h3 class="mt-1 font-display font-extrabold uppercase text-2xl sm:text-3xl text-white break-words"><a href="{{ $product->url() }}" class="hover:text-brand-300 transition">{{ $product->name }}</a></h3>
                             <p class="mt-3 text-steel-300 leading-relaxed">{{ $product->description }}</p>
                             @if ($product->uses)
-                                <p class="mt-5 pt-5 border-t border-white/10 text-sm text-steel-400"><span class="font-mono text-[11px] uppercase tracking-widest text-steel-200 block mb-1">Typical applications</span>{{ $product->uses }}</p>
+                                <p class="mt-5 pt-5 border-t border-white/10 text-sm text-steel-400"><span class="font-mono text-xs uppercase tracking-widest text-steel-200 block mb-1">Typical applications</span>{{ $product->uses }}</p>
                             @endif
                             <div class="mt-auto pt-6">
                                 <div class="flex items-center justify-between gap-4">

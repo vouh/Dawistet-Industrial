@@ -24,7 +24,7 @@
                 <img src="{{ asset('images/40.webp') }}" alt="Dawistet technician installing panels on site" class="img-cover" loading="lazy" />
             </div>
             <div class="reveal zoom relative aspect-[16/10] md:aspect-auto overflow-hidden bg-ink-800" data-delay="1">
-                <img src="{{ asset('images/42.webp') }}" alt="Building a refractory firebox" class="img-cover" loading="lazy" />
+                <img src="{{ asset('images/42.webp') }}" alt="Technician finishing a fire-brick incinerator" class="img-cover" loading="lazy" />
             </div>
         </div>
     </section>
@@ -51,15 +51,15 @@
         </div>
         <div class="max-w-7xl mx-auto px-4 sm:px-6 mt-20 grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div class="reveal border border-white/10 p-8">
-                <p class="font-display font-extrabold text-8xl text-white" data-count="4">0</p>
+                <p class="font-display font-extrabold text-6xl sm:text-8xl text-white" data-count="4">0</p>
                 <p class="mt-2 font-mono text-xs uppercase tracking-widest text-steel-400">Product categories</p>
             </div>
             <div class="reveal border border-white/10 p-8" data-delay="1">
-                <p class="font-display font-extrabold text-8xl text-white" data-count="7">0</p>
+                <p class="font-display font-extrabold text-6xl sm:text-8xl text-white" data-count="7">0</p>
                 <p class="mt-2 font-mono text-xs uppercase tracking-widest text-steel-400">Installation services</p>
             </div>
             <div class="keep-dark reveal bg-brand-600 text-white p-8" data-delay="2">
-                <p class="font-display font-extrabold text-8xl">1</p>
+                <p class="font-display font-extrabold text-6xl sm:text-8xl">1</p>
                 <p class="mt-2 font-mono text-xs uppercase tracking-widest">Partner, enquiry to completion</p>
             </div>
         </div>
