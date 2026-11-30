@@ -24,20 +24,23 @@ jobs:
     services:
       mysql:
         image: mysql:8.0
+        # Throwaway database that exists only for this test run, so no password is needed.
         env:
-          MYSQL_ROOT_PASSWORD: root
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
           MYSQL_DATABASE: dawistet_testing
         ports: ['3306:3306']
         options: >-
-          --health-cmd="mysqladmin ping -proot"
+          --health-cmd="mysqladmin ping"
           --health-interval=10s --health-timeout=5s --health-retries=5
     env:
-      APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
       DB_HOST: 127.0.0.1
       DB_USERNAME: root
-      DB_PASSWORD: root
+      DB_PASSWORD: ''
     steps:
       - uses: actions/checkout@v5
+
+      - name: Generate a one-off app key for the tests
+        run: echo "APP_KEY=base64:$(openssl rand -base64 32)" >> "$GITHUB_ENV"
 
       - uses: shivammathur/setup-php@v2
         with:
