@@ -69,7 +69,7 @@ class AdminUserController extends Controller
 
         $user->delete();
 
-        return back()->with('status', "Admin account {$user->email} deleted");
+        return redirect()->route('admin.settings')->with('status', "Admin account {$user->email} deleted");
     }
 
     /** A readable temporary password, e.g. "Kiln-4827". The super admin can also type their own. */

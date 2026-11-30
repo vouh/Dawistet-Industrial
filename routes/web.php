@@ -72,10 +72,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('/settings/emails', [Admin\SettingsController::class, 'removeEmail'])->name('settings.emails.destroy');
 
         Route::middleware('super_admin')->group(function () {
+            // An account removed in another tab (or by a double-submitted form) returns to Settings instead of a 404.
+            $gone = fn () => redirect()->route('admin.settings')->with('status', 'That admin account no longer exists.');
+
             Route::post('/settings/admins', [Admin\AdminUserController::class, 'store'])->name('admins.store');
-            Route::put('/settings/admins/{user}/password', [Admin\AdminUserController::class, 'resetPassword'])->name('admins.password');
-            Route::patch('/settings/admins/{user}/role', [Admin\AdminUserController::class, 'updateRole'])->name('admins.role');
-            Route::delete('/settings/admins/{user}', [Admin\AdminUserController::class, 'destroy'])->name('admins.destroy');
+            Route::put('/settings/admins/{user}/password', [Admin\AdminUserController::class, 'resetPassword'])->name('admins.password')->missing($gone);
+            Route::patch('/settings/admins/{user}/role', [Admin\AdminUserController::class, 'updateRole'])->name('admins.role')->missing($gone);
+            Route::delete('/settings/admins/{user}', [Admin\AdminUserController::class, 'destroy'])->name('admins.destroy')->missing($gone);
         });
     });
 });

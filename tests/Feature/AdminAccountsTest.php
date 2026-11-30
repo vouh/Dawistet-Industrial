@@ -178,9 +178,21 @@ class AdminAccountsTest extends TestCase
         $this->delete("/admin/settings/admins/{$boss->id}")->assertForbidden();
         $this->put("/admin/settings/admins/{$boss->id}/password", ['temp_password' => 'Oven-1234'])->assertForbidden();
 
-        $this->delete("/admin/settings/admins/{$staff->id}")->assertRedirect();
+        $this->delete("/admin/settings/admins/{$staff->id}")->assertRedirect(route('admin.settings'));
         $this->assertModelMissing($staff);
         $this->assertModelExists($boss);
+    }
+
+    public function test_deleting_an_already_deleted_admin_returns_to_settings_instead_of_404(): void
+    {
+        $this->actingAs($this->superAdmin());
+        $staff = $this->admin();
+
+        $this->delete("/admin/settings/admins/{$staff->id}")->assertRedirect(route('admin.settings'));
+        // A double-submitted form sends the same request again.
+        $this->delete("/admin/settings/admins/{$staff->id}")
+            ->assertRedirect(route('admin.settings'))
+            ->assertSessionHas('status', 'That admin account no longer exists.');
     }
 
     public function test_super_admin_can_create_another_super_admin(): void

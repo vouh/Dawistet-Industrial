@@ -179,10 +179,10 @@
                 <p class="font-mono text-[10px] uppercase tracking-[0.3em]" style="color:var(--danger)">Can’t be undone</p>
                 <h3 id="admin-confirm-title" class="mt-2 font-display font-extrabold uppercase text-3xl leading-none" x-text="`Delete ${confirm?.name}?`"></h3>
                 <p class="mt-3 muted" x-text="confirm && `${confirm.email} will no longer be able to sign in.`"></p>
-                <form method="POST" :action="confirm?.url" class="mt-6 flex gap-3">
+                <form method="POST" :action="confirm?.url" class="mt-6 flex gap-3" x-data="{ busy: false }" @submit="if (busy) { $event.preventDefault() } else { busy = true }">
                     @csrf @method('DELETE')
-                    <button type="button" class="btn btn-ghost flex-1" @click="confirm = null">Cancel</button>
-                    <button type="submit" class="btn btn-danger flex-1">Delete</button>
+                    <button type="button" class="btn btn-ghost flex-1" @click="confirm = null" :disabled="busy">Cancel</button>
+                    <button type="submit" class="btn btn-danger flex-1" :disabled="busy" x-text="busy ? 'Deleting…' : 'Delete'">Delete</button>
                 </form>
             </div>
         </section>
