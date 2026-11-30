@@ -167,7 +167,7 @@ docs/                    this documentation
 | | Local | Hostinger (production) |
 | --- | --- | --- |
 | PHP | Herd Lite (PHP 8.5) | PHP 8.3 (`/opt/alt/php83`) |
-| Database | Local MySQL `dawistet` (or SQLite) | Hostinger MySQL (`u614137255_…`) |
+| Database | Local MySQL `dawistet` | Hostinger MySQL (`u614137255_…`) |
 | Assets | `npm run dev` (hot reload) | `npm run build` locally, upload `public/build` |
 | Web root | `php artisan serve` | `public_html` → symlink to `laravel/public` |
 | Config | `.env` with `APP_ENV=local`, `APP_DEBUG=true` | `.env` with `APP_ENV=production`, `APP_DEBUG=false`, cached config |

@@ -8,7 +8,7 @@ Website and admin dashboard for Dawistet Technology Industrial Company — indus
 | --- | --- |
 | Frontend | HTML5 in Blade templates, Tailwind CSS 4, Alpine.js, vanilla JS |
 | Backend | PHP 8.3+, Laravel 13, Eloquent ORM |
-| Database | MySQL (SQLite works for quick local runs) |
+| Database | MySQL |
 | Tooling | Composer, npm, Vite, Laravel migrations, PHPUnit |
 
 ## Project layout
@@ -34,7 +34,7 @@ tests/Feature/                      public site + admin tests
 
 ## Local setup
 
-Requirements: PHP 8.3+ (with `pdo_mysql` or `pdo_sqlite`), Composer, Node 20+.
+Requirements: PHP 8.3+ (with `pdo_mysql`), MySQL 8+, Composer, Node 20+.
 
 ```bash
 composer install
@@ -55,9 +55,6 @@ DB_PORT=3306
 DB_DATABASE=dawistet
 DB_USERNAME=root
 DB_PASSWORD=
-
-# For a quick run without MySQL use instead:
-# DB_CONNECTION=sqlite   (and remove the other DB_* lines)
 
 SESSION_DRIVER=database
 CACHE_STORE=database
@@ -92,6 +89,8 @@ Run the tests with `php artisan test`.
 - To reload the original catalogue (this **replaces all products**): `php artisan db:seed --class=ProductSeeder`.
 
 ## Deploying to Hostinger
+
+Automated deploys over SSH with GitHub Actions are set up as described in [docs/deployment.md](docs/deployment.md). The manual steps below still work for a one-off deploy.
 
 1. In hPanel, create a MySQL database and user. Set PHP to 8.3 or newer.
 2. Build assets locally with `npm run build`, then upload the project, including `public/build`, or deploy it with Git.

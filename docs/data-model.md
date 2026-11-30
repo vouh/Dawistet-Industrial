@@ -1,7 +1,7 @@
 # Data Model & Database Design
 
 Dawistet Industrial — website and admin dashboard
-Database: **MySQL 8+** (production on Hostinger; SQLite works for quick local runs)
+Database: **MySQL 8+** (local and production on Hostinger)
 Schema source of truth: `database/migrations/`
 
 ---

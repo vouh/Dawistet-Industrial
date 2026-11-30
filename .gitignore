@@ -17,7 +17,6 @@
 /storage/*.key
 /storage/pail
 /vendor
-/database/*.sqlite
 __pycache__/
 _ide_helper.php
 Thumbs.db

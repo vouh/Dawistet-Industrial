@@ -115,8 +115,8 @@ return [
     */
 
     'from' => [
-        'address' => $resendFromParts[2] ?? $resendFrom ?: env('MAIL_FROM_ADDRESS', 'hello@example.com'),
-        'name' => ($resendFromParts[1] ?? '') ?: env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
+        'address' => $resendFromParts[2] ?? $resendFrom ?: 'hello@example.com',
+        'name' => ($resendFromParts[1] ?? '') ?: env('APP_NAME', 'Laravel'),
     ],
 
 ];
