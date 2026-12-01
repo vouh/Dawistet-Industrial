@@ -77,7 +77,9 @@ class CategoriesTest extends TestCase
         $this->assertTrue($product->category->is($category));
 
         // Only categories with products on show get a tab on the Products page.
-        $this->get('/products')->assertOk()->assertSee('Pipe Insulation')->assertDontSee('>Accessories</button>', false);
+        $this->get('/products')->assertOk()
+            ->assertSee('>Pipe Insulation</button>', false)
+            ->assertDontSee('>Accessories</button>', false);
         $this->get($product->url())->assertOk()->assertSee('Pipe Insulation');
         $this->get('/admin/products?category=pipe-insulation')->assertOk()->assertSee('Pipe Wrap');
     }

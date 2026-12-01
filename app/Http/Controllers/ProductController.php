@@ -18,7 +18,8 @@ class ProductController extends Controller
         return view('pages.products', [
             'products' => $products,
             // Only categories with products on show get a filter tab.
-            'categories' => Category::lookup()->only($used->all())->values(),
+            // (Eloquent's only() matches model ids, so filter by slug explicitly.)
+            'categories' => Category::lookup()->filter(fn (Category $c) => $used->contains($c->slug))->values(),
         ]);
     }
 
