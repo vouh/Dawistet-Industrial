@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin;
 use App\Http\Controllers\EnquiryController;
 use App\Http\Controllers\OrderRequestController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SiteSearchController;
 use Illuminate\Support\Facades\Route;
 
@@ -20,6 +21,7 @@ Route::view('/privacy', 'pages.privacy')->name('privacy');
 Route::get('/contact', [EnquiryController::class, 'create'])->name('contact');
 Route::get('/search/suggest', [SiteSearchController::class, 'suggest'])->middleware('throttle:60,1')->name('search.suggest');
 Route::post('/contact', [EnquiryController::class, 'store'])->middleware('throttle:5,1')->name('enquiries.store');
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
 // Keep links to the old static pages working.
 foreach (['index' => '/', 'about' => '/about', 'products' => '/products', 'services' => '/services', 'projects' => '/projects', 'contact' => '/contact'] as $old => $new) {

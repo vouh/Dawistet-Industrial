@@ -1,6 +1,10 @@
+@php($projects = \App\Models\Project::published()->ordered()->get())
 <x-layouts.site
     title="Projects | Dawistet Industrial"
-    description="Recent Dawistet installation projects — pizza ovens, industrial cladding, cyclones, roof ventilation and refractory linings in Kenya.">
+    description="Recent Dawistet installation projects — pizza ovens, industrial cladding, cyclones, roof ventilation and refractory linings in Kenya."
+    :keywords="[...$projects->map(fn ($p) => $p->title.' Kenya')->unique(), 'insulation projects Kenya', 'refractory installation portfolio']"
+    :image="$projects->first()?->image_url"
+    :schema="[\App\Support\Seo::breadcrumbs(['Home' => route('home'), 'Projects' => route('projects')])]">
 
     <x-page-hero image="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=2000&q=80" height="min-h-[70svh]" glow>
         Proof in<br /><span class="text-brand-400">the field.</span>
@@ -11,10 +15,11 @@
             <p class="reveal max-w-2xl text-lg text-steel-300">A selection of installations completed by our crews — from refractory-built pizza ovens to cladding and roof ventilation on working plant.</p>
 
             <div class="mt-14 grid md:grid-cols-6 md:grid-flow-dense gap-4 auto-rows-[280px]">
-                {{-- grid-flow-dense lets smaller tiles fill gaps left by the sizes chosen in the admin. --}}
-                @foreach (\App\Models\Project::published()->ordered()->get() as $project)
-                    @php($large = $project->size === 'large')
-                    @php($span = ['large' => 'md:col-span-4 md:row-span-2', 'wide' => 'md:col-span-4', 'half' => 'md:col-span-3'][$project->size] ?? 'md:col-span-2')
+                {{-- Sizes come from the admin or, when left on automatic, from a pattern; grid-flow-dense fills any gaps. --}}
+                @foreach ($projects as $project)
+                    @php($size = $project->sizeAt($loop->index))
+                    @php($large = $size === 'large')
+                    @php($span = ['large' => 'md:col-span-4 md:row-span-2', 'wide' => 'md:col-span-4', 'half' => 'md:col-span-3'][$size] ?? 'md:col-span-2')
                     <figure class="keep-dark reveal zoom group relative overflow-hidden bg-ink-800 img-fallback {{ $span }}" @if ($loop->index % 3) data-delay="{{ $loop->index % 3 }}" @endif>
                         <span @class(['absolute inset-0 grid place-items-center font-display font-extrabold uppercase text-white/10', $large ? 'text-6xl' : 'text-5xl']) aria-hidden="true">{{ $project->tag }}</span>
                         @if ($project->image_url)

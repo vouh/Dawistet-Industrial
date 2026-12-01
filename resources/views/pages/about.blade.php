@@ -1,6 +1,8 @@
 <x-layouts.site
     title="About | Dawistet Technology Industrial Limited"
-    description="One company for industrial insulation materials and installation in Kenya — Dawistet Technology Industrial Limited.">
+    description="One company for industrial insulation materials and installation in Kenya — Dawistet Technology Industrial Limited."
+    keywords="about Dawistet, Dawistet Technology Industrial Limited, insulation company Kenya, refractory company Nairobi, industrial installation contractors Kenya"
+    :schema="[\App\Support\Seo::breadcrumbs(['Home' => route('home'), 'About' => route('about')])]">
 
     <x-page-hero image="https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=2000&q=80">
         One company.<br /><span class="text-brand-400">Every</span> <span class="text-outline">degree.</span>

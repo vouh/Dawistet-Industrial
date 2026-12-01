@@ -4,7 +4,11 @@
 @endphp
 <x-layouts.site
     :title="$product->name.' | '.$product->category->label().' — Dawistet'"
-    :description="Str::limit($product->description, 155)">
+    :description="Str::limit($product->description, 155)"
+    :keywords="\App\Support\Seo::productKeywords($product)"
+    :image="$product->image_url"
+    type="product"
+    :schema="[\App\Support\Seo::product($product), \App\Support\Seo::breadcrumbs(['Home' => route('home'), 'Products' => route('products'), $product->category->label() => route('products').'?category='.$product->category->value, $product->name => $product->url()])]">
 
     <div x-data="orderForm(@js(\App\Models\Product::orderFormReopen($errors)))" @keydown.escape.window="close()">
     <section class="pt-32 sm:pt-36 pb-20 sm:pb-28">
@@ -26,7 +30,7 @@
                     <div class="keep-dark zoom relative aspect-[4/3] overflow-hidden bg-ink-800 img-fallback cut-corner">
                         <span class="absolute inset-0 grid place-items-center font-display font-extrabold uppercase text-[2rem] min-[380px]:text-4xl sm:text-6xl text-white/10 text-center px-6 leading-none" aria-hidden="true">{{ $product->name }}</span>
                         @if ($product->image_url)
-                            <img src="{{ $product->image_url }}" alt="{{ $product->name }}" class="relative img-cover" />
+                            <img src="{{ $product->image_url }}" alt="{{ $product->name }} — {{ $product->category->label() }} in Kenya" class="relative img-cover" />
                         @endif
                         <span class="absolute top-4 left-4 bg-ink-950/80 backdrop-blur px-3 py-1 font-mono text-xs uppercase tracking-widest text-steel-200">{{ $product->category->badge() }}</span>
                         @if ($product->spec)

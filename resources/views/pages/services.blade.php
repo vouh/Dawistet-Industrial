@@ -1,6 +1,10 @@
+@php($services = \App\Models\Service::published()->ordered()->get())
 <x-layouts.site
     title="Services | Industrial Installation — Dawistet"
-    description="Boiler installation, industrial cladding, cyclones, incinerators, pizza ovens, fireplaces and roofing installed by Dawistet across Kenya.">
+    description="Boiler installation, industrial cladding, cyclones, incinerators, pizza ovens, fireplaces and roofing installed by Dawistet across Kenya."
+    :keywords="[...$services->map(fn ($s) => $s->title.' Kenya'), 'insulation installation Kenya', 'refractory lining contractors', 'industrial installation services Nairobi']"
+    image="images/industrial-cladding.webp"
+    :schema="[\App\Support\Seo::services($services), \App\Support\Seo::breadcrumbs(['Home' => route('home'), 'Services' => route('services')])]">
 
     <x-page-hero image="https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=2000&q=80" size="text-[1.875rem] sm:text-[7vw] lg:text-[5.5rem]">
         We supply it.<br /><span class="text-brand-400">We install it.</span>
@@ -8,7 +12,7 @@
 
     <section class="py-24 sm:py-32">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-28">
-            @foreach (\App\Models\Service::published()->ordered()->get() as $service)
+            @foreach ($services as $service)
                 {{-- Alternate the image left / right on large screens. --}}
                 @php($flip = $loop->even)
                 <article id="{{ $service->slug }}" class="scroll-mt-32 grid lg:grid-cols-12 gap-10 items-center">

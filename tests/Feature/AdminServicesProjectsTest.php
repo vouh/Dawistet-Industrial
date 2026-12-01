@@ -81,9 +81,12 @@ class AdminServicesProjectsTest extends TestCase
     {
         $this->actingAs(User::factory()->create());
 
-        $this->post('/admin/projects', ['title' => 'Bakery Oven', 'tag' => 'Ovens', 'size' => 'half', 'status' => 'published'])
+        // Tile size is optional.
+        $this->post('/admin/projects', ['title' => 'Bakery Oven', 'tag' => 'Ovens', 'size' => '', 'status' => 'published'])
             ->assertRedirect()->assertSessionHasNoErrors();
         $project = Project::latest('id')->first();
+        $this->assertNull($project->size);
+        $this->assertSame('large', $project->sizeAt(7)); // 8th tile starts the pattern again
         $this->get('/projects')->assertSee('Bakery Oven');
 
         $this->patch("/admin/projects/{$project->id}/move", ['direction' => 'up'])->assertRedirect();

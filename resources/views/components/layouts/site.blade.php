@@ -1,6 +1,7 @@
-@props(['title', 'description' => null])
+@props(['title', 'description' => null, 'keywords' => null, 'image' => null, 'type' => 'website', 'schema' => [], 'noindex' => false])
+@php($canonical = url()->current())
 <!doctype html>
-<html lang="en">
+<html lang="en-KE">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -8,6 +9,33 @@
     @if ($description)
         <meta name="description" content="{{ $description }}" />
     @endif
+    <meta name="keywords" content="{{ \App\Support\Seo::keywords($keywords) }}" />
+    <meta name="robots" content="{{ $noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1' }}" />
+    <link rel="canonical" href="{{ $canonical }}" />
+    <link rel="sitemap" type="application/xml" href="{{ route('sitemap') }}" />
+    <meta name="author" content="{{ config('site.company') }}" />
+    <meta name="geo.region" content="KE-110" />
+    <meta name="geo.placename" content="Nairobi" />
+
+    {{-- Link previews (WhatsApp, Facebook, LinkedIn, X) --}}
+    <meta property="og:type" content="{{ $type }}" />
+    <meta property="og:site_name" content="Dawistet Industrial" />
+    <meta property="og:locale" content="en_KE" />
+    <meta property="og:title" content="{{ $title }}" />
+    @if ($description)
+        <meta property="og:description" content="{{ $description }}" />
+    @endif
+    <meta property="og:url" content="{{ $canonical }}" />
+    <meta property="og:image" content="{{ \App\Support\Seo::imageUrl($image) }}" />
+    <meta property="og:image:alt" content="{{ $title }}" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="{{ $title }}" />
+    @if ($description)
+        <meta name="twitter:description" content="{{ $description }}" />
+    @endif
+    <meta name="twitter:image" content="{{ \App\Support\Seo::imageUrl($image) }}" />
+
+    <script type="application/ld+json">{!! \App\Support\Seo::graph($schema) !!}</script>
     @include('partials.theme-init')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>

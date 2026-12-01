@@ -4,7 +4,7 @@
         'title' => $p->title,
         'tag' => $p->tag,
         'text' => $p->text,
-        'size' => $p->size,
+        'size' => $p->size ?? '',
         'alt' => $p->alt,
         'status' => $p->status,
         'image' => $p->image,
@@ -21,7 +21,7 @@
 @endphp
 <x-layouts.admin title="Projects" section="Projects">
     <div x-data="catalogPage(@js(['storeUrl' => route('admin.projects.store'), 'reopen' => $reopen,
-             'blank' => ['title' => '', 'tag' => '', 'text' => '', 'size' => 'small', 'alt' => '', 'status' => 'published'],
+             'blank' => ['title' => '', 'tag' => '', 'text' => '', 'size' => '', 'alt' => '', 'status' => 'published'],
              'autoOpen' => $rows[request()->integer('edit')] ?? null, 'autoAdd' => request()->boolean('add')]))"
          @keydown.escape.window="escape()">
 
@@ -74,7 +74,7 @@
                             <p class="text-sm muted truncate"><span class="text-brand-400 font-semibold">{{ $project->tag }}</span>@if ($project->text) · {{ $project->text }}@endif</p>
                         </div>
                     </div>
-                    <span class="hidden md:block text-sm">{{ Str::before($sizes[$project->size] ?? $project->size, ' (') }}</span>
+                    <span class="hidden md:block text-sm {{ $project->size ? '' : 'muted' }}">{{ $project->size ? Str::before($sizes[$project->size] ?? $project->size, ' (') : 'Automatic' }}</span>
                     @include('admin.partials.move-buttons', ['route' => route('admin.projects.move', $project), 'name' => $project->title,
                         'first' => ! $filtered && $loop->first, 'last' => ! $filtered && $loop->last, 'class' => 'hidden md:flex'])
                     <form method="POST" action="{{ route('admin.projects.toggle', $project) }}" class="hidden md:block">
@@ -166,13 +166,14 @@
 
                 <div class="grid grid-cols-2 gap-4">
                     <label class="block">
-                        <span class="a-label">Tile size</span>
+                        <span class="a-label">Tile size (optional)</span>
                         <select name="size" x-model="form.size" class="a-field">
+                            <option value="">Automatic</option>
                             @foreach ($sizes as $value => $label)
                                 <option value="{{ $value }}">{{ $label }}</option>
                             @endforeach
                         </select>
-                        <span class="block mt-1 text-xs muted">How big the photo is in the gallery.</span>
+                        <span class="block mt-1 text-xs muted">How big the photo is in the gallery. Leave on Automatic to fit the layout.</span>
                         @error('size', 'project') <p class="a-error">{{ $message }}</p> @enderror
                     </label>
                     <label class="block">

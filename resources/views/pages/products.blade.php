@@ -1,6 +1,8 @@
 <x-layouts.site
     title="Products | Industrial Insulation & Refractory Materials — Dawistet"
-    description="Rockwool, ceramic fibre, fire bricks, Maxheat castables, acoustic foam, Armaflex and more — industrial insulation and refractory materials in Kenya.">
+    description="Rockwool, ceramic fibre, fire bricks, Maxheat castables, acoustic foam, Armaflex and more — industrial insulation and refractory materials in Kenya."
+    :keywords="[...collect($categories)->map(fn ($c) => $c->label().' Kenya'), ...$products->take(15)->map(fn ($p) => $p->name.' Kenya'), 'insulation materials price list Kenya']"
+    :schema="[\App\Support\Seo::productList($products), \App\Support\Seo::breadcrumbs(['Home' => route('home'), 'Products' => route('products')])]">
 
     <div x-data="orderForm(@js(\App\Models\Product::orderFormReopen($errors)))" @keydown.escape.window="close()">
     <section class="pt-36 sm:pt-40 pb-20 sm:pb-28"
@@ -24,7 +26,7 @@
                         <a href="{{ $product->url() }}" class="keep-dark zoom relative block aspect-[4/3] overflow-hidden bg-ink-800 img-fallback" tabindex="-1" aria-hidden="true">
                             <span class="absolute inset-0 grid place-items-center font-display font-extrabold uppercase text-3xl sm:text-5xl text-white/10 text-center px-4 leading-none" aria-hidden="true">{{ $product->name }}</span>
                             @if ($product->image_url)
-                                <img src="{{ $product->image_url }}" alt="{{ $product->name }}" class="relative img-cover" loading="lazy" />
+                                <img src="{{ $product->image_url }}" alt="{{ $product->name }} — {{ $product->category->label() }} in Kenya" class="relative img-cover" loading="lazy" />
                             @endif
                             <span class="absolute top-4 left-4 bg-ink-950/80 backdrop-blur px-3 py-1 font-mono text-xs uppercase tracking-widest text-steel-200">{{ $product->category->badge() }}</span>
                             @if ($product->spec)

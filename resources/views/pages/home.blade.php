@@ -1,6 +1,8 @@
 <x-layouts.site
     title="Dawistet Industrial | Insulation, Refractory & Industrial Installation — Kenya"
-    description="Dawistet Technology Industrial Limited supplies thermal, refractory and acoustic insulation materials and installs boilers, cladding, cyclones, incinerators, ovens and roofing across Kenya.">
+    description="Dawistet Technology Industrial Limited supplies thermal, refractory and acoustic insulation materials and installs boilers, cladding, cyclones, incinerators, ovens and roofing across Kenya."
+    keywords="insulation materials Kenya, rockwool Kenya, ceramic fibre blanket Kenya, fire bricks Nairobi, refractory castable Kenya, acoustic insulation Kenya, boiler insulation, industrial cladding Kenya, pizza oven builders Nairobi, incinerator construction Kenya"
+    image="images/boiler-installation.webp">
 
     {{-- HERO --}}
     <section class="keep-dark relative min-h-[100svh] flex items-end overflow-hidden cut-bottom bg-ink-900">

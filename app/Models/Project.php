@@ -19,5 +19,14 @@ class Project extends Model
         'large' => 'Feature (⅔ width, double height)',
     ];
 
+    /** Sizes used, in turn, for projects left on automatic. Seven tiles fill the 6-column grid with no gaps. */
+    private const AUTO_PATTERN = ['large', 'small', 'small', 'half', 'half', 'small', 'wide'];
+
     protected $fillable = ['tag', 'title', 'text', 'image', 'alt', 'size', 'status', 'sort_order'];
+
+    /** The chosen size, or the automatic one for the project's position in the gallery (0-based). */
+    public function sizeAt(int $position): string
+    {
+        return $this->size ?: self::AUTO_PATTERN[$position % count(self::AUTO_PATTERN)];
+    }
 }
