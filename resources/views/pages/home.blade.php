@@ -150,10 +150,10 @@
                 <a href="{{ route('services') }}" class="reveal btn-primary mt-10 inline-flex items-center gap-3 font-bold uppercase tracking-wider px-8 py-5 cut-corner-sm transition-colors" data-delay="3">All services →</a>
             </div>
             <ol class="lg:col-span-7 border-t border-white/10">
-                @foreach (collect(config('site.services'))->whereNotNull('summary') as $service)
-                    <li class="reveal"><a href="{{ route('services') }}#{{ $service['id'] }}" class="group flex items-start gap-6 py-7 border-b border-white/10 hover:pl-3 transition-all">
+                @foreach (\App\Models\Service::published()->whereNotNull('summary')->where('summary', '!=', '')->ordered()->get() as $service)
+                    <li class="reveal"><a href="{{ $service->url() }}" class="group flex items-start gap-6 py-7 border-b border-white/10 hover:pl-3 transition-all">
                         <span class="font-mono text-sm text-brand-400 pt-2">0{{ $loop->iteration }}</span>
-                        <span class="flex-1"><span class="block font-display font-bold uppercase text-3xl sm:text-4xl text-white group-hover:text-brand-300 transition">{{ $service['title'] }}</span><span class="block mt-2 text-steel-400">{{ $service['summary'] }}</span></span>
+                        <span class="flex-1"><span class="block font-display font-bold uppercase text-3xl sm:text-4xl text-white group-hover:text-brand-300 transition">{{ $service->title }}</span><span class="block mt-2 text-steel-400">{{ $service->summary }}</span></span>
                         <span class="text-2xl text-steel-400 group-hover:text-brand-400 group-hover:translate-x-1 transition pt-2">↗</span></a></li>
                 @endforeach
             </ol>

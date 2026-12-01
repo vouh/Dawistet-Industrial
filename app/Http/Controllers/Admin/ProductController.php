@@ -3,17 +3,19 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\ProductCategory;
+use App\Http\Controllers\Admin\Concerns\StoresImages;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Support\InputRules;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class ProductController extends Controller
 {
+    use StoresImages;
+
     public function index(Request $request): View
     {
         $filters = [
@@ -89,37 +91,11 @@ class ProductController extends Controller
             'uses' => InputRules::text('255'),
             'price' => InputRules::amount(required: false),
             'status' => ['required', Rule::in(['published', 'draft'])],
-            'image_file' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp,gif', 'max:4096'],
-            'image_url' => ['nullable', 'url:http,https', 'max:2048'],
-            'remove_image' => ['nullable', 'boolean'],
+            ...$this->imageRules(),
         ]);
 
         $data['is_hot'] = $request->boolean('is_hot');
 
-        // Image precedence: new upload → pasted URL → remove → keep existing.
-        $image = $product?->image;
-        if ($request->hasFile('image_file')) {
-            $image = $request->file('image_file')->store('products', 'public');
-        } elseif (! empty($data['image_url'])) {
-            $image = $data['image_url'];
-        } elseif ($request->boolean('remove_image')) {
-            $image = null;
-        }
-
-        if ($product && $image !== $product->image) {
-            $this->deleteStoredImage($product);
-        }
-
-        $data['image'] = $image;
-        unset($data['image_file'], $data['image_url'], $data['remove_image']);
-
-        return $data;
-    }
-
-    private function deleteStoredImage(Product $product): void
-    {
-        if ($product->hasStoredImage()) {
-            Storage::disk('public')->delete($product->image);
-        }
+        return $this->withImage($request, $data, $product, 'products');
     }
 }

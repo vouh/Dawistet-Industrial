@@ -39,37 +39,44 @@ Alpine.data('themeToggle', () => ({
     },
 }));
 
-// Products page: add/edit drawer and delete confirmation.
-// `reopen` carries the product id and old input after a failed save, so the drawer comes back with the errors.
-Alpine.data('productsPage', ({ storeUrl, defaultCategory, reopen, autoOpen = null, autoAdd = false }) => ({
+// Products, Services and Projects pages: add/edit drawer and delete confirmation.
+// `blank` is an empty form; its true/false fields are checkboxes.
+// `reopen` carries the record and old input after a failed save, so the drawer comes back with the errors.
+Alpine.data('catalogPage', ({ storeUrl, blank, reopen, autoOpen = null, autoAdd = false }) => ({
     drawer: false,
-    editing: null,       // product being edited, or null when adding
+    editing: null,       // record being edited, or null when adding
     form: {},
     preview: null,       // image shown in the dropzone
     removeImage: false,
     dragging: false,
-    confirm: null,       // product pending deletion
+    confirm: null,       // record pending deletion
     lastFocus: null,
 
     init() {
         // Reopen after a failed save, or open from a search suggestion (?edit=ID / ?add=1).
-        if (reopen) this.open(reopen.product, reopen.old);
+        if (reopen) this.open(reopen.record, reopen.old);
         else if (autoOpen) this.open(autoOpen);
         else if (autoAdd) this.open();
     },
 
     blank() {
-        return { name: '', category: defaultCategory, spec: '', description: '', uses: '', price: '', status: 'published', is_hot: false, image_url: '' };
+        return { ...blank, image_url: '' };
     },
 
-    open(product = null, old = null) {
+    open(record = null, old = null) {
         this.lastFocus = document.activeElement;
-        this.editing = product;
-        const base = product
-            ? { ...this.blank(), ...product, price: product.price ?? '', image_url: /^https?:/.test(product.image || '') ? product.image : '' }
-            : this.blank();
-        this.form = old ? { ...base, ...old, is_hot: !!old.is_hot } : base;
-        this.preview = product?.image_url || null;
+        this.editing = record;
+        const base = this.blank();
+        if (record) {
+            for (const key in base) base[key] = record[key] ?? base[key];
+            base.image_url = /^https?:/.test(record.image || '') ? record.image : '';
+        }
+        if (old) {
+            // An unticked checkbox is missing from the old input.
+            for (const key in base) base[key] = typeof base[key] === 'boolean' ? !!old[key] : (old[key] ?? base[key]);
+        }
+        this.form = base;
+        this.preview = record?.image_url || null;
         this.removeImage = false;
         this.$refs.file && (this.$refs.file.value = '');
         this.drawer = true;
@@ -115,9 +122,9 @@ Alpine.data('productsPage', ({ storeUrl, defaultCategory, reopen, autoOpen = nul
         this.removeImage = true;
     },
 
-    askDelete(product) {
+    askDelete(record) {
         this.lastFocus = document.activeElement;
-        this.confirm = product;
+        this.confirm = record;
         this.$nextTick(() => this.$refs.confirmYes?.focus());
     },
 

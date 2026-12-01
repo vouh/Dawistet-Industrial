@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Product;
+use App\Models\Service;
 use App\Support\InputRules;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -37,10 +38,12 @@ class SiteSearchController extends Controller
                 'image' => $p->image_url,
             ]);
 
-        $services = collect(config('site.services'))
-            ->filter(fn ($s) => $matches($s['title'], $s['text'] ?? '', implode(' ', $s['points'] ?? [])))
-            ->take(4)
-            ->map(fn ($s) => ['type' => 'Service', 'label' => $s['title'], 'sub' => Str::limit($s['text'] ?? '', 70), 'url' => route('services').'#'.$s['id'], 'image' => null]);
+        $services = Service::published()
+            ->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('text', 'like', $like)->orWhere('points', 'like', $like))
+            ->ordered()
+            ->limit(4)
+            ->get()
+            ->map(fn (Service $s) => ['type' => 'Service', 'label' => $s->title, 'sub' => Str::limit($s->text, 70), 'url' => $s->url(), 'image' => null]);
 
         $pages = collect(config('site.nav'))
             ->filter(fn ($label, $route) => $matches($label, self::PAGE_KEYWORDS[$route] ?? ''))

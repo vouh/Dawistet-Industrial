@@ -58,6 +58,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::patch('/products/{product}/toggle', [Admin\ProductController::class, 'toggle'])->name('products.toggle');
         Route::resource('products', Admin\ProductController::class)->only(['index', 'store', 'update', 'destroy']);
 
+        Route::patch('/services/{service}/toggle', [Admin\ServiceController::class, 'toggle'])->name('services.toggle');
+        Route::patch('/services/{service}/move', [Admin\ServiceController::class, 'move'])->name('services.move');
+        Route::resource('services', Admin\ServiceController::class)->only(['index', 'store', 'update', 'destroy']);
+
+        Route::patch('/projects/{project}/toggle', [Admin\ProjectController::class, 'toggle'])->name('projects.toggle');
+        Route::patch('/projects/{project}/move', [Admin\ProjectController::class, 'move'])->name('projects.move');
+        Route::resource('projects', Admin\ProjectController::class)->only(['index', 'store', 'update', 'destroy']);
+
         Route::post('/enquiries/{enquiry}/reply', [Admin\EnquiryController::class, 'reply'])->middleware('throttle:20,1')->name('enquiries.reply');
         Route::delete('/enquiries', [Admin\EnquiryController::class, 'bulkDestroy'])->name('enquiries.bulk-destroy');
         Route::resource('enquiries', Admin\EnquiryController::class)->only(['index', 'update', 'destroy']);
