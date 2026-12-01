@@ -42,8 +42,8 @@ class Seo
             "{$product->name} price in Kenya",
             "buy {$product->name}",
             $product->spec ? "{$product->name} {$product->spec}" : null,
-            $product->category->label(),
-            "{$product->category->label()} Kenya",
+            $product->category?->name,
+            $product->category ? "{$product->category->name} Kenya" : null,
             ...$product->usesList(),
         ];
     }
@@ -101,7 +101,7 @@ class Seo
             'name' => $product->name,
             'description' => $product->description,
             'image' => $product->image_url ? [$product->image_url] : null,
-            'category' => $product->category->label(),
+            'category' => $product->category?->name,
             'sku' => 'DW-'.$product->id,
             'brand' => ['@type' => 'Brand', 'name' => 'Dawistet Industrial'],
             'url' => $product->url(),

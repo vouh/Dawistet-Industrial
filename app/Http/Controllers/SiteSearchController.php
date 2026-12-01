@@ -33,7 +33,7 @@ class SiteSearchController extends Controller
             ->map(fn (Product $p) => [
                 'type' => 'Product',
                 'label' => $p->name,
-                'sub' => collect([$p->category->label(), $p->spec])->filter()->implode(' · '),
+                'sub' => collect([$p->category?->name, $p->spec])->filter()->implode(' · '),
                 'url' => $p->url(),
                 'image' => $p->image_url,
             ]);

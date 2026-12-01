@@ -2,7 +2,7 @@
     $rows = $products->map(fn ($p) => [
         'id' => $p->id,
         'name' => $p->name,
-        'category' => $p->category->value,
+        'category' => $p->category?->slug,
         'spec' => $p->spec,
         'description' => $p->description,
         'uses' => $p->uses,
@@ -23,7 +23,7 @@
 @endphp
 <x-layouts.admin title="Products" section="Products">
     <div x-data="catalogPage(@js(['storeUrl' => route('admin.products.store'), 'reopen' => $reopen,
-             'blank' => ['name' => '', 'category' => $filters['category'] ?? 'thermal', 'spec' => '', 'description' => '', 'uses' => '', 'price' => '', 'status' => 'published', 'is_hot' => false],
+             'blank' => ['name' => '', 'category' => $filters['category'] ?? $categories->first()?->slug ?? '', 'spec' => '', 'description' => '', 'uses' => '', 'price' => '', 'status' => 'published', 'is_hot' => false],
              'autoOpen' => $rows[request()->integer('edit')] ?? null, 'autoAdd' => request()->boolean('add')]))"
          @keydown.escape.window="escape()">
 
@@ -132,7 +132,7 @@
             <nav class="flex gap-2 overflow-x-auto pb-1 xl:pb-0" aria-label="Category">
                 <a href="{{ $filterUrl(['category' => null]) }}" class="chip" aria-current="{{ $filters['category'] ? 'false' : 'true' }}">All</a>
                 @foreach ($categories as $category)
-                    <a href="{{ $filterUrl(['category' => $category->value]) }}" class="chip" aria-current="{{ $filters['category'] === $category->value ? 'true' : 'false' }}">{{ $category->shortLabel() }}</a>
+                    <a href="{{ $filterUrl(['category' => $category->slug]) }}" class="chip" aria-current="{{ $filters['category'] === $category->slug ? 'true' : 'false' }}">{{ $category->name }}</a>
                 @endforeach
             </nav>
             <select name="status" class="a-field w-auto! xl:ml-auto" aria-label="Filter by status" onchange="this.form.requestSubmit()">
@@ -164,7 +164,7 @@
                             <p class="text-sm muted truncate">@if ($product->spec)<span @class(['text-brand-400 font-semibold' => $product->is_hot])>{{ $product->spec }}</span> · @endif{{ $product->uses ?: $product->description }}</p>
                         </div>
                     </div>
-                    <span class="hidden md:block text-sm font-semibold">{{ $product->category->label() }}</span>
+                    <span class="hidden md:block text-sm font-semibold">{{ $product->category?->name }}</span>
                     <span class="hidden md:block font-mono text-sm">{!! $product->price_label ? e($product->price_label) : '<span class="muted">—</span>' !!}</span>
                     <form method="POST" action="{{ route('admin.products.toggle', $product) }}" class="hidden md:block">
                         @csrf @method('PATCH')
@@ -229,14 +229,21 @@
                 </label>
 
                 <div class="grid grid-cols-2 gap-4">
-                    <label class="block">
-                        <span class="a-label">Category *</span>
-                        <select name="category" x-model="form.category" class="a-field" required>
+                    <div class="block">
+                        <span class="flex items-baseline justify-between gap-2">
+                            <label for="product-category" class="a-label">Category *</label>
+                            <a href="{{ route('admin.settings') }}#categories" class="text-xs muted hover:text-brand-400">Manage</a>
+                        </span>
+                        <select id="product-category" name="category" x-model="form.category" class="a-field" required @error('category', 'product') aria-invalid="true" @enderror>
                             @foreach ($categories as $category)
-                                <option value="{{ $category->value }}">{{ $category->label() }}</option>
+                                <option value="{{ $category->slug }}">{{ $category->name }}</option>
                             @endforeach
                         </select>
-                    </label>
+                        @if ($categories->isEmpty())
+                            <p class="a-error">Add a category in Settings first.</p>
+                        @endif
+                        @error('category', 'product') <p class="a-error">{{ $message }}</p> @enderror
+                    </div>
                     <label class="block">
                         <span class="a-label">Spec badge</span>
                         <input name="spec" x-model="form.spec" class="a-field" maxlength="60" placeholder="e.g. 1600°C" />

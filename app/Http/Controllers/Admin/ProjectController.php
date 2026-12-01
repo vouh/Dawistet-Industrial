@@ -46,10 +46,7 @@ class ProjectController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $data = $this->validated($request);
-        $data['sort_order'] = (int) Project::max('sort_order') + 1;
-
-        $project = Project::create($data);
+        [$project] = Project::createAtTop($this->validated($request));
 
         return back()->with('status', "“{$project->title}” added".($project->isPublished() ? ' and live' : ' as draft'));
     }

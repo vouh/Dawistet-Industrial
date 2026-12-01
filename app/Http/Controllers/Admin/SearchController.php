@@ -48,7 +48,7 @@ class SearchController extends Controller
             'Pages & actions' => $this->pages($q),
             'Products' => $found['products']->map(fn (Product $p) => [
                 'title' => $p->name,
-                'subtitle' => $p->category->label().($p->spec ? " · {$p->spec}" : '').($p->isPublished() ? '' : ' · draft'),
+                'subtitle' => $p->category?->name.($p->spec ? " · {$p->spec}" : '').($p->isPublished() ? '' : ' · draft'),
                 'url' => route('admin.products.index', ['edit' => $p->id]),
             ]),
             'Enquiries' => $found['enquiries']->map(fn (Enquiry $e) => [

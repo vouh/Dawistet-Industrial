@@ -72,7 +72,7 @@ class ProductImportTest extends TestCase
             ->assertSessionHas('status', '2 products imported');
 
         $blanket = Product::where('name', 'Ceramic Fibre Blanket 128kg/m³')->sole();
-        $this->assertSame('thermal', $blanket->category->value);
+        $this->assertSame('thermal', $blanket->category->slug);
         $this->assertSame(4500, $blanket->price);
         $this->assertSame('published', $blanket->status);
         $this->assertTrue($blanket->is_hot);
@@ -80,7 +80,7 @@ class ProductImportTest extends TestCase
         $this->assertNull($blanket->image);
 
         $foam = Product::where('name', 'Acoustic Foam')->sole();
-        $this->assertSame('acoustic', $foam->category->value);
+        $this->assertSame('acoustic', $foam->category->slug);
         $this->assertSame('draft', $foam->status);
         $this->assertNull($foam->price);
         $this->assertFalse($foam->is_hot);
@@ -92,7 +92,7 @@ class ProductImportTest extends TestCase
         $csv = "name;category;description\nRockwool Slab;refractory;Dense slab\n";
 
         $this->post('/admin/products/import', ['file' => $this->csv($csv)])->assertSessionHas('status', '1 product imported');
-        $this->assertSame('refractory', Product::sole()->category->value);
+        $this->assertSame('refractory', Product::sole()->category->slug);
     }
 
     public function test_any_bad_row_imports_nothing_and_lists_every_problem(): void

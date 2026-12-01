@@ -53,7 +53,9 @@ class AdminServicesProjectsTest extends TestCase
         $service = Service::latest('id')->first();
         $this->assertSame('boiler-installation', $service->slug);
         $this->assertSame(['Pipework', 'Lagging', 'Cladding'], $service->points);
-        $this->assertSame(8, $service->sort_order);
+        // Newest first, in the admin and on the site.
+        $this->assertSame($service->id, Service::ordered()->first()->id);
+        $this->assertSame(['Boiler Installation', 'Boiler Installation', 'Industrial Cladding'], Service::ordered()->limit(3)->pluck('title')->all());
         Storage::disk('public')->assertExists($service->image);
         $this->get('/services')->assertDontSee('Full boiler house fit-out.');
 
@@ -87,16 +89,17 @@ class AdminServicesProjectsTest extends TestCase
         $project = Project::latest('id')->first();
         $this->assertNull($project->size);
         $this->assertSame('large', $project->sizeAt(7)); // 8th tile starts the pattern again
-        $this->get('/projects')->assertSee('Bakery Oven');
+        $this->assertSame($project->id, Project::ordered()->first()->id); // newest first
+        $this->get('/projects')->assertSeeInOrder(['Bakery Oven', 'Fireplaces &amp; Pizza Ovens'], false);
 
-        $this->patch("/admin/projects/{$project->id}/move", ['direction' => 'up'])->assertRedirect();
-        $this->assertSame(['Brick Incinerator', 'Bakery Oven', 'Incinerator Refractory Lining'],
-            Project::ordered()->get()->slice(5)->pluck('title')->values()->all());
+        $this->patch("/admin/projects/{$project->id}/move", ['direction' => 'down'])->assertRedirect();
+        $this->assertSame(['Fireplaces & Pizza Ovens', 'Bakery Oven', 'Roofing Insulation'],
+            Project::ordered()->limit(3)->pluck('title')->all());
 
-        // Moving the last record down is a no-op.
-        $last = Project::ordered()->get()->last();
-        $this->patch("/admin/projects/{$last->id}/move", ['direction' => 'down'])->assertRedirect();
-        $this->assertSame($last->id, Project::ordered()->get()->last()->id);
+        // Moving the first record up is a no-op.
+        $first = Project::ordered()->first();
+        $this->patch("/admin/projects/{$first->id}/move", ['direction' => 'up'])->assertRedirect();
+        $this->assertSame($first->id, Project::ordered()->first()->id);
 
         $this->put("/admin/projects/{$project->id}", ['title' => 'Bakery Oven', 'tag' => 'Ovens', 'size' => 'large', 'status' => 'draft'])
             ->assertSessionHasNoErrors();

@@ -34,7 +34,7 @@
                         @switch($key)
                             @case('products')
                                 <a href="{{ route('admin.products.index', ['q' => $item->name]) }}" class="row flex items-center justify-between gap-4 px-5 py-3 border-b line last:border-b-0">
-                                    <span class="min-w-0"><span class="block font-semibold truncate">{{ $item->name }}</span><span class="block text-sm muted truncate">{{ $item->category->label() }}{{ $item->spec ? ' · '.$item->spec : '' }}</span></span>
+                                    <span class="min-w-0"><span class="block font-semibold truncate">{{ $item->name }}</span><span class="block text-sm muted truncate">{{ $item->category?->name }}{{ $item->spec ? ' · '.$item->spec : '' }}</span></span>
                                     <span class="pill {{ $item->status }} shrink-0">{{ $item->status }}</span>
                                 </a>
                                 @break

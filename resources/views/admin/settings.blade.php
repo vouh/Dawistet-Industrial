@@ -33,6 +33,86 @@
         </ul>
     </section>
 
+    {{-- PRODUCT CATEGORIES --}}
+    <section id="categories" class="panel-flat p-5 sm:p-6 scroll-mt-24" x-data="{ confirm: null }" @keydown.escape.window="confirm = null">
+        <h2 class="font-display font-extrabold uppercase text-2xl leading-none">Product categories</h2>
+        <p class="mt-2 text-sm muted">Shown in the product form and as filter tabs on the Products page. A category can only be deleted once no products use it.</p>
+
+        <form method="POST" action="{{ route('admin.categories.store') }}" class="mt-5 flex flex-col sm:flex-row gap-3">
+            @csrf
+            <label class="flex-1">
+                <span class="sr-only">New category name</span>
+                <input class="a-field" name="name" value="{{ $errors->category->any() ? old('name') : '' }}" required maxlength="80" placeholder="e.g. Pipe Insulation" @error('name', 'category') aria-invalid="true" @enderror />
+            </label>
+            <button type="submit" class="btn btn-primary cut px-6">Add category</button>
+        </form>
+        @error('name', 'category') <p class="a-error mt-2">{{ $message }}</p> @enderror
+
+        <ul class="mt-5 border-t line">
+            @forelse ($categories as $category)
+                @php $bag = $errors->getBag('category_'.$category->id); @endphp
+                <li class="py-3 border-b line" x-data="{ editing: @js($bag->any()) }">
+                    <div x-show="!editing" class="flex items-center gap-3">
+                        <svg class="w-4 h-4 shrink-0 muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 12l9 4 9-4M3 17l9 4 9-4"/></svg>
+                        <span class="flex-1 min-w-0">
+                            <span class="block font-semibold break-words">{{ $category->name }}</span>
+                            <a href="{{ route('admin.products.index', ['category' => $category->slug]) }}" class="text-xs muted hover:text-brand-400">{{ $category->products_count }} {{ Str::plural('product', $category->products_count) }}</a>
+                        </span>
+                        <button type="button" class="icon-btn w-9! h-9!" @click="editing = true; $nextTick(() => $refs.name.select())" aria-label="Rename {{ $category->name }}" title="Rename">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>
+                        </button>
+                        <button type="button" class="icon-btn danger w-9! h-9!" aria-label="Delete {{ $category->name }}" title="Delete"
+                                @click="confirm = @js(['name' => $category->name, 'count' => $category->products_count, 'url' => route('admin.categories.destroy', $category), 'products' => route('admin.products.index', ['category' => $category->slug])])">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+                        </button>
+                    </div>
+                    <form x-show="editing" x-cloak method="POST" action="{{ route('admin.categories.update', $category) }}" class="flex flex-col sm:flex-row gap-2" @keydown.escape.stop="editing = false">
+                        @csrf @method('PUT')
+                        <label class="flex-1">
+                            <span class="sr-only">New name for {{ $category->name }}</span>
+                            <input class="a-field" x-ref="name" name="name" value="{{ $bag->any() ? old('name') : $category->name }}" required maxlength="80" @if ($bag->any()) aria-invalid="true" @endif />
+                        </label>
+                        <div class="flex gap-2">
+                            <button type="button" class="btn btn-ghost flex-1 sm:flex-none" @click="editing = false">Cancel</button>
+                            <button type="submit" class="btn btn-primary cut flex-1 sm:flex-none px-5">Save</button>
+                        </div>
+                    </form>
+                    @if ($bag->any()) <p class="a-error mt-2">{{ $bag->first('name') }}</p> @endif
+                </li>
+            @empty
+                <li class="py-6 text-sm muted">No categories yet. Add one before adding products.</li>
+            @endforelse
+        </ul>
+
+        {{-- Delete: confirm, or explain why it can't be deleted yet --}}
+        <div x-show="confirm" x-cloak x-transition.opacity class="overlay" @click="confirm = null"></div>
+        <div x-show="confirm" x-cloak x-transition class="modal panel p-7" role="alertdialog" aria-modal="true" aria-labelledby="category-confirm-title">
+            <template x-if="confirm && confirm.count > 0">
+                <div>
+                    <p class="font-mono text-xs uppercase tracking-[0.3em]" style="color:var(--warn)">Can’t delete yet</p>
+                    <h3 id="category-confirm-title" class="mt-2 font-display font-extrabold uppercase text-xl sm:text-3xl leading-none" x-text="`“${confirm.name}” is in use`"></h3>
+                    <p class="mt-3 muted" x-text="`${confirm.count} ${confirm.count === 1 ? 'product is' : 'products are'} in this category. Move ${confirm.count === 1 ? 'it' : 'them'} to another category or delete ${confirm.count === 1 ? 'it' : 'them'} first, then delete the category.`"></p>
+                    <div class="mt-6 flex gap-3">
+                        <button type="button" class="btn btn-ghost flex-1" @click="confirm = null">Close</button>
+                        <a :href="confirm.products" class="btn btn-primary cut flex-1">View products</a>
+                    </div>
+                </div>
+            </template>
+            <template x-if="confirm && confirm.count === 0">
+                <div>
+                    <p class="font-mono text-xs uppercase tracking-[0.3em]" style="color:var(--danger)">Destructive action</p>
+                    <h3 class="mt-2 font-display font-extrabold uppercase text-xl sm:text-3xl leading-none" x-text="`Delete “${confirm.name}”?`"></h3>
+                    <p class="mt-3 muted">It will be removed from the product form and the Products page.</p>
+                    <form method="POST" :action="confirm.url" class="mt-6 flex gap-3">
+                        @csrf @method('DELETE')
+                        <button type="button" class="btn btn-ghost flex-1" @click="confirm = null">Cancel</button>
+                        <button type="submit" class="btn btn-danger flex-1">Delete</button>
+                    </form>
+                </div>
+            </template>
+        </div>
+    </section>
+
     @if ($admins)
         @php
             $links = \App\Http\Controllers\Admin\AdminUserController::loginLinks();

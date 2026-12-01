@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\ProductCategory;
+use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Str;
@@ -12,9 +12,13 @@ class ProductController extends Controller
 {
     public function index(): View
     {
+        $products = Product::published()->ordered()->get();
+        $used = $products->map(fn (Product $p) => $p->category?->slug)->unique();
+
         return view('pages.products', [
-            'products' => Product::published()->ordered()->get(),
-            'categories' => ProductCategory::cases(),
+            'products' => $products,
+            // Only categories with products on show get a filter tab.
+            'categories' => Category::lookup()->only($used->all())->values(),
         ]);
     }
 
@@ -30,7 +34,7 @@ class ProductController extends Controller
         return view('pages.product', [
             'product' => $product,
             'related' => Product::published()->ordered()
-                ->where('category', $product->category)
+                ->where('category', $product->category?->slug)
                 ->whereKeyNot($product->id)
                 ->limit(3)
                 ->get(),

@@ -62,7 +62,7 @@
     <table>
         <tr><th style="width:40mm">Type this</th><th>Category on the website</th></tr>
         @foreach ($categories as $category)
-            <tr><td><code>{{ $category->value }}</code></td><td>{{ $category->label() }}</td></tr>
+            <tr><td><code>{{ $category->slug }}</code></td><td>{{ $category->name }}</td></tr>
         @endforeach
     </table>
 

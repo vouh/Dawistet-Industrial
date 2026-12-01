@@ -81,6 +81,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/settings/emails', [Admin\SettingsController::class, 'addEmail'])->name('settings.emails.store');
         Route::delete('/settings/emails', [Admin\SettingsController::class, 'removeEmail'])->name('settings.emails.destroy');
 
+        // A category removed in another tab returns to Settings instead of a 404.
+        $noCategory = fn () => redirect()->route('admin.settings')->with('status', 'That category no longer exists.');
+        Route::post('/settings/categories', [Admin\CategoryController::class, 'store'])->name('categories.store');
+        Route::put('/settings/categories/{category}', [Admin\CategoryController::class, 'update'])->name('categories.update')->missing($noCategory);
+        Route::delete('/settings/categories/{category}', [Admin\CategoryController::class, 'destroy'])->name('categories.destroy')->missing($noCategory);
+
         Route::middleware('super_admin')->group(function () {
             // An account removed in another tab (or by a double-submitted form) returns to Settings instead of a 404.
             $gone = fn () => redirect()->route('admin.settings')->with('status', 'That admin account no longer exists.');

@@ -2,14 +2,13 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\ProductCategory;
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use App\Models\Product;
 use App\Support\ProductCsv;
 use Dompdf\Dompdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -29,7 +28,7 @@ class ProductImportController extends Controller
     {
         $html = view('admin.pdf.product-import-guide', [
             'columns' => ProductCsv::columns(),
-            'categories' => ProductCategory::cases(),
+            'categories' => Category::lookup()->values(),
             'maxRows' => ProductCsv::MAX_ROWS,
             'logo' => 'data:image/jpeg;base64,'.base64_encode(file_get_contents(public_path('images/logo-email.jpg'))),
         ])->render();
@@ -83,12 +82,8 @@ class ProductImportController extends Controller
             return back()->withErrors(['file' => $errors], 'import')->with('import_skipped', $skipped);
         }
 
-        DB::transaction(function () use ($rows) {
-            $sort = (int) Product::max('sort_order');
-            foreach ($rows as $row) {
-                Product::create([...$row, 'sort_order' => ++$sort]);
-            }
-        });
+        // Imported products go to the top, in the file's order.
+        Product::createAtTop(...$rows);
 
         $message = count($rows) === 1 ? '1 product imported' : count($rows).' products imported';
         if ($skipped) {

@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Enums\ProductCategory;
+use App\Casts\AsCategory;
 use App\Models\Concerns\HasImage;
 use App\Models\Concerns\Publishable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -21,7 +21,7 @@ class Product extends Model
     protected function casts(): array
     {
         return [
-            'category' => ProductCategory::class,
+            'category' => AsCategory::class,
             'price' => 'integer',
             'is_hot' => 'boolean',
         ];

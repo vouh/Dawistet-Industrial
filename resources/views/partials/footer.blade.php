@@ -19,8 +19,8 @@
             <div class="lg:col-span-2">
                 <h3 class="font-mono text-xs uppercase tracking-mega text-brand-400 mb-5">Products</h3>
                 <ul class="space-y-3 text-steel-300">
-                    @foreach (\App\Enums\ProductCategory::cases() as $category)
-                        <li><a class="hover:text-white" href="{{ route('products') }}#{{ $category->value }}">{{ $category->label() }}</a></li>
+                    @foreach (\App\Models\Category::lookup() as $category)
+                        <li><a class="hover:text-white" href="{{ route('products') }}#{{ $category->slug }}">{{ $category->name }}</a></li>
                     @endforeach
                 </ul>
             </div>

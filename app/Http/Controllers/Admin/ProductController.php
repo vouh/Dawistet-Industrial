@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Enums\ProductCategory;
 use App\Http\Controllers\Admin\Concerns\StoresImages;
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use App\Models\Product;
 use App\Support\InputRules;
 use Illuminate\Http\RedirectResponse;
@@ -20,7 +20,7 @@ class ProductController extends Controller
     {
         $filters = [
             'q' => mb_substr(trim((string) $request->query('q')), 0, InputRules::MAX['search']),
-            'category' => ProductCategory::tryFrom((string) $request->query('category'))?->value,
+            'category' => Category::lookup()->has((string) $request->query('category')) ? (string) $request->query('category') : null,
             'status' => in_array($request->query('status'), ['published', 'draft'], true) ? $request->query('status') : null,
         ];
 
@@ -39,7 +39,7 @@ class ProductController extends Controller
         return view('admin.products', [
             'products' => $products,
             'filters' => $filters,
-            'categories' => ProductCategory::cases(),
+            'categories' => Category::lookup()->values(),
             'stats' => [
                 'total' => $all->count(),
                 'published' => $all->where('status', 'published')->count(),
@@ -49,10 +49,7 @@ class ProductController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $data = $this->validated($request);
-        $data['sort_order'] = (int) Product::max('sort_order') + 1;
-
-        $product = Product::create($data);
+        [$product] = Product::createAtTop($this->validated($request));
 
         return back()->with('status', "“{$product->name}” added".($product->isPublished() ? ' and live' : ' as draft'));
     }
@@ -85,7 +82,7 @@ class ProductController extends Controller
     {
         $data = $request->validateWithBag('product', [
             'name' => InputRules::text('160', required: true),
-            'category' => ['required', Rule::enum(ProductCategory::class)],
+            'category' => ['required', Rule::exists('categories', 'slug')],
             'spec' => InputRules::text('60'),
             'description' => InputRules::text('2000', required: true),
             'uses' => InputRules::text('255'),

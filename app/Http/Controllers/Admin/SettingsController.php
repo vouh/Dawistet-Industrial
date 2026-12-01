@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\InputRules;
@@ -17,6 +18,7 @@ class SettingsController extends Controller
     {
         return view('admin.settings', [
             'emails' => Setting::notifyEmails(),
+            'categories' => Category::ordered()->withCount('products')->get(),
             'admins' => $request->user()->isSuperAdmin() ? User::orderByRaw("role = ? desc", [User::SUPER_ADMIN])->orderBy('name')->get() : null,
             'suggestedPassword' => AdminUserController::generatePassword(),
         ]);

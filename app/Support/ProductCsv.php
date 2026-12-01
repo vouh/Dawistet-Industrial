@@ -2,7 +2,7 @@
 
 namespace App\Support;
 
-use App\Enums\ProductCategory;
+use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Validator;
@@ -19,7 +19,7 @@ class ProductCsv
     /** column => [required, what to enter, example] */
     public static function columns(): array
     {
-        $categories = implode(', ', array_column(ProductCategory::cases(), 'value'));
+        $categories = Category::lookup()->keys()->implode(', ');
 
         return [
             'name' => [true, 'Product name, up to 160 characters. Must be different from products you already have.', 'Ceramic Fibre Blanket 128kg/m³'],
@@ -82,7 +82,7 @@ class ProductCsv
 
             $v = Validator::make($data, [
                 'name' => InputRules::text('160', required: true),
-                'category' => ['required', Rule::enum(ProductCategory::class)],
+                'category' => ['required', Rule::in(Category::lookup()->keys()->all())],
                 'description' => InputRules::text('2000', required: true),
                 'spec' => InputRules::text('60'),
                 'uses' => InputRules::text('255'),
@@ -90,7 +90,7 @@ class ProductCsv
                 'status' => ['required', Rule::in(['published', 'draft'])],
                 'is_hot' => ['required', 'boolean'],
             ], [
-                'category.enum' => 'Use one of: '.implode(', ', array_column(ProductCategory::cases(), 'value')).'.',
+                'category.in' => 'Use one of: '.Category::lookup()->keys()->implode(', ').'.',
                 'price.integer' => 'Enter the price as a whole number, e.g. 4500.',
                 'status.in' => 'Use "published" or "draft".',
                 'is_hot.boolean' => 'Use "yes" or "no".',
@@ -158,9 +158,9 @@ class ProductCsv
         $blank = fn ($v) => $v === null || $v === '' ? null : $v;
 
         $category = mb_strtolower($raw['category'] ?? '');
-        foreach (ProductCategory::cases() as $case) {
-            if (in_array($category, [$case->value, mb_strtolower($case->label()), mb_strtolower($case->shortLabel())], true)) {
-                $category = $case->value;
+        foreach (Category::lookup() as $slug => $case) {
+            if (in_array($category, [$slug, mb_strtolower($case->name), mb_strtolower(strtok($case->name, ' '))], true)) {
+                $category = $slug;
             }
         }
 

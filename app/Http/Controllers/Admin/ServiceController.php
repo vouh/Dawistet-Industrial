@@ -46,10 +46,7 @@ class ServiceController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $data = $this->validated($request);
-        $data['sort_order'] = (int) Service::max('sort_order') + 1;
-
-        $service = Service::create($data);
+        [$service] = Service::createAtTop($this->validated($request));
 
         return back()->with('status', "“{$service->title}” added".($service->isPublished() ? ' and live' : ' as draft'));
     }

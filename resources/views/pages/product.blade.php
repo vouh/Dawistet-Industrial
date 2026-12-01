@@ -3,12 +3,12 @@
     $orderable = $product->only(['id', 'name', 'price_label']);
 @endphp
 <x-layouts.site
-    :title="$product->name.' | '.$product->category->label().' — Dawistet'"
+    :title="$product->name.' | '.$product->category?->name.' — Dawistet'"
     :description="Str::limit($product->description, 155)"
     :keywords="\App\Support\Seo::productKeywords($product)"
     :image="$product->image_url"
     type="product"
-    :schema="[\App\Support\Seo::product($product), \App\Support\Seo::breadcrumbs(['Home' => route('home'), 'Products' => route('products'), $product->category->label() => route('products').'?category='.$product->category->value, $product->name => $product->url()])]">
+    :schema="[\App\Support\Seo::product($product), \App\Support\Seo::breadcrumbs(['Home' => route('home'), 'Products' => route('products'), $product->category?->name => route('products').'#'.$product->category?->slug, $product->name => $product->url()])]">
 
     <div x-data="orderForm(@js(\App\Models\Product::orderFormReopen($errors)))" @keydown.escape.window="close()">
     <section class="pt-32 sm:pt-36 pb-20 sm:pb-28">
@@ -17,7 +17,7 @@
             <nav class="font-mono text-xs uppercase tracking-widest text-steel-400" aria-label="Breadcrumb">
                 <a href="{{ route('products') }}" class="hover:text-brand-300">Products</a>
                 <span class="mx-2 text-gold-400" aria-hidden="true">/</span>
-                <a href="{{ route('products') }}#{{ $product->category->value }}" class="hover:text-brand-300">{{ $product->category->label() }}</a>
+                <a href="{{ route('products') }}#{{ $product->category?->slug }}" class="hover:text-brand-300">{{ $product->category?->name }}</a>
                 <span class="mx-2 text-gold-400" aria-hidden="true">/</span>
                 <span class="text-steel-300" aria-current="page">{{ $product->name }}</span>
             </nav>
@@ -30,9 +30,9 @@
                     <div class="keep-dark zoom relative aspect-[4/3] overflow-hidden bg-ink-800 img-fallback cut-corner">
                         <span class="absolute inset-0 grid place-items-center font-display font-extrabold uppercase text-[2rem] min-[380px]:text-4xl sm:text-6xl text-white/10 text-center px-6 leading-none" aria-hidden="true">{{ $product->name }}</span>
                         @if ($product->image_url)
-                            <img src="{{ $product->image_url }}" alt="{{ $product->name }} — {{ $product->category->label() }} in Kenya" class="relative img-cover" />
+                            <img src="{{ $product->image_url }}" alt="{{ $product->name }} — {{ $product->category?->name }} in Kenya" class="relative img-cover" />
                         @endif
-                        <span class="absolute top-4 left-4 bg-ink-950/80 backdrop-blur px-3 py-1 font-mono text-xs uppercase tracking-widest text-steel-200">{{ $product->category->badge() }}</span>
+                        <span class="absolute top-4 left-4 bg-ink-950/80 backdrop-blur px-3 py-1 font-mono text-xs uppercase tracking-widest text-steel-200">{{ $product->category?->name }}</span>
                         @if ($product->spec)
                             <span @class(['absolute top-4 right-4 px-3 py-1 font-mono text-xs uppercase tracking-widest', 'bg-gold-400 text-brand-950 font-semibold' => $product->is_hot, 'bg-white/10 text-white backdrop-blur' => ! $product->is_hot])>{{ $product->spec }}</span>
                         @endif
@@ -84,7 +84,7 @@
                     <h2 class="font-display font-extrabold uppercase text-2xl sm:text-3xl text-white">Specification</h2>
                     <dl class="mt-5 border-t border-white/10 text-sm">
                         @foreach (array_filter([
-                            'Category' => $product->category->label(),
+                            'Category' => $product->category?->name,
                             'Rating / type' => $product->spec,
                             'High temperature' => $product->is_hot ? 'Yes' : null,
                             'Price' => $product->price_label,
@@ -102,8 +102,8 @@
             @if ($related->isNotEmpty())
                 <div class="mt-20">
                     <div class="flex items-end justify-between gap-4">
-                        <h2 class="font-display font-extrabold uppercase text-2xl sm:text-3xl text-white">More {{ strtolower($product->category->label()) }}</h2>
-                        <a href="{{ route('products') }}#{{ $product->category->value }}" class="text-sm font-bold uppercase tracking-wider text-brand-400 hover:text-brand-300 border-b-2 border-gold-400 pb-0.5">View all →</a>
+                        <h2 class="font-display font-extrabold uppercase text-2xl sm:text-3xl text-white">More {{ mb_strtolower($product->category?->name) }}</h2>
+                        <a href="{{ route('products') }}#{{ $product->category?->slug }}" class="text-sm font-bold uppercase tracking-wider text-brand-400 hover:text-brand-300 border-b-2 border-gold-400 pb-0.5">View all →</a>
                     </div>
                     <div class="mt-6 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                         @foreach ($related as $item)
