@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
-/** Super admin only: add admins with a temporary password, reset it, or remove them. */
+/** Super admin only: add admins with a temporary password, reset it, suspend, or remove them. */
 class AdminUserController extends Controller
 {
     public function store(Request $request): RedirectResponse
@@ -53,7 +53,7 @@ class AdminUserController extends Controller
 
         $role = $request->validateWithBag('admin', ['role' => ['required', Rule::in(User::ROLES)]])['role'];
 
-        if ($user->isSuperAdmin() && $role !== User::SUPER_ADMIN && User::where('role', User::SUPER_ADMIN)->count() <= 1) {
+        if ($role !== User::SUPER_ADMIN && $user->isLastActiveSuperAdmin()) {
             return back()->withErrors(['role' => 'There must always be at least one super admin.'], 'admin');
         }
 
@@ -62,14 +62,38 @@ class AdminUserController extends Controller
         return back()->with('status', "{$user->name} is now ".User::roleLabel($role))->with('admin_opened', $user->id);
     }
 
+    /** Block sign-in without deleting the account. Takes effect on their next request. */
+    public function suspend(Request $request, User $user): RedirectResponse
+    {
+        abort_if($user->is($request->user()), 403, 'You cannot suspend your own account.');
+
+        if ($user->isLastActiveSuperAdmin()) {
+            return back()->withErrors(['role' => 'There must always be at least one active super admin.'], 'admin')->with('admin_opened', $user->id);
+        }
+
+        $user->update(['suspended_at' => now()]);
+
+        return back()->with('status', "{$user->name} is suspended and can no longer sign in")->with('admin_opened', $user->id);
+    }
+
+    public function unsuspend(User $user): RedirectResponse
+    {
+        $user->update(['suspended_at' => null]);
+
+        return back()->with('status', "{$user->name} can sign in again")->with('admin_opened', $user->id);
+    }
+
     public function destroy(Request $request, User $user): RedirectResponse
     {
-        abort_if($user->isSuperAdmin(), 403, 'Super admin accounts cannot be deleted. Make them an admin first.');
         abort_if($user->is($request->user()), 403, 'You cannot delete your own account.');
+
+        if ($user->isLastActiveSuperAdmin()) {
+            return redirect()->route('admin.settings')->withErrors(['role' => 'There must always be at least one active super admin.'], 'admin');
+        }
 
         $user->delete();
 
-        return redirect()->route('admin.settings')->with('status', "Admin account {$user->email} deleted");
+        return redirect()->route('admin.settings')->with('status', ($user->isSuperAdmin() ? 'Super admin' : 'Admin')." account {$user->email} deleted");
     }
 
     /** A readable temporary password, e.g. "Kiln-4827". The super admin can also type their own. */

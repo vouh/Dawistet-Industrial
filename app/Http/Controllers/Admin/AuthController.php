@@ -41,6 +41,10 @@ class AuthController extends Controller
 
         $user = User::where('email', $credentials['email'])->firstOrFail();
 
+        if ($user->isSuspended()) {
+            throw ValidationException::withMessages(['email' => User::SUSPENDED_MESSAGE]);
+        }
+
         // First sign-in with the temporary password from the super admin: no code, straight to
         // choosing a new password. Every sign-in after that uses the emailed code.
         if ($user->must_change_password) {
@@ -88,7 +92,14 @@ class AuthController extends Controller
 
         $this->clearFailures($request);
         $request->session()->forget('admin_login');
-        Auth::loginUsingId($pending['user_id']);
+
+        // Suspended while the code was on its way.
+        $user = User::find($pending['user_id']);
+        if (! $user || $user->isSuspended()) {
+            return redirect()->route('admin.login')->withErrors(['email' => $user ? User::SUSPENDED_MESSAGE : 'Those details don’t match an admin account.']);
+        }
+
+        Auth::login($user);
         $request->session()->regenerate();
 
         return redirect()->intended(route('admin.dashboard'));

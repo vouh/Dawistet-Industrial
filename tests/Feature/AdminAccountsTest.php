@@ -163,7 +163,7 @@ class AdminAccountsTest extends TestCase
         $this->assertSame(['Live website' => 'https://dawistetindustrial.com/admin/login'], AdminUserController::loginLinks());
     }
 
-    public function test_super_admin_can_reset_and_delete_admins_but_never_the_super_admin(): void
+    public function test_super_admin_can_reset_and_delete_admins_but_not_themselves(): void
     {
         $boss = $this->superAdmin();
         $staff = $this->admin();
@@ -218,14 +218,12 @@ class AdminAccountsTest extends TestCase
         $staff = $this->admin();
         $this->actingAs($boss);
 
-        // Promote an admin; they then can't be deleted while a super admin.
+        // Promote an admin, then demote them back.
         $this->patch("/admin/settings/admins/{$staff->id}/role", ['role' => 'super_admin'])
             ->assertSessionHas('status', "{$staff->name} is now a super admin");
         $this->assertTrue($staff->fresh()->isSuperAdmin());
-        $this->delete("/admin/settings/admins/{$staff->id}")->assertForbidden();
         $this->get('/admin/settings')->assertSee('Make admin');
 
-        // Demote back, then deleting works.
         $this->patch("/admin/settings/admins/{$staff->id}/role", ['role' => 'admin']);
         $this->assertFalse($staff->fresh()->isSuperAdmin());
         $this->delete("/admin/settings/admins/{$staff->id}")->assertRedirect();
@@ -265,6 +263,8 @@ class AdminAccountsTest extends TestCase
         $this->delete("/admin/settings/admins/{$other->id}")->assertForbidden();
         $this->patch("/admin/settings/admins/{$other->id}/role", ['role' => 'super_admin'])->assertForbidden();
         $this->put("/admin/settings/admins/{$other->id}/password", ['temp_password' => '123456'])->assertForbidden();
+        $this->patch("/admin/settings/admins/{$other->id}/suspend")->assertForbidden();
+        $this->assertFalse($other->fresh()->isSuspended());
         $this->assertSame(3, User::count());
     }
 
@@ -304,5 +304,109 @@ class AdminAccountsTest extends TestCase
         $this->post('/admin/login', ['email' => 'staff@dawistet.test', 'password' => 'NewPass123!'])->assertRedirect('/admin/login/verify');
         $this->assertGuest();
         Mail::assertSent(AdminLoginCode::class);
+    }
+
+    // ---------- Delete super admins ----------
+
+    public function test_super_admin_can_delete_another_super_admin(): void
+    {
+        $boss = $this->superAdmin();
+        $other = $this->admin(['role' => User::SUPER_ADMIN]);
+        $this->actingAs($boss);
+
+        $this->get('/admin/settings')->assertSee('Delete account')->assertSee("Delete {$other->email}", false);
+        $this->delete("/admin/settings/admins/{$other->id}")
+            ->assertRedirect(route('admin.settings'))
+            ->assertSessionHas('status', 'Super admin account staff@dawistet.test deleted');
+        $this->assertModelMissing($other);
+    }
+
+    public function test_the_last_active_super_admin_cannot_be_deleted_or_suspended(): void
+    {
+        $boss = $this->superAdmin();
+        // A suspended super admin does not count: they can't sign in to manage accounts.
+        $other = $this->admin(['role' => User::SUPER_ADMIN, 'suspended_at' => now()]);
+
+        $this->assertTrue($boss->isLastActiveSuperAdmin());
+        $this->assertFalse($other->isLastActiveSuperAdmin());
+
+        // The only active super admin is always the one signed in, and can't act on their own account.
+        $this->actingAs($boss);
+        $this->delete("/admin/settings/admins/{$boss->id}")->assertForbidden();
+        $this->patch("/admin/settings/admins/{$boss->id}/suspend")->assertForbidden();
+        $this->patch("/admin/settings/admins/{$boss->id}/role", ['role' => 'admin'])->assertForbidden();
+        $this->assertModelExists($boss);
+        $this->assertTrue($boss->fresh()->isSuperAdmin());
+
+        // Restoring the suspended super admin makes both deletable by each other again.
+        $this->patch("/admin/settings/admins/{$other->id}/unsuspend");
+        $this->assertFalse($boss->fresh()->isLastActiveSuperAdmin());
+    }
+
+    // ---------- Suspend ----------
+
+    public function test_super_admin_suspends_and_unsuspends_an_admin(): void
+    {
+        $boss = $this->superAdmin();
+        $staff = $this->admin();
+        $this->actingAs($boss);
+
+        $this->get('/admin/settings')->assertSee('>Suspend<', false);
+        $this->patch("/admin/settings/admins/{$staff->id}/suspend")
+            ->assertSessionHas('status', "{$staff->name} is suspended and can no longer sign in");
+        $this->assertTrue($staff->fresh()->isSuspended());
+        $this->get('/admin/settings')->assertSee('>Suspended<', false)->assertSee('Unsuspend');
+
+        $this->patch("/admin/settings/admins/{$staff->id}/unsuspend")
+            ->assertSessionHas('status', "{$staff->name} can sign in again");
+        $this->assertFalse($staff->fresh()->isSuspended());
+
+        // Nobody can suspend themselves.
+        $this->patch("/admin/settings/admins/{$boss->id}/suspend")->assertForbidden();
+        $this->assertFalse($boss->fresh()->isSuspended());
+    }
+
+    public function test_suspended_admin_cannot_sign_in_or_reset_password(): void
+    {
+        Mail::fake();
+        $this->admin(['suspended_at' => now()]);
+
+        $this->post('/admin/login', ['email' => 'staff@dawistet.test', 'password' => 'secret-pass1'])
+            ->assertSessionHasErrors(['email' => User::SUSPENDED_MESSAGE]);
+        $this->assertGuest();
+
+        $this->post('/admin/password/forgot', ['email' => 'staff@dawistet.test'])
+            ->assertSessionHasErrors(['email' => User::SUSPENDED_MESSAGE]);
+        Mail::assertNothingSent();
+    }
+
+    public function test_suspending_signs_out_an_admin_who_is_already_signed_in(): void
+    {
+        $staff = $this->admin();
+        $this->actingAs($staff)->get('/admin')->assertOk();
+
+        $staff->update(['suspended_at' => now()]);
+
+        $this->get('/admin/orders')->assertRedirect(route('admin.login'))->assertSessionHasErrors(['email' => User::SUSPENDED_MESSAGE]);
+        $this->assertGuest();
+    }
+
+    public function test_admin_suspended_while_waiting_for_the_code_is_not_signed_in(): void
+    {
+        Mail::fake();
+        $staff = $this->admin();
+
+        $this->post('/admin/login', ['email' => 'staff@dawistet.test', 'password' => 'secret-pass1'])->assertRedirect('/admin/login/verify');
+        $code = null;
+        Mail::assertSent(AdminLoginCode::class, function (AdminLoginCode $mail) use (&$code) {
+            $code = $mail->code;
+
+            return true;
+        });
+
+        $staff->update(['suspended_at' => now()]);
+
+        $this->post('/admin/login/verify', ['code' => $code])->assertRedirect(route('admin.login'))->assertSessionHasErrors('email');
+        $this->assertGuest();
     }
 }

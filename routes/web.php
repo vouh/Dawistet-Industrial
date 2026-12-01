@@ -41,13 +41,13 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/password/reset', [Admin\PasswordController::class, 'reset'])->middleware('throttle:10,1')->name('password.store');
     });
 
-    Route::middleware('auth')->group(function () {
+    Route::middleware(['auth', 'not_suspended'])->group(function () {
         Route::post('/logout', [Admin\AuthController::class, 'destroy'])->name('logout');
         Route::get('/password/change', [Admin\PasswordController::class, 'changeForm'])->name('password.change');
         Route::put('/password/change', [Admin\PasswordController::class, 'change'])->name('password.update');
     });
 
-    Route::middleware(['auth', 'password.changed'])->group(function () {
+    Route::middleware(['auth', 'not_suspended', 'password.changed'])->group(function () {
         Route::get('/', Admin\DashboardController::class)->name('dashboard');
         Route::get('/search', Admin\SearchController::class)->name('search');
         Route::get('/search/suggest', [Admin\SearchController::class, 'suggest'])->name('search.suggest');
@@ -78,6 +78,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::post('/settings/admins', [Admin\AdminUserController::class, 'store'])->name('admins.store');
             Route::put('/settings/admins/{user}/password', [Admin\AdminUserController::class, 'resetPassword'])->name('admins.password')->missing($gone);
             Route::patch('/settings/admins/{user}/role', [Admin\AdminUserController::class, 'updateRole'])->name('admins.role')->missing($gone);
+            Route::patch('/settings/admins/{user}/suspend', [Admin\AdminUserController::class, 'suspend'])->name('admins.suspend')->missing($gone);
+            Route::patch('/settings/admins/{user}/unsuspend', [Admin\AdminUserController::class, 'unsuspend'])->name('admins.unsuspend')->missing($gone);
             Route::delete('/settings/admins/{user}', [Admin\AdminUserController::class, 'destroy'])->name('admins.destroy')->missing($gone);
         });
     });

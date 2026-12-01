@@ -38,6 +38,10 @@ class PasswordController extends Controller
             throw ValidationException::withMessages(['email' => 'This account does not exist.']);
         }
 
+        if ($user->isSuspended()) {
+            throw ValidationException::withMessages(['email' => User::SUSPENDED_MESSAGE]);
+        }
+
         $broker = Password::broker();
         if ($broker->getRepository()->recentlyCreatedToken($user)) {
             throw ValidationException::withMessages(['email' => 'A reset link was just sent. Check your email, or wait a minute and try again.']);

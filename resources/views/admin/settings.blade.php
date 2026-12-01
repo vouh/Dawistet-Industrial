@@ -100,11 +100,12 @@
                                     <span x-show="open" x-cloak class="block text-sm muted break-all">{{ $admin->email }}</span>
                                     <span class="mt-1.5 flex flex-wrap gap-2">
                                         <span @class(['pill', 'completed' => $admin->isSuperAdmin(), 'sent' => ! $admin->isSuperAdmin()])>{{ $admin->isSuperAdmin() ? 'Super admin' : 'Admin' }}</span>
+                                        @if ($admin->isSuspended())<span class="pill declined">Suspended</span>@endif
                                         @if ($admin->must_change_password)<span class="pill pending">Waiting for first sign-in</span>@endif
                                     </span>
                                 </span>
                             </button>
-                            @unless ($admin->isSuperAdmin() || $admin->is(auth()->user()))
+                            @unless ($admin->is(auth()->user()))
                                 <button type="button" class="icon-btn danger shrink-0" @click="confirm = @js(['name' => $admin->name, 'email' => $admin->email, 'url' => route('admin.admins.destroy', $admin)])" aria-label="Delete {{ $admin->email }}" title="Delete">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
                                 </button>
@@ -151,10 +152,15 @@
                                             <input type="hidden" name="role" value="{{ $admin->isSuperAdmin() ? \App\Models\User::ADMIN : \App\Models\User::SUPER_ADMIN }}" />
                                             <button type="submit" class="btn btn-ghost text-sm">{{ $admin->isSuperAdmin() ? 'Make admin' : 'Make super admin' }}</button>
                                         </form>
+                                        <form method="POST" action="{{ route($admin->isSuspended() ? 'admin.admins.unsuspend' : 'admin.admins.suspend', $admin) }}">
+                                            @csrf @method('PATCH')
+                                            <button type="submit" class="btn btn-ghost text-sm">{{ $admin->isSuspended() ? 'Unsuspend' : 'Suspend' }}</button>
+                                        </form>
+                                        <button type="button" class="btn btn-ghost text-sm" style="color:var(--danger)" @click="confirm = @js(['name' => $admin->name, 'email' => $admin->email, 'url' => route('admin.admins.destroy', $admin)])">Delete account</button>
                                     @endif
                                 </div>
-                                @if ($admin->isSuperAdmin() && ! $admin->is(auth()->user()))
-                                    <p class="mt-3 text-xs muted">Super admins can’t be deleted. Make them an admin first if they should be removed.</p>
+                                @if ($admin->isSuspended())
+                                    <p class="mt-3 text-xs muted">Suspended {{ $admin->suspended_at->diffForHumans() }}. {{ strtok($admin->name, ' ') }} can’t sign in until you unsuspend the account.</p>
                                 @endif
 
                                 @unless ($admin->is(auth()->user()))
