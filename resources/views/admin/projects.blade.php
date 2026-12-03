@@ -5,7 +5,6 @@
         'tag' => $p->tag,
         'text' => $p->text,
         'size' => $p->size ?? '',
-        'alt' => $p->alt,
         'status' => $p->status,
         'image' => $p->image,
         'image_url' => $p->image_url,
@@ -21,7 +20,7 @@
 @endphp
 <x-layouts.admin title="Projects" section="Projects">
     <div x-data="catalogPage(@js(['storeUrl' => route('admin.projects.store'), 'reopen' => $reopen,
-             'blank' => ['title' => '', 'tag' => '', 'text' => '', 'size' => '', 'alt' => '', 'status' => 'published'],
+             'blank' => ['title' => '', 'tag' => '', 'text' => '', 'size' => '', 'status' => 'published'],
              'autoOpen' => $rows[request()->integer('edit')] ?? null, 'autoAdd' => request()->boolean('add')]))"
          @keydown.escape.window="escape()">
 
@@ -134,13 +133,6 @@
                 @endif
 
                 @include('admin.partials.image-field', ['label' => 'Project photo', 'bag' => 'project'])
-
-                <label class="block">
-                    <span class="a-label">Photo description</span>
-                    <input name="alt" x-model="form.alt" class="a-field" maxlength="255" placeholder="e.g. Fire-brick incinerator in a steel frame" />
-                    <span class="block mt-1 text-xs muted">Read aloud to blind visitors and used by Google. Leave blank to use the title.</span>
-                    @error('alt', 'project') <p class="a-error">{{ $message }}</p> @enderror
-                </label>
 
                 <label class="block">
                     <span class="a-label">Project title *</span>

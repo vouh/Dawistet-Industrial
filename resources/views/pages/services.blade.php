@@ -22,7 +22,7 @@
                         @endif
                     </div>
                     <div @class(['lg:col-span-5', 'lg:order-1' => $flip])>
-                        <p class="reveal font-display font-extrabold text-6xl sm:text-8xl text-outline-gold leading-none">0{{ $loop->iteration }}</p>
+                        <p class="reveal font-display font-extrabold text-6xl sm:text-8xl text-outline-gold leading-none">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</p>
                         <h2 class="reveal mt-4 font-display font-extrabold uppercase text-2xl sm:text-4xl lg:text-5xl text-white break-words" data-delay="1">{{ $service->title }}</h2>
                         <p class="reveal mt-5 text-lg text-steel-300" data-delay="2">{{ $service->text }}</p>
                         @if ($service->points)

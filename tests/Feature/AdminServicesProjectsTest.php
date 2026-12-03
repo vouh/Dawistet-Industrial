@@ -31,9 +31,11 @@ class AdminServicesProjectsTest extends TestCase
     {
         $this->actingAs(User::factory()->create());
 
-        $this->get('/admin/services')->assertOk()->assertSee('Industrial Cladding')->assertSee('Add service');
+        $this->get('/admin/services')->assertOk()->assertSee('Industrial Cladding')->assertSee('Add service')
+            ->assertDontSee('Photo description')->assertDontSee('Home page summary');
         $this->get('/admin/services?q=cyclone')->assertOk()->assertSee('Cyclone Installation')->assertDontSee('Industrial Cladding');
-        $this->get('/admin/projects')->assertOk()->assertSee('Steel Incinerator')->assertSee('Add project');
+        $this->get('/admin/projects')->assertOk()->assertSee('Steel Incinerator')->assertSee('Add project')
+            ->assertDontSee('Photo description');
         $this->get('/admin')->assertOk()->assertSee(route('admin.services.index'))->assertSee(route('admin.projects.index'));
     }
 
@@ -65,7 +67,7 @@ class AdminServicesProjectsTest extends TestCase
         // Renaming keeps the anchor; replacing the photo with a URL removes the upload.
         $stored = $service->image;
         $this->put("/admin/services/{$service->id}", [
-            'title' => 'Boiler Houses', 'text' => 'Updated.', 'summary' => 'On the home page now.', 'status' => 'published',
+            'title' => 'Boiler Houses', 'text' => 'Updated.', 'status' => 'published',
             'image_url' => 'https://images.unsplash.com/photo-1.jpg',
         ])->assertSessionHasNoErrors();
         Storage::disk('public')->assertMissing($stored);
@@ -73,7 +75,7 @@ class AdminServicesProjectsTest extends TestCase
         $this->assertSame('Boiler Houses', $service->title);
         $this->assertSame('boiler-installation', $service->slug);
         $this->assertSame([], $service->points);
-        $this->get('/')->assertSee('On the home page now.');
+        $this->get('/services')->assertSee('Updated.');
 
         $this->delete("/admin/services/{$service->id}")->assertRedirect();
         $this->assertSame(7, Service::count());

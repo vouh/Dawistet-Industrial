@@ -86,10 +86,8 @@ class ServiceController extends Controller
     {
         $data = $request->validateWithBag('service', [
             'title' => InputRules::text('160', required: true),
-            'summary' => InputRules::text('255'),
             'text' => InputRules::text('2000', required: true),
             'points' => InputRules::text('2000'),
-            'alt' => InputRules::text('255'),
             'status' => ['required', Rule::in(['published', 'draft'])],
             ...$this->imageRules(),
         ]);

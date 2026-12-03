@@ -2,10 +2,8 @@
     $rows = $services->map(fn ($s) => [
         'id' => $s->id,
         'title' => $s->title,
-        'summary' => $s->summary,
         'text' => $s->text,
         'points' => implode("\n", $s->points ?? []),
-        'alt' => $s->alt,
         'status' => $s->status,
         'image' => $s->image,
         'image_url' => $s->image_url,
@@ -21,7 +19,7 @@
 @endphp
 <x-layouts.admin title="Services" section="Services">
     <div x-data="catalogPage(@js(['storeUrl' => route('admin.services.store'), 'reopen' => $reopen,
-             'blank' => ['title' => '', 'summary' => '', 'text' => '', 'points' => '', 'alt' => '', 'status' => 'published'],
+             'blank' => ['title' => '', 'text' => '', 'points' => '', 'status' => 'published'],
              'autoOpen' => $rows[request()->integer('edit')] ?? null, 'autoAdd' => request()->boolean('add')]))"
          @keydown.escape.window="escape()">
 
@@ -136,13 +134,6 @@
                 @include('admin.partials.image-field', ['label' => 'Service photo', 'bag' => 'service'])
 
                 <label class="block">
-                    <span class="a-label">Photo description</span>
-                    <input name="alt" x-model="form.alt" class="a-field" maxlength="255" placeholder="e.g. Crew insulating the shell of a boiler" />
-                    <span class="block mt-1 text-xs muted">Read aloud to blind visitors and used by Google. Leave blank to use the title.</span>
-                    @error('alt', 'service') <p class="a-error">{{ $message }}</p> @enderror
-                </label>
-
-                <label class="block">
                     <span class="a-label">Service title *</span>
                     <input name="title" x-ref="name" x-model="form.title" class="a-field" required maxlength="160" placeholder="e.g. Boiler Installation" @error('title', 'service') aria-invalid="true" @enderror />
                     @error('title', 'service') <p class="a-error">{{ $message }}</p> @enderror
@@ -159,13 +150,6 @@
                     <textarea name="points" x-model="form.points" class="a-field min-h-[90px]" maxlength="2000" placeholder="One per line, e.g.&#10;Firebox refractory lining&#10;Door seals with ceramic rope"></textarea>
                     <span class="block mt-1 text-xs muted">Shown as a bulleted list. One point per line.</span>
                     @error('points', 'service') <p class="a-error">{{ $message }}</p> @enderror
-                </label>
-
-                <label class="block">
-                    <span class="a-label">Home page summary</span>
-                    <input name="summary" x-model="form.summary" class="a-field" maxlength="255" placeholder="One short sentence" />
-                    <span class="block mt-1 text-xs muted">Lists the service on the home page. Leave blank to show it on the Services page only.</span>
-                    @error('summary', 'service') <p class="a-error">{{ $message }}</p> @enderror
                 </label>
 
                 <label class="block">

@@ -88,7 +88,6 @@ class ProjectController extends Controller
             'title' => InputRules::text('160', required: true),
             'tag' => InputRules::text('60', required: true),
             'text' => InputRules::text('255'),
-            'alt' => InputRules::text('255'),
             'size' => ['nullable', Rule::in(array_keys(Project::SIZES))],
             'status' => ['required', Rule::in(['published', 'draft'])],
             ...$this->imageRules(),

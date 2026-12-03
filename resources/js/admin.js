@@ -40,12 +40,12 @@ Alpine.data('themeToggle', () => ({
 }));
 
 // Products, Services and Projects pages: add/edit drawer and delete confirmation.
-// `blank` is an empty form; its true/false fields are checkboxes.
+// `emptyForm` is an empty form; its true/false fields are checkboxes.
 // `reopen` carries the record and old input after a failed save, so the drawer comes back with the errors.
-Alpine.data('catalogPage', ({ storeUrl, blank, reopen, autoOpen = null, autoAdd = false }) => ({
+Alpine.data('catalogPage', ({ storeUrl, blank: emptyForm, reopen, autoOpen = null, autoAdd = false }) => ({
     drawer: false,
     editing: null,       // record being edited, or null when adding
-    form: {},
+    form: { ...emptyForm, image_url: '' },
     preview: null,       // image shown in the dropzone
     removeImage: false,
     dragging: false,
@@ -59,23 +59,21 @@ Alpine.data('catalogPage', ({ storeUrl, blank, reopen, autoOpen = null, autoAdd 
         else if (autoAdd) this.open();
     },
 
-    blank() {
-        return { ...blank, image_url: '' };
-    },
-
     open(record = null, old = null) {
         this.lastFocus = document.activeElement;
         this.editing = record;
-        const base = this.blank();
+        // Mutate the same form object so x-model bindings stay connected.
+        const next = { ...emptyForm, image_url: '' };
         if (record) {
-            for (const key in base) base[key] = record[key] ?? base[key];
-            base.image_url = /^https?:/.test(record.image || '') ? record.image : '';
+            for (const key in next) next[key] = record[key] ?? next[key];
+            next.image_url = /^https?:/.test(record.image || '') ? record.image : '';
         }
         if (old) {
             // An unticked checkbox is missing from the old input.
-            for (const key in base) base[key] = typeof base[key] === 'boolean' ? !!old[key] : (old[key] ?? base[key]);
+            for (const key in next) next[key] = typeof next[key] === 'boolean' ? !!old[key] : (old[key] ?? next[key]);
         }
-        this.form = base;
+        Object.keys(this.form).forEach((key) => delete this.form[key]);
+        Object.assign(this.form, next);
         this.preview = record?.image_url || null;
         this.removeImage = false;
         this.$refs.file && (this.$refs.file.value = '');

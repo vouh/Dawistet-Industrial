@@ -13,7 +13,8 @@
         <input x-ref="file" name="image_file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only" @click.stop @change="pickFile($event.target.files[0])" />
     </div>
     <div class="mt-2 flex gap-2">
-        <input name="image_url" type="url" maxlength="2048" x-model="form.image_url" @change="useUrl()" class="a-field text-sm" placeholder="…or paste an image URL (Unsplash, Pinterest, etc.)" />
+        {{-- type=text (not url): a relative path like images/foo.webp must not block the whole form with a silent browser error; the server validates http(s) URLs. --}}
+        <input name="image_url" type="text" inputmode="url" autocomplete="url" maxlength="2048" x-model="form.image_url" @change="useUrl()" class="a-field text-sm" placeholder="…or paste an image URL (Unsplash, Pinterest, etc.)" />
         <button type="button" @click="clearImage()" class="btn btn-ghost px-3! shrink-0" title="Remove image">✕</button>
     </div>
     @foreach (['image_file', 'image_url'] as $f)
