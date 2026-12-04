@@ -129,18 +129,17 @@ Alpine.data('heroSlider', (count = 3, titles = []) => ({
                 : part.style === 'outline'
                     ? ' text-outline'
                     : '';
-            const chars = Array.from(part.text || '');
-            chars.forEach((ch) => {
-                if (ch === ' ') {
-                    html += '<span class="hero-space"> </span>';
-                    return;
-                }
-                const side = n % 2 === 0 ? 'from-left' : 'from-right';
-                const delay = (n * 0.035).toFixed(3);
-                html += `<span class="hero-char ${side}${style}" style="animation-delay:${delay}s">${ch}</span>`;
-                n += 1;
+            // Letters are grouped per word so a line can only wrap between words, never mid-word.
+            (part.text || '').split(' ').filter(Boolean).forEach((word) => {
+                html += '<span class="hero-word">';
+                Array.from(word).forEach((ch) => {
+                    const side = n % 2 === 0 ? 'from-left' : 'from-right';
+                    const delay = (n * 0.035).toFixed(3);
+                    html += `<span class="hero-char ${side}${style}" style="animation-delay:${delay}s">${ch}</span>`;
+                    n += 1;
+                });
+                html += '</span> ';
             });
-            html += '<span class="hero-space"> </span>';
         });
         return html;
     },

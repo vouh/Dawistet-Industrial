@@ -111,7 +111,7 @@
     }
     .hero-char.from-left { transform: translateX(-1.15em); }
     .hero-char.from-right { transform: translateX(1.15em); }
-    .hero-space { display: inline-block; width: 0.28em; }
+    .hero-word { display: inline-block; white-space: nowrap; }
     @keyframes hero-char-in {
         to { opacity: 1; transform: translateX(0); }
     }
