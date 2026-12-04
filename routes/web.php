@@ -23,12 +23,13 @@ Route::get('/search/suggest', [SiteSearchController::class, 'suggest'])->middlew
 Route::post('/contact', [EnquiryController::class, 'store'])->middleware('throttle:5,1')->name('enquiries.store');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
-// Shared documentation (access code when not signed in as admin)
+// Shared how-to (access code when not signed in as admin)
 Route::post('/docs/share/{token}/unlock', [\App\Http\Controllers\DocShareController::class, 'unlock'])
     ->middleware('throttle:10,1')
     ->name('docs.share.unlock');
-Route::get('/docs/share/{token}/{slug?}', [\App\Http\Controllers\DocShareController::class, 'show'])
-    ->where('slug', '.*')
+Route::get('/docs/share/{token}/data', [\App\Http\Controllers\DocShareController::class, 'data'])
+    ->name('docs.share.data');
+Route::get('/docs/share/{token}', [\App\Http\Controllers\DocShareController::class, 'show'])
     ->name('docs.share');
 
 // Keep links to the old static pages working.
@@ -89,7 +90,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/settings/emails', [Admin\SettingsController::class, 'addEmail'])->name('settings.emails.store');
         Route::delete('/settings/emails', [Admin\SettingsController::class, 'removeEmail'])->name('settings.emails.destroy');
 
-        Route::get('/docs/{slug?}', Admin\DocsController::class)->where('slug', '.*')->name('docs');
+        Route::get('/docs', [Admin\DocsController::class, 'show'])->name('docs');
+        Route::get('/docs/data', [Admin\DocsController::class, 'data'])->name('docs.data');
         Route::post('/settings/docs', [Admin\DocShareLinkController::class, 'store'])->name('settings.docs.store');
         Route::delete('/settings/docs/{docShareLink}', [Admin\DocShareLinkController::class, 'destroy'])->name('settings.docs.destroy');
 

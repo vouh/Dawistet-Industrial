@@ -250,5 +250,55 @@ Alpine.data('adminSearch', (suggestUrl) => {
     };
 });
 
+/** How-to page: fetch JSON, left topic list + right HTML content. */
+Alpine.data('howtoViewer', (dataUrl) => ({
+    dataUrl,
+    loading: true,
+    error: '',
+    title: '',
+    subtitle: '',
+    topics: [],
+    activeId: '',
+    topicOpen: false,
+    async init() {
+        try {
+            const res = await fetch(this.dataUrl, {
+                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin',
+            });
+            if (!res.ok) throw new Error('Could not load how-to content.');
+            const data = await res.json();
+            this.title = data.title || 'How to';
+            this.subtitle = data.subtitle || '';
+            this.topics = Array.isArray(data.topics) ? data.topics : [];
+            const fromHash = (location.hash || '').replace(/^#/, '');
+            this.activeId = this.topics.some((t) => t.id === fromHash)
+                ? fromHash
+                : (this.topics[0]?.id || '');
+        } catch (e) {
+            this.error = e.message || 'Could not load how-to content.';
+        } finally {
+            this.loading = false;
+        }
+    },
+    get groups() {
+        const map = new Map();
+        for (const topic of this.topics) {
+            const g = topic.group || 'How to';
+            if (!map.has(g)) map.set(g, []);
+            map.get(g).push(topic);
+        }
+        return [...map.entries()];
+    },
+    get active() {
+        return this.topics.find((t) => t.id === this.activeId) || null;
+    },
+    select(id) {
+        this.activeId = id;
+        this.topicOpen = false;
+        history.replaceState(null, '', '#' + id);
+    },
+}));
+
 registerErrorModal(Alpine);
 Alpine.start();

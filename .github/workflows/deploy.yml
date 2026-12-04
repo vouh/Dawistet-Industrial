@@ -97,7 +97,7 @@ jobs:
         run: |
           rsync -az --delete \
             --exclude='/.git/' --exclude='/.github/' --exclude='/node_modules/' \
-            --exclude='/tests/' --exclude='/docs/' \
+            --exclude='/tests/' \
             --exclude='/.env' --exclude='/storage/' --exclude='/vendor/' \
             --exclude='/bootstrap/cache/' --exclude='/public/storage' --exclude='/public/hot' \
             ./ hostinger:$APP_DIR/

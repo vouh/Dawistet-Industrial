@@ -3,30 +3,32 @@
 namespace App\Http\Controllers;
 
 use App\Models\DocShareLink;
-use App\Support\AdminDocs;
+use App\Support\HowTo;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DocShareController extends Controller
 {
-    public function show(Request $request, string $token, ?string $slug = null): View
+    public function show(Request $request, string $token): View
     {
         $link = DocShareLink::where('token', $token)->firstOrFail();
         $unlocked = $this->unlocked($request, $link);
 
-        $catalog = AdminDocs::catalog();
-        $page = $unlocked ? AdminDocs::page($slug) : null;
-
-        abort_if($unlocked && $slug && ! $page, 404);
-
         return view('admin.docs-share', [
             'link' => $link,
             'unlocked' => $unlocked,
-            'catalog' => $catalog,
-            'page' => $page ?? ($unlocked ? AdminDocs::page(null) : null),
-            'shareMode' => true,
+            'dataUrl' => $unlocked ? route('docs.share.data', $link->token) : null,
         ]);
+    }
+
+    public function data(Request $request, string $token): JsonResponse
+    {
+        $link = DocShareLink::where('token', $token)->firstOrFail();
+        abort_unless($this->unlocked($request, $link), 403);
+
+        return response()->json(HowTo::data());
     }
 
     public function unlock(Request $request, string $token): RedirectResponse
@@ -52,10 +54,8 @@ class DocShareController extends Controller
 
     private function unlocked(Request $request, DocShareLink $link): bool
     {
-        if ($request->user()) {
-            return true;
-        }
-
+        // Share URLs always need the access code (even for signed-in admins).
+        // Admins can open /admin/docs from the modal without the code.
         $grants = $request->session()->get('doc_share_grants', []);
 
         return ! empty($grants[$link->token]);

@@ -1,0 +1,78 @@
+{
+  "title": "Dawistet how-to",
+  "subtitle": "Client handbook for the website and admin dashboard",
+  "topics": [
+    {
+      "id": "getting-started",
+      "title": "Getting started",
+      "group": "How to",
+      "summary": "What the admin is for and how to navigate it",
+      "icon": "login",
+      "html": "<h2>What the admin is for</h2><p>The admin dashboard is where your team manages:</p><ul><li><strong>Products</strong> and categories shown on the website</li><li><strong>Services</strong> and <strong>projects</strong> on the public site</li><li><strong>Orders</strong> placed from product pages</li><li><strong>Enquiries</strong> and quote requests from Contact</li><li><strong>Settings</strong> (notification emails, categories, admin accounts, documentation)</li></ul><p>The public website and the admin are one Laravel application. Changes you publish in the admin appear on the live site after you save.</p><h2>Sign in</h2><ol><li>Open <code>/admin/login</code> on the live site (or your local URL when developing).</li><li>Enter your email and password.</li><li>Unless this is your first sign-in with a temporary password, you will receive a one-time code by email — enter that code to finish signing in.</li></ol><p>If your account is suspended, ask a super admin to restore it.</p><h2>Main navigation</h2><p>Use the left sidebar (or the menu on mobile):</p><table><thead><tr><th>Section</th><th>Purpose</th></tr></thead><tbody><tr><td>Overview</td><td>Counts and quick links</td></tr><tr><td>Products</td><td>Catalogue CRUD and import</td></tr><tr><td>Services</td><td>Installation services mosaic</td></tr><tr><td>Projects</td><td>Portfolio items</td></tr><tr><td>Enquiries</td><td>Quote requests and replies</td></tr><tr><td>Orders</td><td>Website and manual orders</td></tr><tr><td>Settings</td><td>Emails, categories, admins, docs</td></tr></tbody></table>"
+    },
+    {
+      "id": "sign-in",
+      "title": "Sign in & email codes",
+      "group": "How to",
+      "summary": "Temporary password first, then emailed codes",
+      "icon": "login",
+      "html": "<h2>First sign-in (temporary password)</h2><p>When a super admin creates your account, they set a <strong>temporary password</strong> and can copy a message with the sign-in URL, your email, and that password.</p><ol><li>Open the admin sign-in page.</li><li>Sign in with your email and the temporary password.</li><li>You are taken straight to <strong>Choose a new password</strong> (no email code on this first step).</li><li>Pick a strong password (8+ characters, mixed case, number, and symbol). You cannot reuse the temporary one.</li><li>After that, every sign-in uses the email code flow below.</li></ol><h2>Everyday sign-in</h2><ol><li>Email + password on <code>/admin/login</code>.</li><li>Check your inbox for a <strong>6-digit code</strong> (valid for about 10 minutes).</li><li>Enter the code on the verify screen.</li></ol><p>You can request a new code from the verify screen if the first one expired (rate limits apply).</p><h2>Security notes</h2><ul><li>After several failed attempts from the same IP, sign-in is locked briefly.</li><li>Suspended accounts cannot sign in until a super admin unsuspends them.</li><li>Never share your personal password. Temporary passwords are only for first access or resets.</li></ul>"
+    },
+    {
+      "id": "passwords",
+      "title": "Change & reset password",
+      "group": "How to",
+      "summary": "Forgot password for yourself; reset others as super admin",
+      "icon": "key",
+      "html": "<h2>Change your own password</h2><p>If you already know your password and can sign in:</p><ol><li>Sign out.</li><li>On the sign-in page, open <strong>Forgot password?</strong></li><li>Enter your admin email.</li><li>Open the reset link from the email (time-limited).</li><li>Choose a new password and confirm it.</li><li>Sign in again with the new password (plus email code as usual).</li></ol><p>There is no “change password” screen inside the dashboard while signed in — use Forgot password so the reset is verified by email.</p><h2>Super admin: reset someone else’s password</h2><ol><li>Go to <strong>Settings → Admin accounts</strong>.</li><li>Expand the person’s row.</li><li>Choose <strong>Reset password</strong>, adjust the generated temporary password if needed, and save.</li><li>Share the new temporary password with them (Copy message).</li><li>They sign in with it and must choose their own password before using the admin.</li></ol><h2>Rules for new passwords</h2><p>Chosen passwords must be at least 8 characters and include uppercase, lowercase, a number, and a symbol. Temporary passwords set by a super admin must be at least 6 characters with no spaces.</p>"
+    },
+    {
+      "id": "products",
+      "title": "Products & categories",
+      "group": "How to",
+      "summary": "Catalogue, images, publish, and CSV import",
+      "icon": "box",
+      "html": "<h2>Categories</h2><p>Categories group products on the public Products page and the home category strip.</p><ol><li>Open <strong>Settings → Product categories</strong>.</li><li>Add a <strong>name</strong>, optional <strong>tagline</strong>, and <strong>image</strong> (shown on home cards).</li><li>Edit or replace images anytime. You cannot delete a category that still has products — move or delete those products first.</li></ol><h2>Products</h2><ol><li>Open <strong>Products</strong> in the sidebar.</li><li>Filter by category with the chips at the top.</li><li>Add a product with name, category, description, uses, price (optional), status, and photo.</li><li><strong>Publish</strong> to show it on the site; <strong>draft</strong> keeps it admin-only.</li><li>Use <strong>Hot</strong> when you want it highlighted.</li><li>Edit or delete from the same list. Toggle status without opening the full form.</li></ol><h2>Bulk import</h2><p>Use <strong>Import</strong> on the Products page:</p><ul><li>Download the CSV <strong>template</strong> and the PDF <strong>guide</strong>.</li><li>Upload a filled CSV (rate limited).</li><li>Fix any reported row errors and re-import as needed.</li></ul><p>Public product pages support Order / Quote / WhatsApp actions from the catalogue cards.</p>"
+    },
+    {
+      "id": "orders-enquiries",
+      "title": "Orders & enquiries",
+      "group": "How to",
+      "summary": "Quote requests, replies, and order workflow",
+      "icon": "inbox",
+      "html": "<h2>Enquiries (quote requests)</h2><p>Visitors submit the Contact form. Each enquiry appears under <strong>Enquiries</strong>.</p><ul><li>Filter and open a request to see contact details and interest.</li><li>Update status as you work it.</li><li><strong>Reply</strong> from the admin (emails the customer; rate limited).</li><li>Delete one or several when finished.</li></ul><p>New enquiries can also email the addresses listed under <strong>Settings → Notification emails</strong>.</p><h2>Orders</h2><p>Website product orders and manually entered orders live under <strong>Orders</strong>.</p><ul><li>Review customer details, line items, and notes.</li><li>Change <strong>status</strong> as the job progresses.</li><li><strong>Print</strong> a document for the customer or workshop.</li><li>Create an order yourself when the request came by phone or WhatsApp.</li><li>Bulk-delete when cleaning old records.</li></ul><p>Website-sourced pending orders show a badge in the sidebar so nothing is missed.</p>"
+    },
+    {
+      "id": "services-projects",
+      "title": "Services & projects",
+      "group": "How to",
+      "summary": "Public services mosaic and project portfolio",
+      "icon": "wrench",
+      "html": "<h2>Services</h2><p>Services power the public Services page and the home “Our services” mosaic.</p><ol><li>Open <strong>Services</strong>.</li><li>Add title, summary, body copy, image, and slug-friendly details.</li><li>Publish or unpublish with the toggle.</li><li>Reorder with move controls — order affects how featured tiles appear on the home page.</li></ol><h2>Projects</h2><p>Projects are the portfolio gallery on the public Projects page.</p><ol><li>Open <strong>Projects</strong>.</li><li>Add title, optional size/meta, description, and image.</li><li>Publish when ready; reorder as needed.</li></ol><p>Keep photos clear and relevant — they are the main visual on the public site.</p>"
+    },
+    {
+      "id": "settings",
+      "title": "Settings",
+      "group": "How to",
+      "summary": "Module cards, emails, admins, and share links",
+      "icon": "gear",
+      "html": "<p>Settings is organised as <strong>module cards</strong>. Click a card to open its modal; use the <strong>X</strong> (or Escape) to close.</p><h2>Notification emails</h2><p>Addresses that receive copies of new website orders and enquiries. Add or remove emails in the modal. If the list is empty, items still appear in the admin but are not emailed out.</p><h2>Product categories</h2><p>Managed here so catalogue structure stays next to other site configuration. See the <strong>Products &amp; categories</strong> topic.</p><h2>Admin accounts (super admin only)</h2><p>Create admins with a temporary password and role (<strong>Admin</strong> or <strong>Super admin</strong>). Expand a row for sign-in details, copy helpers, reset password, change role, suspend, or delete. You cannot delete or demote yourself in ways that leave the system without an active super admin.</p><h2>Documentation</h2><ul><li><strong>Open documentation</strong> — this how-to page (topics on the left, content on the right).</li><li><strong>Share links</strong> — create a unique URL + access code for people who are not signed in. Expand a row to reveal the code; delete a link to revoke it immediately.</li></ul><p>Signed-in admins open the how-to without a code. Guests with a share link must enter that link’s access code in a dedicated modal (not the admin sign-in form).</p>"
+    },
+    {
+      "id": "system-overview",
+      "title": "System overview",
+      "group": "About the system",
+      "summary": "Stack, public site, admin, and security basics",
+      "icon": "layers",
+      "html": "<h2>Technology</h2><p>One <strong>Laravel</strong> app serves the public marketing site and the private admin. Blade templates, Tailwind CSS, Alpine.js, MySQL, and Vite-built assets. Hosted on Hostinger PHP hosting.</p><h2>Public website</h2><p>Pages include Home, About, Products, Services, Projects, and Contact. Visitors can browse products, request quotes, and order via WhatsApp-friendly flows. Light/dark theme is available on the public site.</p><h2>Admin dashboard</h2><p>Signed-in staff manage catalogue content, enquiries, orders, and settings. Guests hitting <code>/admin</code> are sent to login.</p><h2>Security (summary)</h2><ul><li>Passwords hashed; session regenerated on login.</li><li>Admin routes require authentication (and password change if using a temporary password).</li><li>Login and forms are rate-limited; quote form has a honeypot.</li><li>CSRF tokens on every form.</li></ul><h2>Orders snapshot</h2><p>Orders store their own line items so later product price edits never change an issued order. Totals are recalculated on the server: lines → subtotal → discount → VAT → total.</p>"
+    },
+    {
+      "id": "structure",
+      "title": "Site & admin structure",
+      "group": "About the system",
+      "summary": "Main URLs and where things live",
+      "icon": "file",
+      "html": "<h2>Public URLs</h2><ul><li><code>/</code> — Home</li><li><code>/about</code> — About</li><li><code>/products</code> — Product catalogue</li><li><code>/services</code> — Services</li><li><code>/projects</code> — Projects</li><li><code>/contact</code> — Quote / contact</li></ul><h2>Admin URLs</h2><ul><li><code>/admin/login</code> — Sign in</li><li><code>/admin</code> — Overview</li><li><code>/admin/products</code> — Products</li><li><code>/admin/services</code> — Services</li><li><code>/admin/projects</code> — Projects</li><li><code>/admin/enquiries</code> — Enquiries</li><li><code>/admin/orders</code> — Orders</li><li><code>/admin/settings</code> — Settings modules</li><li><code>/admin/docs</code> — This how-to</li></ul><h2>Data the admin manages</h2><ul><li>Products &amp; categories (with images)</li><li>Services &amp; projects</li><li>Enquiries and replies</li><li>Orders (website + manual)</li><li>Notification emails and admin accounts</li><li>Documentation share links</li></ul>"
+    }
+  ]
+}

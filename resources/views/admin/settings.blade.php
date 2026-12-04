@@ -67,8 +67,8 @@
             <span class="settings-card-icon grid place-items-center w-11 h-11 border line mb-4">
                 @include('partials.docs-icon', ['icon' => 'book', 'class' => 'w-5 h-5'])
             </span>
-            <span class="block font-display font-extrabold uppercase text-lg leading-none">Documentation</span>
-            <span class="mt-2 block text-sm muted">Handbook, technical docs &amp; share links</span>
+            <span class="block font-display font-extrabold uppercase text-lg leading-none">How to</span>
+            <span class="mt-2 block text-sm muted">Client handbook &amp; share links</span>
         </button>
 
         {{-- Overlay for settings modals --}}
@@ -371,15 +371,15 @@
             <div class="brand-bar h-1.5 shrink-0"></div>
             <div class="flex items-start justify-between gap-3 p-5 border-b line shrink-0">
                 <div>
-                    <h2 id="settings-docs-title" class="font-display font-extrabold uppercase text-xl sm:text-2xl leading-none">Documentation</h2>
-                    <p class="mt-2 text-sm muted">Open the handbook, or create share links with an access code for people who are not signed in.</p>
+                    <h2 id="settings-docs-title" class="font-display font-extrabold uppercase text-xl sm:text-2xl leading-none">How to</h2>
+                    <p class="mt-2 text-sm muted">Open the how-to handbook, or create share links with an access code for people who are not signed in.</p>
                 </div>
                 <button type="button" class="icon-btn shrink-0" @click="close()" aria-label="Close">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
                 </button>
             </div>
             <div class="p-5 overflow-y-auto space-y-6">
-                <a href="{{ route('admin.docs') }}" class="btn btn-primary cut inline-flex">Open documentation →</a>
+                <a href="{{ route('admin.docs') }}" class="btn btn-primary cut inline-flex">Open how-to →</a>
 
                 <div>
                     <h3 class="font-semibold">Share links</h3>
