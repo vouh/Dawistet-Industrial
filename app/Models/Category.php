@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasImage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -11,7 +12,9 @@ use Illuminate\Support\Str;
 /** A product category, managed in Settings. Products store its slug in their `category` column. */
 class Category extends Model
 {
-    protected $fillable = ['name', 'sort_order'];
+    use HasImage;
+
+    protected $fillable = ['name', 'image', 'tagline', 'sort_order'];
 
     /** @var Collection<string, Category>|null all categories by slug, loaded once per request */
     private static ?Collection $bySlug = null;

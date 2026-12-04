@@ -6,15 +6,13 @@
     :image="$projects->first()?->image_url"
     :schema="[\App\Support\Seo::breadcrumbs(['Home' => route('home'), 'Projects' => route('projects')])]">
 
-    <x-page-hero image="https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=2000&q=80" height="min-h-[70svh]" glow>
-        Proof in<br /><span class="text-brand-400">the field.</span>
-    </x-page-hero>
+    <h1 class="sr-only">Projects</h1>
 
-    <section class="py-24 sm:py-32">
+    <section class="pt-24 sm:pt-28 pb-14 sm:pb-20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6">
-            <p class="reveal max-w-2xl text-lg text-steel-300">A selection of installations completed by our crews — from refractory-built pizza ovens to cladding and roof ventilation on working plant.</p>
+            <p class="max-w-2xl text-steel-300">A selection of installations completed by our crews — from refractory-built pizza ovens to cladding and roof ventilation on working plant.</p>
 
-            <div class="mt-14 grid md:grid-cols-6 md:grid-flow-dense gap-4 auto-rows-[280px]">
+            <div class="mt-10 grid md:grid-cols-6 md:grid-flow-dense gap-3 sm:gap-4 auto-rows-[240px] sm:auto-rows-[280px]">
                 {{-- Sizes come from the admin or, when left on automatic, from a pattern; grid-flow-dense fills any gaps. --}}
                 @foreach ($projects as $project)
                     @php($size = $project->sizeAt($loop->index))

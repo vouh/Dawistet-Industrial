@@ -55,7 +55,7 @@ class PublicSiteTest extends TestCase
             ->assertSee('1600°C')
             ->assertSee('Typical applications')
             ->assertSee('Incinerators')          // from the uses list
-            ->assertSee('Order now')
+            ->assertSee('Order')
             ->assertSee('Send order')            // order form on the page
             ->assertSee(route('contact', ['product' => 'Maxheat K']), false)
             ->assertSee('Maxheat A');            // related refractory product

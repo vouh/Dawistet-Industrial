@@ -6,35 +6,37 @@
     image="images/industrial-cladding.webp"
     :schema="[\App\Support\Seo::services($services), \App\Support\Seo::breadcrumbs(['Home' => route('home'), 'Services' => route('services')])]">
 
-    <x-page-hero image="https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=2000&q=80" size="text-[1.875rem] sm:text-[7vw] lg:text-[5.5rem]">
-        We supply it.<br /><span class="text-brand-400">We install it.</span>
-    </x-page-hero>
+    <h1 class="sr-only">Installation Services</h1>
 
-    <section class="py-24 sm:py-32">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-28">
-            @foreach ($services as $service)
-                {{-- Alternate the image left / right on large screens. --}}
-                @php($flip = $loop->even)
-                <article id="{{ $service->slug }}" class="scroll-mt-32 grid lg:grid-cols-12 gap-10 items-center">
-                    <div @class(['reveal zoom lg:col-span-7 relative aspect-[16/10] overflow-hidden cut-corner bg-ink-800', 'lg:order-2' => $flip])>
-                        @if ($service->image_url)
-                            <img src="{{ $service->image_url }}" alt="{{ $service->alt ?: $service->title }}" class="img-cover" loading="lazy" />
-                        @endif
-                    </div>
-                    <div @class(['lg:col-span-5', 'lg:order-1' => $flip])>
-                        <p class="reveal font-display font-extrabold text-6xl sm:text-8xl text-outline-gold leading-none">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</p>
-                        <h2 class="reveal mt-4 font-display font-extrabold uppercase text-2xl sm:text-4xl lg:text-5xl text-white break-words" data-delay="1">{{ $service->title }}</h2>
-                        <p class="reveal mt-5 text-lg text-steel-300" data-delay="2">{{ $service->text }}</p>
-                        @if ($service->points)
-                            <ul class="reveal mt-6 space-y-2 text-steel-300" data-delay="3">
-                                @foreach ($service->points as $point)
-                                    <li class="flex gap-3"><span class="text-brand-400">▸</span>{{ $point }}</li>
-                                @endforeach
-                            </ul>
-                        @endif
-                    </div>
-                </article>
-            @endforeach
+    <section class="pt-24 sm:pt-28 pb-14 sm:pb-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                @forelse ($services as $service)
+                    <article id="{{ $service->slug }}" class="scroll-mt-28 group flex flex-col bg-ink-900 border border-white/10 hover:border-brand-500 transition overflow-hidden">
+                        <div class="keep-dark relative aspect-[16/10] overflow-hidden bg-ink-800">
+                            @if ($service->image_url)
+                                <img src="{{ $service->image_url }}" alt="{{ $service->alt ?: $service->title }}" class="img-cover transition duration-500 group-hover:scale-105" loading="lazy" />
+                            @endif
+                        </div>
+                        <div class="flex flex-1 flex-col p-5 sm:p-6">
+                            <h2 class="font-display font-extrabold uppercase text-xl sm:text-2xl text-white group-hover:text-brand-300 transition leading-tight">{{ $service->title }}</h2>
+                            <p class="mt-3 text-sm text-steel-300 leading-relaxed flex-1">{{ $service->summary ?: Str::limit($service->text, 120) }}</p>
+                            @if ($service->points)
+                                <ul class="mt-4 space-y-1.5 text-sm text-steel-400">
+                                    @foreach (array_slice($service->points, 0, 3) as $point)
+                                        <li class="flex gap-2"><span class="text-brand-400 shrink-0">▸</span><span class="line-clamp-1">{{ $point }}</span></li>
+                                    @endforeach
+                                </ul>
+                            @endif
+                            <a href="{{ route('contact') }}#quote" class="mt-5 inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-brand-400 border-b-2 border-gold-400 pb-0.5 w-fit hover:text-brand-300 transition">
+                                Enquire <span aria-hidden="true">→</span>
+                            </a>
+                        </div>
+                    </article>
+                @empty
+                    <p class="sm:col-span-2 lg:col-span-3 border border-dashed border-white/15 p-12 text-center font-mono uppercase tracking-widest text-steel-400">No services published yet.</p>
+                @endforelse
+            </div>
         </div>
     </section>
 

@@ -1,7 +1,7 @@
 {{-- Plain reading layout for the Terms and Privacy pages. The slot holds <h2>/<p>/<ul> content. --}}
 @props(['title', 'description', 'updated'])
 <x-layouts.site :title="$title.' | Dawistet Industrial'" :description="$description">
-    <section class="pt-36 sm:pt-40 pb-20 sm:pb-28">
+    <section class="pt-24 sm:pt-28 pb-16 sm:pb-24">
         <div class="max-w-3xl mx-auto px-4 sm:px-6">
             <h1 class="font-display font-extrabold uppercase text-[2rem] min-[380px]:text-4xl sm:text-5xl leading-[1] text-white">{{ $title }}</h1>
             <p class="mt-4 text-sm text-steel-400">Last updated {{ $updated }}</p>

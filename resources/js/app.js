@@ -73,19 +73,124 @@ Alpine.data('siteSearch', (url) => ({
     },
 }));
 
+// Home hero: slides + headline letters that enter from left and right.
+Alpine.data('heroSlider', (count = 3, titles = []) => ({
+    i: 0,
+    from: 0,
+    dir: 1,
+    tick: 0,
+    ready: false,
+    timer: null,
+    titles,
+    init() {
+        this.$nextTick(() => { this.ready = true; });
+        this.start();
+    },
+    start() {
+        clearInterval(this.timer);
+        this.timer = setInterval(() => this.next(), 6500);
+    },
+    go(n) {
+        if (n === this.i) return;
+        this.from = this.i;
+        this.dir = n > this.i ? 1 : -1;
+        this.i = n;
+        this.tick++;
+        this.start();
+    },
+    next() {
+        this.from = this.i;
+        this.dir = 1;
+        this.i = (this.i + 1) % count;
+        this.tick++;
+        this.start();
+    },
+    prev() {
+        this.from = this.i;
+        this.dir = -1;
+        this.i = (this.i - 1 + count) % count;
+        this.tick++;
+        this.start();
+    },
+    slideClass(index) {
+        if (index === this.i) return 'is-active';
+        if (index === this.from) return this.dir === 1 ? 'is-exit-left' : 'is-exit-right';
+        return this.dir === 1 ? 'is-wait-right' : 'is-wait-left';
+    },
+    // Letters alternate: even from the left, odd from the right.
+    titleHtml() {
+        const parts = this.titles[this.i] || [];
+        let html = '';
+        let n = 0;
+        parts.forEach((part) => {
+            if (part.break) html += '<br />';
+            const style = part.style === 'brand'
+                ? ' text-brand-400'
+                : part.style === 'outline'
+                    ? ' text-outline'
+                    : '';
+            const chars = Array.from(part.text || '');
+            chars.forEach((ch) => {
+                if (ch === ' ') {
+                    html += '<span class="hero-space"> </span>';
+                    return;
+                }
+                const side = n % 2 === 0 ? 'from-left' : 'from-right';
+                const delay = (n * 0.035).toFixed(3);
+                html += `<span class="hero-char ${side}${style}" style="animation-delay:${delay}s">${ch}</span>`;
+                n += 1;
+            });
+            html += '<span class="hero-space"> </span>';
+        });
+        return html;
+    },
+}));
+
+// Home category strip: horizontal scroll with prev/next arrows when cards overflow.
+Alpine.data('categoryStrip', () => ({
+    canPrev: false,
+    canNext: false,
+    init() {
+        this.$nextTick(() => this.update());
+        const track = this.$refs.track;
+        track?.addEventListener('scroll', () => this.update(), { passive: true });
+        window.addEventListener('resize', () => this.update(), { passive: true });
+    },
+    update() {
+        const el = this.$refs.track;
+        if (!el) return;
+        this.canPrev = el.scrollLeft > 8;
+        this.canNext = el.scrollLeft < el.scrollWidth - el.clientWidth - 8;
+    },
+    prev() {
+        this.$refs.track?.scrollBy({ left: -Math.min(320, this.$refs.track.clientWidth * 0.8), behavior: 'smooth' });
+    },
+    next() {
+        this.$refs.track?.scrollBy({ left: Math.min(320, this.$refs.track.clientWidth * 0.8), behavior: 'smooth' });
+    },
+}));
+
 // Product category tabs; the active tab is mirrored in the URL hash (#thermal …).
-Alpine.data('productFilter', (categories) => ({
+// On phones a Filter button opens a modal instead of wrapping a long tab list.
+Alpine.data('productFilter', (categories, labels = {}) => ({
     active: 'all',
+    open: false,
+    labels: { all: 'All', ...labels },
     init() {
         const hash = location.hash.slice(1);
         if (categories.includes(hash)) this.active = hash;
+        this.$watch('open', (v) => { document.body.style.overflow = v ? 'hidden' : ''; });
     },
     select(cat) {
         this.active = cat;
+        this.open = false;
         history.replaceState(null, '', cat === 'all' ? location.pathname : '#' + cat);
     },
     shows(cat) {
         return this.active === 'all' || this.active === cat;
+    },
+    activeLabel() {
+        return this.labels[this.active] || this.active;
     },
 }));
 

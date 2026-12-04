@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
-/** The image field on the product, service and project forms: upload, pasted URL, or remove. Models use HasImage. */
+/** The image field on product, service, project and category forms: upload, pasted URL, or remove. Models use HasImage. */
 trait StoresImages
 {
     protected function imageRules(): array

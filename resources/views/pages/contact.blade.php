@@ -6,27 +6,31 @@
 
     <h1 class="sr-only">Contact Dawistet</h1>
 
-    <section id="quote" class="scroll-mt-24 pt-32 pb-20 sm:pt-40 sm:pb-28">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-12">
+    <section id="quote" class="scroll-mt-24 pt-24 sm:pt-28 pb-16 sm:pb-24">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="mb-8 sm:mb-10">
+                <h2 class="font-display font-extrabold uppercase text-3xl sm:text-5xl text-white leading-[1]">Get a <span class="text-brand-400">quote</span></h2>
+            </div>
+        <div class="grid lg:grid-cols-12 gap-8 lg:gap-10">
             {{-- Contact cards --}}
-            <aside class="lg:col-span-5 space-y-4">
-                <a href="tel:+{{ config('site.phone_intl') }}" class="reveal group block border border-white/10 hover:border-brand-500 p-7 transition">
-                    <p class="font-mono text-xs uppercase tracking-mega text-brand-400">Call</p>
-                    <p class="mt-2 font-display font-extrabold text-4xl sm:text-5xl text-white group-hover:text-brand-300 transition">{{ config('site.phone') }}</p>
+            <aside class="lg:col-span-5 space-y-3">
+                <a href="tel:+{{ config('site.phone_intl') }}" class="group block border border-white/10 bg-ink-900 hover:border-brand-500 p-5 sm:p-6 transition">
+                    <p class="font-mono text-xs uppercase tracking-[0.22em] text-brand-400">Call</p>
+                    <p class="mt-2 font-display font-extrabold text-3xl sm:text-4xl text-white group-hover:text-brand-300 transition">{{ config('site.phone') }}</p>
                 </a>
-                <a href="https://wa.me/{{ config('site.phone_intl') }}" target="_blank" rel="noopener" class="reveal group block border border-white/10 hover:border-[#25D366] p-7 transition" data-delay="1">
-                    <p class="font-mono text-xs uppercase tracking-mega text-[#25D366]">WhatsApp</p>
-                    <p class="mt-2 font-display font-extrabold text-3xl text-white">Chat with our team →</p>
+                <a href="https://wa.me/{{ config('site.phone_intl') }}" target="_blank" rel="noopener" class="group block border border-white/10 bg-ink-900 hover:border-[#25D366] p-5 sm:p-6 transition">
+                    <p class="font-mono text-xs uppercase tracking-[0.22em] text-[#25D366]">WhatsApp</p>
+                    <p class="mt-2 font-display font-extrabold text-2xl text-white">Chat with our team →</p>
                 </a>
-                <a href="mailto:{{ config('site.email') }}" class="reveal group block border border-white/10 hover:border-brand-500 p-7 transition" data-delay="2">
-                    <p class="font-mono text-xs uppercase tracking-mega text-brand-400">Email</p>
-                    <p class="mt-2 text-lg sm:text-xl font-semibold text-white break-all group-hover:text-brand-300 transition">{{ config('site.email') }}</p>
+                <a href="mailto:{{ config('site.email') }}" class="group block border border-white/10 bg-ink-900 hover:border-brand-500 p-5 sm:p-6 transition">
+                    <p class="font-mono text-xs uppercase tracking-[0.22em] text-brand-400">Email</p>
+                    <p class="mt-2 text-base sm:text-lg font-semibold text-white break-all group-hover:text-brand-300 transition">{{ config('site.email') }}</p>
                 </a>
-                <div class="reveal border border-white/10 p-7" data-delay="3">
-                    <p class="font-mono text-xs uppercase tracking-mega text-brand-400">Service area</p>
-                    <p class="mt-2 text-lg text-white">Nairobi &amp; nationwide, Kenya</p>
-                    <p class="mt-1 text-steel-400">Site visits available for installation projects.</p>
-                </div>
+                <a href="{{ config('site.maps_url') }}" target="_blank" rel="noopener" class="group block border border-white/10 bg-ink-900 hover:border-brand-500 p-5 sm:p-6 transition">
+                    <p class="font-mono text-xs uppercase tracking-[0.22em] text-brand-400">Location</p>
+                    <p class="mt-2 text-lg text-white group-hover:text-brand-300 transition">{{ config('site.location') }}</p>
+                    <p class="mt-1 text-sm text-steel-400">Nairobi &amp; nationwide · Open in Google Maps →</p>
+                </a>
             </aside>
 
             {{-- Quote form --}}
@@ -98,6 +102,7 @@
                     </form>
                 @endif
             </div>
+        </div>
         </div>
     </section>
 </x-layouts.site>

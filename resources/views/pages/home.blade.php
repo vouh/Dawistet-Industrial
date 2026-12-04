@@ -1,190 +1,335 @@
+@php
+    $categories = \App\Models\Category::ordered()
+        ->withCount(['products' => fn ($q) => $q->published()])
+        ->get();
+
+    $shopProducts = \App\Models\Product::published()->orderByDesc('is_hot')->ordered()->limit(10)->get();
+
+    $homeServices = \App\Models\Service::published()->ordered()->limit(5)->get();
+    $featuredService = $homeServices->first();
+    $sideServices = $homeServices->slice(1, 3)->values();
+
+    $wa = 'https://wa.me/'.config('site.phone_intl');
+@endphp
 <x-layouts.site
     title="Dawistet Industrial | Insulation, Refractory & Industrial Installation — Kenya"
     description="Dawistet Technology Industrial Limited supplies thermal, refractory and acoustic insulation materials and installs boilers, cladding, cyclones, incinerators, ovens and roofing across Kenya."
     keywords="insulation materials Kenya, rockwool Kenya, ceramic fibre blanket Kenya, fire bricks Nairobi, refractory castable Kenya, acoustic insulation Kenya, boiler insulation, industrial cladding Kenya, pizza oven builders Nairobi, incinerator construction Kenya"
     image="images/boiler-installation.webp">
 
-    {{-- HERO --}}
-    <section class="keep-dark relative min-h-[100svh] flex items-end overflow-hidden cut-bottom bg-ink-900">
-        <img src="https://images.unsplash.com/photo-1513828583688-c52646db42da?auto=format&fit=crop&w=2000&q=80" alt="" class="absolute inset-0 img-cover opacity-55" />
-        <div class="absolute inset-0 bg-linear-to-t from-ink-950 via-ink-950/70 to-ink-950/20"></div>
-        <div class="absolute inset-0 heat-glow"></div>
+    {{-- Clear fixed Dawistet header --}}
+    <style>
+        .tm-promo { background: var(--brand, #cc4a0b); }
+        html.light .tm-card { background: #fff; border-color: rgba(60,45,35,.12); }
+        html.light .tm-card .tm-title { color: #1f1a17; }
+        html.light .tm-card .tm-meta { color: #5f5a55; }
+        html.light .tm-shell { background: #fbf8f5; }
+        html.light .tm-panel { background: #fff; }
+    </style>
 
-        <div class="relative w-full max-w-7xl mx-auto px-4 sm:px-6 pt-40 pb-32 sm:pb-40">
-            <h1 class="reveal font-display font-extrabold uppercase leading-[.95] text-[2.25rem] sm:text-[8vw] lg:text-[6.5rem] text-white" data-delay="1">
-                Quality solution,<br /><span class="text-brand-400">better</span> <span class="text-outline">tomorrow.</span>
-            </h1>
-            <div class="reveal mt-10 grid lg:grid-cols-12 gap-8 items-end" data-delay="2">
-                <p class="lg:col-span-6 text-lg sm:text-xl text-steel-200 leading-relaxed max-w-xl">
-                    Thermal, refractory and acoustic insulation materials — plus the crews that install them. Boilers, furnaces, cladding, cyclones and ovens, handled by one partner from enquiry to completion.
-                </p>
-                <div class="lg:col-span-6 grid grid-cols-2 gap-3 sm:flex sm:flex-wrap sm:gap-4 lg:justify-end">
-                    <a href="{{ route('contact') }}#quote" class="btn-primary inline-flex items-center justify-center gap-2 sm:gap-3 font-bold uppercase text-[13px] sm:text-base sm:tracking-wider px-2 sm:px-8 py-4 sm:py-5 cut-corner-sm transition-colors">
-                        Get a Quote <span aria-hidden="true" class="hidden min-[380px]:inline">→</span>
-                    </a>
-                    <a href="{{ route('products') }}" class="inline-flex items-center justify-center gap-3 border border-white/25 text-white hover:border-white font-bold uppercase text-[13px] sm:text-base sm:tracking-wider px-2 sm:px-8 py-4 sm:py-5 transition">
-                        View Products
-                    </a>
+    <div class="tm-shell">
+        {{-- Full-screen hero: siphon boiler + enhanced roof insulation + enhanced pipe cladding --}}
+        @php
+            $heroSlides = [
+                [
+                    'image' => asset('images/hero-siphon-boiler.jpg'),
+                    'alt' => 'Industrial boiler with stainless cladding installed by Dawistet',
+                    'title' => [
+                        ['text' => 'Quality solution,', 'style' => ''],
+                        ['text' => 'better', 'style' => 'brand', 'break' => true],
+                        ['text' => 'tomorrow.', 'style' => 'outline'],
+                    ],
+                    'text' => 'We install and clad boilers and plant equipment. Supply, fit and finish under one team. From enquiry to a working system, you deal with Dawistet only.',
+                    'cta' => 'services',
+                ],
+                [
+                    'image' => asset('images/hero-roof-insulation.jpg'),
+                    'alt' => 'Roof and building insulation being installed on site',
+                    'title' => [
+                        ['text' => 'Insulate once,', 'style' => ''],
+                        ['text' => 'perform', 'style' => 'brand', 'break' => true],
+                        ['text' => 'for years.', 'style' => 'outline'],
+                    ],
+                    'text' => 'We supply thermal and acoustic insulation for roofs, walls and plant buildings, and our crews install it properly so heat and noise stay where they belong.',
+                    'cta' => 'products',
+                ],
+                [
+                    'image' => asset('images/hero-pipe-cladding.jpg'),
+                    'alt' => 'Finished metal cladding on insulated industrial pipework',
+                    'title' => [
+                        ['text' => 'Supply it.', 'style' => ''],
+                        ['text' => 'Install', 'style' => 'brand', 'break' => true],
+                        ['text' => 'it right.', 'style' => 'outline'],
+                    ],
+                    'text' => 'We clad and insulate pipes, ducts and vessels with a clean metal finish. Materials in stock, crews on site. One partner for products and installation.',
+                    'cta' => 'services',
+                ],
+            ];
+        @endphp
+        <style>
+            .home-hero-full {
+                min-height: 100svh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding-top: 3.5rem;
+            }
+            @media (min-width: 768px) {
+                .home-hero-full { padding-top: 5.75rem; }
+            }
+        </style>
+        <section class="home-hero-full keep-dark relative overflow-hidden bg-ink-950"
+                 x-data="heroSlider({{ count($heroSlides) }}, @js(collect($heroSlides)->pluck('title')->values()))"
+                 :data-ready="ready ? '1' : null"
+                 @keydown.left.window="prev()"
+                 @keydown.right.window="next()">
+            @foreach ($heroSlides as $slide)
+                <div class="hero-slide absolute inset-0"
+                     :class="slideClass({{ $loop->index }})">
+                    <img src="{{ $slide['image'] }}" alt="{{ $slide['alt'] }}"
+                         class="hero-slide-img absolute inset-0 img-cover opacity-80"
+                         @if (! $loop->first) loading="lazy" @endif />
                 </div>
-            </div>
-        </div>
-
-        <div class="hidden lg:flex absolute right-6 top-1/2 -translate-y-1/2 flex-col gap-3 font-mono text-xs uppercase tracking-widest text-steel-400">
-            <span class="[writing-mode:vertical-rl] rotate-180">Rated to 1750°C — Maxheat A</span>
-        </div>
-    </section>
-
-    {{-- MARQUEE --}}
-    @php($marquee = ['Rockwool', 'Ceramic Fibre', 'Fire Bricks', 'Maxheat K & A', 'Vermiculite', 'Armaflex', 'Acoustic Foam', 'Cladding Sheets', 'Gland Packing', 'Fondu Cement'])
-    <section class="keep-dark relative -mt-10 z-10 bg-brand-600 text-white py-5 -rotate-1 overflow-hidden" aria-label="What we supply">
-        {{-- Two identical runs so the loop is seamless; each item is followed by a gold gear (from the logo). --}}
-        <div class="marquee-track font-display font-extrabold uppercase text-3xl sm:text-4xl whitespace-nowrap">
-            @foreach ([false, true] as $copy)
-                <span class="flex items-center" @if ($copy) aria-hidden="true" @endif>
-                    @foreach ($marquee as $item)
-                        <span class="px-5">{{ $item }}</span>
-                        <svg class="w-[.8em] h-[.8em] shrink-0 text-gold-400" viewBox="0 0 24 24" aria-hidden="true">
-                            <g fill="currentColor">
-                                <circle cx="12" cy="12" r="7.2" />
-                                @foreach (range(0, 315, 45) as $angle)
-                                    <rect x="10.4" y="1.2" width="3.2" height="5" rx=".7" transform="rotate({{ $angle }} 12 12)" />
-                                @endforeach
-                            </g>
-                            <circle cx="12" cy="12" r="3.1" class="fill-brand-600" />
-                        </svg>
-                    @endforeach
-                </span>
             @endforeach
-        </div>
-    </section>
+            <div class="absolute inset-0 bg-linear-to-t from-ink-950/85 via-ink-950/35 to-ink-950/20 pointer-events-none z-[2]"></div>
+            <div class="absolute inset-0 heat-glow opacity-25 pointer-events-none z-[2]"></div>
 
-    {{-- ABOUT / STATS --}}
-    <section class="relative py-28 sm:py-36">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-14 items-center">
-            <div class="lg:col-span-6">
-                <h2 class="reveal font-display font-extrabold uppercase text-[2rem] min-[380px]:text-4xl sm:text-6xl leading-[1] text-white" data-delay="1">
-                    One partner.<br />Materials <span class="text-brand-400">+</span> install.
-                </h2>
-                <p class="reveal mt-8 text-lg text-steel-300 leading-relaxed max-w-xl" data-delay="2">
-                    Dawistet Technology Industrial Limited supplies thermal insulation, refractory, acoustic and specialist insulation materials, and delivers technical installations for industrial and commercial clients across Kenya.
-                </p>
-                <p class="reveal mt-4 text-lg text-steel-300 leading-relaxed max-w-xl" data-delay="2">
-                    Whether you need the right material for a furnace lining or a team to install a boiler, cladding or incinerator — you deal with one company, start to finish.
-                </p>
-                <a href="{{ route('about') }}" class="reveal mt-10 inline-flex items-center gap-3 text-white font-bold uppercase tracking-wider border-b-2 border-gold-400 pb-1 hover:text-brand-300 transition" data-delay="3">
-                    Our story <span aria-hidden="true">→</span>
+            <div class="relative w-full max-w-4xl mx-auto px-4 sm:px-6 py-14 sm:py-20 text-center z-10">
+                <div class="min-h-[5.5rem] sm:min-h-[7rem] lg:min-h-[8rem] flex items-center justify-center">
+                    <h1 class="font-display font-extrabold uppercase leading-[1.02] text-[2.35rem] min-[400px]:text-4xl sm:text-5xl lg:text-6xl text-white"
+                        :key="'title-'+i+'-'+tick"
+                        x-html="titleHtml()">
+                        Quality solution,<br /><span class="text-brand-400">better</span> <span class="text-outline">tomorrow.</span>
+                    </h1>
+                </div>
+                <div class="mt-5 sm:mt-6 min-h-[5rem] sm:min-h-[5.5rem] relative">
+                    @foreach ($heroSlides as $slide)
+                        <p class="hero-copy text-sm sm:text-lg text-steel-200 leading-relaxed max-w-2xl mx-auto"
+                           x-show="i === {{ $loop->index }}"
+                           x-transition:enter="transition ease-out duration-500"
+                           x-transition:enter-start="opacity-0"
+                           x-transition:enter-end="opacity-100 translate-x-0"
+                           x-bind:class="dir === 1 ? 'hero-copy-from-right' : 'hero-copy-from-left'"
+                           x-transition:leave="transition ease-in duration-300 absolute inset-x-0 top-0"
+                           x-transition:leave-start="opacity-100 translate-x-0"
+                           x-transition:leave-end="opacity-0"
+                           @if ($loop->first) style="display:block" @endif>
+                            {{ $slide['text'] }}
+                        </p>
+                    @endforeach
+                </div>
+
+                @php
+                    $heroCtas = collect($heroSlides)->map(fn ($s) => [
+                        'href' => ($s['cta'] ?? 'products') === 'services' ? route('services') : route('products'),
+                        'label' => ($s['cta'] ?? 'products') === 'services' ? 'View Services' : 'View Products',
+                    ])->values();
+                @endphp
+                <div class="hero-ctas mt-8 sm:mt-10">
+                    <a :href="(@js($heroCtas))[i].href" class="btn-primary hero-cta cut-corner-sm">
+                        <span x-text="(@js($heroCtas))[i].label">{{ $heroCtas[0]['label'] }}</span>
+                        <span aria-hidden="true">→</span>
+                    </a>
+                    <a href="{{ route('contact') }}#quote" class="hero-cta hero-cta-ghost">
+                        Get a Quote
+                    </a>
+                </div>
+
+                <a href="{{ config('site.maps_url') }}" target="_blank" rel="noopener"
+                   class="mt-5 sm:mt-6 inline-flex items-center justify-center gap-2 text-sm text-steel-300 hover:text-white transition">
+                    <svg class="w-4 h-4 text-brand-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s7-4.5 7-11a7 7 0 10-14 0c0 6.5 7 11 7 11z"/>
+                        <circle cx="12" cy="10" r="2.5"/>
+                    </svg>
+                    <span class="underline underline-offset-4 decoration-white/25 hover:decoration-brand-400">{{ config('site.location') }}</span>
                 </a>
-            </div>
-            <div class="lg:col-span-6 relative">
-                <div class="reveal zoom relative aspect-[4/5] overflow-hidden cut-corner bg-ink-800">
-                    <img src="{{ asset('images/43.webp') }}" alt="Dawistet technician with a finished pizza oven" class="img-cover" loading="lazy" />
-                    <div class="absolute inset-0 bg-linear-to-t from-ink-950/80 to-transparent"></div>
-                </div>
-                <div class="reveal absolute -bottom-8 -left-4 sm:-left-10 bg-ink-800 border border-white/10 p-6 sm:p-8 w-[85%] sm:w-80" data-delay="2">
-                    <div class="brand-bar h-1.5 -mt-6 sm:-mt-8 -mx-6 sm:-mx-8 mb-6"></div>
-                    <p class="font-mono text-xs uppercase tracking-widest text-steel-400">Peak service rating</p>
-                    <p class="font-display font-extrabold text-5xl sm:text-6xl text-white mt-2"><span data-count="1750">0</span><span class="text-brand-400">°C</span></p>
-                    <p class="text-steel-400 mt-2 text-sm">Maxheat A high-alumina castable for the most severe furnace duty.</p>
-                </div>
-            </div>
-        </div>
 
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 mt-28 grid grid-cols-2 lg:grid-cols-4 border-t border-l border-white/10">
-            <div class="reveal p-8 border-r border-b border-white/10">
-                <p class="font-display font-extrabold text-6xl sm:text-7xl text-white" data-count="4">0</p>
-                <p class="mt-2 font-mono text-xs uppercase tracking-widest text-steel-400">Product categories</p>
-            </div>
-            <div class="reveal p-8 border-r border-b border-white/10" data-delay="1">
-                <p class="font-display font-extrabold text-6xl sm:text-7xl text-white" data-count="7">0</p>
-                <p class="mt-2 font-mono text-xs uppercase tracking-widest text-steel-400">Installation services</p>
-            </div>
-            <div class="reveal p-8 border-r border-b border-white/10" data-delay="2">
-                <p class="font-display font-extrabold text-6xl sm:text-7xl text-white" data-count="20" data-suffix="+">0</p>
-                <p class="mt-2 font-mono text-xs uppercase tracking-widest text-steel-400">Materials in stock</p>
-            </div>
-            <div class="reveal p-8 border-r border-b border-white/10 keep-dark bg-brand-600 text-white" data-delay="3">
-                <p class="font-display font-extrabold text-6xl sm:text-7xl">1</p>
-                <p class="mt-2 font-mono text-xs uppercase tracking-widest">Partner, enquiry → completion</p>
-            </div>
-        </div>
-    </section>
-
-    {{-- PRODUCT CATEGORIES --}}
-    <section class="relative bg-ink-900 py-28 sm:py-36 cut-top">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6">
-            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-8">
-                <div>
-                    <h2 class="reveal font-display font-extrabold uppercase text-[2rem] min-[380px]:text-4xl sm:text-6xl leading-[1] text-white" data-delay="1">Materials that<br />hold the line.</h2>
+                {{-- Mobile arrows sit with the dots; desktop uses left/right page arrows --}}
+                <div class="mt-8 sm:mt-10 flex items-center justify-center gap-3">
+                    <button type="button" @click="prev()"
+                            class="md:hidden w-10 h-10 grid place-items-center bg-brand-600 hover:bg-brand-700 text-white transition"
+                            aria-label="Previous slide">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 19l-7-7 7-7"/></svg>
+                    </button>
+                    <div class="flex items-center justify-center gap-2" role="tablist" aria-label="Hero slides">
+                        @foreach ($heroSlides as $slide)
+                            <button type="button" @click="go({{ $loop->index }})"
+                                    class="h-1 transition-all duration-300"
+                                    :class="i === {{ $loop->index }} ? 'w-8 bg-brand-500' : 'w-4 bg-white/35 hover:bg-white/60'"
+                                    :aria-selected="(i === {{ $loop->index }}).toString()"
+                                    aria-label="Slide {{ $loop->iteration }}"></button>
+                        @endforeach
+                    </div>
+                    <button type="button" @click="next()"
+                            class="md:hidden w-10 h-10 grid place-items-center bg-brand-600 hover:bg-brand-700 text-white transition"
+                            aria-label="Next slide">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                    </button>
                 </div>
-                <a href="{{ route('products') }}" class="reveal inline-flex items-center gap-3 text-white font-bold uppercase tracking-wider border-b-2 border-gold-400 pb-1 hover:text-brand-300 transition self-start lg:self-auto">All products →</a>
             </div>
 
-            <div class="mt-16 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                @foreach ([
-                    ['thermal', 'Thermal Insulation', 'Rockwool, ceramic fibre, fibreglass, PE foam, vermiculite.', '4', 'Ceramic fibre blanket rolls'],
-                    ['refractory', 'Refractory Materials', 'Fire bricks, castables, mortar, Fondu cement, perlite.', '17', 'Refractory fire bricks'],
-                    ['acoustic', 'Acoustic Insulation', 'Acoustic foam, polyethylene foam, styrofoam.', '39', 'Polyethylene foam rolls'],
-                    ['accessories', 'Accessories', 'Armaflex, ceramic tape & rope, gaskets, cladding sheets.', '38', 'Ceramic fibre tape rolls'],
-                ] as [$hash, $title, $blurb, $photo, $alt])
-                    <a href="{{ route('products') }}#{{ $hash }}" class="keep-dark reveal zoom group relative h-[440px] overflow-hidden bg-ink-800 cut-corner" @if ($loop->index) data-delay="{{ $loop->index }}" @endif>
-                        <img src="{{ asset("images/{$photo}.webp") }}" alt="{{ $alt }}" class="img-cover" loading="lazy" />
-                        <div class="absolute inset-0 bg-linear-to-t from-ink-950 via-ink-950/50 to-transparent"></div>
-                        <div class="absolute inset-x-0 bottom-0 p-7">
-                            <span class="font-mono text-xs text-brand-300">0{{ $loop->iteration }}</span>
-                            <h3 class="font-display font-extrabold uppercase text-3xl text-white mt-1">{{ $title }}</h3>
-                            <p class="text-steel-300 text-sm mt-2">{{ $blurb }}</p>
-                            <span class="mt-5 w-10 h-10 grid place-items-center bg-white/10 group-hover:bg-brand-600 group-hover:text-brand-50 text-white transition">→</span>
+            {{-- Desktop: arrows on the left and right of the page --}}
+            <button type="button" @click="prev()"
+                    class="hero-arrow hero-arrow-prev hidden md:grid"
+                    aria-label="Previous slide">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <button type="button" @click="next()"
+                    class="hero-arrow hero-arrow-next hidden md:grid"
+                    aria-label="Next slide">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+        </section>
+
+        {{-- Category cards (DB images) — equal size, arrows when they overflow --}}
+        <section id="shop" class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 sm:pt-10 scroll-mt-28"
+                 x-data="categoryStrip()">
+            <div class="flex items-center justify-between gap-4 mb-4">
+                <h2 class="font-display font-extrabold uppercase text-xl sm:text-2xl text-white leading-none">
+                    Shop by category
+                </h2>
+                <div class="flex items-center gap-2">
+                    <button type="button" @click="prev()" :disabled="!canPrev"
+                            class="w-10 h-10 grid place-items-center border border-white/25 text-white transition enabled:hover:border-brand-500 enabled:hover:bg-brand-600 disabled:opacity-35 disabled:cursor-not-allowed"
+                            aria-label="Previous categories">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 19l-7-7 7-7"/></svg>
+                    </button>
+                    <button type="button" @click="next()" :disabled="!canNext"
+                            class="w-10 h-10 grid place-items-center border border-white/25 text-white transition enabled:hover:border-brand-500 enabled:hover:bg-brand-600 disabled:opacity-35 disabled:cursor-not-allowed"
+                            aria-label="Next categories">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div x-ref="track"
+                 class="cat-strip flex gap-3 overflow-x-auto scroll-smooth snap-x snap-mandatory"
+                 tabindex="0"
+                 role="list"
+                 aria-label="Shop by category">
+                @foreach ($categories as $category)
+                    <a href="{{ route('products') }}#{{ $category->slug }}"
+                       role="listitem"
+                       class="cat-card tm-promo keep-dark group flex flex-col overflow-hidden text-white snap-start">
+                        <div class="relative aspect-[5/4] overflow-hidden bg-ink-900 shrink-0">
+                            @if ($category->image_url)
+                                <img src="{{ $category->image_url }}" alt="{{ $category->name }}" class="absolute inset-0 img-cover transition duration-500 group-hover:scale-105" loading="lazy" />
+                            @else
+                                <span class="absolute inset-0 grid place-items-center font-display font-extrabold uppercase text-white/15 text-center px-3 text-lg">{{ $category->name }}</span>
+                            @endif
+                        </div>
+                        <div class="p-3 sm:p-4 min-h-[4.75rem]">
+                            <p class="font-display font-extrabold uppercase text-sm sm:text-base leading-tight text-white line-clamp-2 min-h-[2.5em]">{{ $category->name }}</p>
+                            @if ($category->tagline)
+                                <p class="mt-1 text-xs text-white/85 truncate">{{ $category->tagline }}</p>
+                            @elseif ($category->products_count)
+                                <p class="mt-1 text-xs text-white/85 truncate">{{ $category->products_count }} {{ Str::plural('product', $category->products_count) }}</p>
+                            @endif
                         </div>
                     </a>
                 @endforeach
-            </div>
-        </div>
-    </section>
-
-    {{-- SERVICES LIST --}}
-    <section class="keep-dark relative py-28 sm:py-36 overflow-hidden">
-        <img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=2000&q=80" alt="" class="absolute inset-0 img-cover opacity-20" loading="lazy" />
-        <div class="absolute inset-0 bg-linear-to-r from-ink-950 via-ink-950/95 to-ink-950/70"></div>
-        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-14">
-            <div class="lg:col-span-5 lg:sticky lg:top-32 self-start">
-                <h2 class="reveal font-display font-extrabold uppercase text-[2rem] min-[380px]:text-4xl sm:text-6xl leading-[1] text-white" data-delay="1">We don't just supply it.<br /><span class="text-brand-400">We install it.</span></h2>
-                <p class="reveal mt-8 text-lg text-steel-300 max-w-md" data-delay="2">Our installation crews turn materials into working systems — specified correctly, fitted properly, and signed off.</p>
-                <a href="{{ route('services') }}" class="reveal btn-primary mt-10 inline-flex items-center gap-3 font-bold uppercase tracking-wider px-8 py-5 cut-corner-sm transition-colors" data-delay="3">All services →</a>
-            </div>
-            <ol class="lg:col-span-7 border-t border-white/10">
-                @foreach (\App\Models\Service::published()->whereNotNull('summary')->where('summary', '!=', '')->ordered()->get() as $service)
-                    <li class="reveal"><a href="{{ $service->url() }}" class="group flex items-start gap-6 py-7 border-b border-white/10 hover:pl-3 transition-all">
-                        <span class="font-mono text-sm text-brand-400 pt-2">0{{ $loop->iteration }}</span>
-                        <span class="flex-1"><span class="block font-display font-bold uppercase text-3xl sm:text-4xl text-white group-hover:text-brand-300 transition">{{ $service->title }}</span><span class="block mt-2 text-steel-400">{{ $service->summary }}</span></span>
-                        <span class="text-2xl text-steel-400 group-hover:text-brand-400 group-hover:translate-x-1 transition pt-2">↗</span></a></li>
-                @endforeach
-            </ol>
-        </div>
-    </section>
-
-    {{-- PROCESS --}}
-    <section class="bg-ink-900 py-28 sm:py-36">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6">
-            <h2 class="reveal font-display font-extrabold uppercase text-[2rem] min-[380px]:text-4xl sm:text-6xl leading-[1] text-white max-w-3xl" data-delay="1">Enquiry to completion. No hand-offs.</h2>
-            <div class="mt-16 grid md:grid-cols-2 lg:grid-cols-4 gap-px bg-white/10 border border-white/10">
-                @foreach ([
-                    ['Assess', 'We review your operating temperatures, environment and site conditions.'],
-                    ['Specify', 'The right material, thickness, density and temperature rating — with a clear quote.'],
-                    ['Supply', 'Materials delivered from stock, ready for your team or ours.'],
-                    ['Install', 'Our crews fit, finish and hand over — one accountable partner throughout.'],
-                ] as [$step, $text])
-                    <div class="reveal bg-ink-900 p-8 hover:bg-ink-800 transition" @if ($loop->index) data-delay="{{ $loop->index }}" @endif>
-                        <p class="font-display font-extrabold text-5xl sm:text-7xl text-outline-gold">0{{ $loop->iteration }}</p>
-                        <h3 class="mt-6 font-display font-bold uppercase text-2xl text-white">{{ $step }}</h3>
-                        <p class="mt-3 text-steel-400">{{ $text }}</p>
+                <a href="{{ route('services') }}"
+                   role="listitem"
+                   class="cat-card tm-promo keep-dark group flex flex-col overflow-hidden text-white snap-start">
+                    <div class="relative aspect-[5/4] overflow-hidden bg-ink-900 shrink-0">
+                        <img src="{{ asset('images/industrial-cladding.webp') }}" alt="Industrial cladding installation" class="absolute inset-0 img-cover transition duration-500 group-hover:scale-105" loading="lazy" />
                     </div>
-                @endforeach
+                    <div class="p-3 sm:p-4 min-h-[4.75rem]">
+                        <p class="font-display font-extrabold uppercase text-sm sm:text-base leading-tight text-white line-clamp-2 min-h-[2.5em]">Installation</p>
+                        <p class="mt-1 text-xs text-white/85 truncate">Crews across Kenya</p>
+                    </div>
+                </a>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <x-cta title="Got a job that runs hot? Let's talk.">
-        <x-cta-button href="{{ route('contact') }}#quote">Request a Quote</x-cta-button>
-        <x-cta-button href="tel:+{{ config('site.phone_intl') }}" icon="☎" outline>Call {{ config('site.phone') }}</x-cta-button>
-    </x-cta>
+        {{-- Product grid with tabs --}}
+        <div x-data="orderForm(@js(\App\Models\Product::orderFormReopen($errors)))" @keydown.escape.window="close()">
+            <section class="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10"
+                     x-data="productFilter(@js($categories->pluck('slug')), @js($categories->pluck('name', 'slug')))"
+                     @keydown.escape.window="open = false">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                    <div class="min-w-0 flex-1">
+                        @include('partials.product-filter')
+                    </div>
+                    <a href="{{ route('products') }}" class="self-start font-bold uppercase tracking-wider text-xs text-brand-400 hover:text-brand-300 transition">Full catalogue →</a>
+                </div>
+
+                @include('partials.order-placed')
+
+                <div class="mt-6 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
+                    @forelse ($shopProducts as $product)
+                        @include('partials.product-card', [
+                            'product' => $product,
+                            'filterable' => true,
+                            'showNew' => $loop->iteration <= 2 && ! $product->is_hot,
+                            'cardClass' => 'tm-card tm-panel',
+                        ])
+                    @empty
+                        <p class="col-span-full border border-dashed border-white/15 p-12 text-center font-mono uppercase tracking-widest text-steel-400">No products published yet.</p>
+                    @endforelse
+                </div>
+            </section>
+
+            @include('partials.order-modal')
+        </div>
+
+        {{-- Our services — same mosaic design, driven by published services --}}
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 pb-10 sm:pb-14">
+            <div class="flex items-end justify-between gap-4 mb-4">
+                <h2 class="font-display font-extrabold uppercase text-xl sm:text-2xl text-white leading-none">Our services</h2>
+                <a href="{{ route('services') }}" class="font-bold uppercase tracking-wider text-xs text-brand-400 hover:text-brand-300 transition">All services →</a>
+            </div>
+
+            @if ($featuredService)
+                <div class="grid md:grid-cols-12 gap-3 sm:gap-4">
+                    <a href="{{ route('services') }}#{{ $featuredService->slug }}"
+                       class="md:col-span-5 keep-dark relative min-h-[320px] sm:min-h-[420px] overflow-hidden bg-ink-900 group">
+                        @if ($featuredService->image_url)
+                            <img src="{{ $featuredService->image_url }}" alt="{{ $featuredService->alt ?: $featuredService->title }}" class="absolute inset-0 img-cover opacity-60 group-hover:scale-105 transition duration-500" />
+                        @endif
+                        <div class="absolute inset-0 bg-linear-to-t from-ink-950 via-ink-950/40 to-transparent"></div>
+                        <div class="absolute inset-x-0 bottom-0 p-6 sm:p-8">
+                            <p class="font-display font-extrabold uppercase text-2xl sm:text-3xl text-brand-400 leading-tight">{{ $featuredService->title }}</p>
+                            <p class="mt-2 text-white font-display font-extrabold uppercase text-xl sm:text-2xl">
+                                {{ $featuredService->summary ? \Illuminate\Support\Str::limit($featuredService->summary, 48) : 'Supply + install' }}
+                            </p>
+                            <span class="mt-4 inline-flex btn-primary px-4 py-2 font-bold uppercase tracking-wider text-xs">View services</span>
+                        </div>
+                    </a>
+
+                    <div class="md:col-span-7 grid sm:grid-cols-2 gap-3 sm:gap-4">
+                        @foreach ($sideServices as $service)
+                            <a href="{{ route('services') }}#{{ $service->slug }}"
+                               class="keep-dark relative min-h-[160px] overflow-hidden bg-ink-900 group">
+                                @if ($service->image_url)
+                                    <img src="{{ $service->image_url }}" alt="{{ $service->alt ?: $service->title }}" class="absolute inset-0 img-cover opacity-50 group-hover:scale-105 transition duration-500" />
+                                @endif
+                                <div class="absolute inset-0 bg-ink-950/55"></div>
+                                <div class="relative h-full flex flex-col justify-end p-5">
+                                    <p class="font-display font-extrabold uppercase text-lg text-brand-400">{{ $service->title }}</p>
+                                    <p class="text-white font-bold uppercase text-sm">
+                                        {{ $service->summary ? \Illuminate\Support\Str::limit($service->summary, 40) : 'Enquire for a site visit' }}
+                                    </p>
+                                    <span class="mt-2 text-xs font-bold uppercase tracking-wider text-white underline">Enquire</span>
+                                </div>
+                            </a>
+                        @endforeach
+
+                        <a href="{{ $wa }}" target="_blank" rel="noopener"
+                           class="keep-dark relative min-h-[160px] overflow-hidden bg-ink-900 group">
+                            <img src="{{ asset('images/cyclone-installation.webp') }}" alt="" class="absolute inset-0 img-cover opacity-45 group-hover:scale-105 transition duration-500" />
+                            <div class="absolute inset-0 bg-ink-950/60"></div>
+                            <div class="relative h-full flex flex-col justify-end p-5">
+                                <p class="font-display font-extrabold uppercase text-lg text-brand-400">100% accountable</p>
+                                <p class="text-white font-bold uppercase text-sm">Quote on WhatsApp</p>
+                                <span class="mt-2 text-xs font-bold uppercase tracking-wider text-white underline">Chat now</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            @else
+                <p class="border border-dashed border-white/15 p-12 text-center font-mono uppercase tracking-widest text-steel-400">No services published yet.</p>
+            @endif
+        </section>
+    </div>
 </x-layouts.site>

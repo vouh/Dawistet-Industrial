@@ -4,12 +4,10 @@
     keywords="about Dawistet, Dawistet Technology Industrial Limited, insulation company Kenya, refractory company Nairobi, industrial installation contractors Kenya"
     :schema="[\App\Support\Seo::breadcrumbs(['Home' => route('home'), 'About' => route('about')])]">
 
-    <x-page-hero image="https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=2000&q=80">
-        One company.<br /><span class="text-brand-400">Every</span> <span class="text-outline">degree.</span>
-    </x-page-hero>
+    <h1 class="sr-only">About Dawistet</h1>
 
     {{-- WHO WE ARE --}}
-    <section class="py-28 sm:py-36">
+    <section class="pt-24 sm:pt-28 pb-14 sm:pb-20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-14">
             <div class="lg:col-span-5">
                 <h2 class="reveal font-display font-extrabold uppercase text-[2rem] min-[380px]:text-4xl sm:text-5xl leading-[1] text-white" data-delay="1">One company for industrial materials and installation.</h2>
@@ -32,7 +30,7 @@
     </section>
 
     {{-- PRODUCT RANGE + STATS --}}
-    <section class="bg-ink-900 py-28 sm:py-36 cut-top">
+    <section class="bg-ink-900 py-14 sm:py-20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-14">
             <div class="lg:col-span-5">
                 <h2 class="reveal font-display font-extrabold uppercase text-[2rem] min-[380px]:text-4xl sm:text-5xl leading-[1] text-white" data-delay="1">Four categories. Most of your heat, insulation and noise problems.</h2>
@@ -68,10 +66,10 @@
     </section>
 
     {{-- VALUES --}}
-    <section class="py-28 sm:py-36">
+    <section class="py-14 sm:py-20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6">
-            <h2 class="reveal font-display font-extrabold uppercase text-[2rem] min-[380px]:text-4xl sm:text-6xl leading-[1] text-white max-w-4xl" data-delay="1">Specified right. Installed right. <span class="text-brand-400">First time.</span></h2>
-            <div class="mt-16 grid md:grid-cols-3 gap-4">
+            <h2 class="reveal font-display font-extrabold uppercase text-[2rem] min-[380px]:text-4xl sm:text-5xl leading-[1] text-white max-w-4xl" data-delay="1">Specified right. Installed right. <span class="text-brand-400">First time.</span></h2>
+            <div class="mt-10 grid md:grid-cols-3 gap-4">
                 @foreach ([
                     ['A', 'Technical accuracy', 'Every material is matched to its temperature rating, density and thickness — confirmed against the datasheet.'],
                     ['B', 'Single point of contact', 'Supply and installation under one roof. One quote, one schedule, one team accountable for the result.'],

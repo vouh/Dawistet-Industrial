@@ -24,20 +24,31 @@ class CategoriesTest extends TestCase
     {
         $this->actingAs(User::factory()->create());
 
-        $this->post('/admin/settings/categories', ['name' => '  Pipe Insulation '])->assertRedirect()->assertSessionHasNoErrors();
+        $this->post('/admin/settings/categories', [
+            'name' => '  Pipe Insulation ',
+            'tagline' => 'Lagging for process lines',
+            'image_url' => 'https://example.com/pipe.jpg',
+        ])->assertRedirect()->assertSessionHasNoErrors();
         $category = Category::where('name', 'Pipe Insulation')->sole();
         $this->assertSame('pipe-insulation', $category->slug);
         $this->assertSame(5, $category->sort_order);
+        $this->assertSame('Lagging for process lines', $category->tagline);
+        $this->assertSame('https://example.com/pipe.jpg', $category->image);
 
-        $this->get('/admin/settings')->assertOk()->assertSee('Pipe Insulation');
+        $this->get('/admin/settings')->assertOk()->assertSee('Pipe Insulation')->assertSee('Lagging for process lines');
+        $this->get('/')->assertOk()->assertSee('Pipe Insulation')->assertSee('Shop by category');
         $this->get('/admin/products')->assertSee('<option value="pipe-insulation">Pipe Insulation</option>', false);
 
         // Duplicate names are refused, whatever the case.
         $this->post('/admin/settings/categories', ['name' => 'pipe insulation'])->assertSessionHasErrorsIn('category', 'name');
 
         // Renaming keeps the slug, so links and products keep working.
-        $this->put("/admin/settings/categories/{$category->id}", ['name' => 'Pipe Lagging'])->assertSessionHasNoErrors();
-        $this->assertSame(['Pipe Lagging', 'pipe-insulation'], [$category->fresh()->name, $category->fresh()->slug]);
+        $this->put("/admin/settings/categories/{$category->id}", [
+            'name' => 'Pipe Lagging',
+            'tagline' => 'Updated tagline',
+        ])->assertSessionHasNoErrors();
+        $fresh = $category->fresh();
+        $this->assertSame(['Pipe Lagging', 'pipe-insulation', 'Updated tagline'], [$fresh->name, $fresh->slug, $fresh->tagline]);
         $this->put("/admin/settings/categories/{$category->id}", ['name' => 'Acoustic Insulation'])
             ->assertSessionHasErrorsIn('category_'.$category->id, 'name');
 
@@ -45,6 +56,19 @@ class CategoriesTest extends TestCase
         $this->assertNull(Category::find($category->id));
         // Deleted twice (e.g. from another tab): back to Settings, not a 404.
         $this->delete("/admin/settings/categories/{$category->id}")->assertRedirect(route('admin.settings'));
+    }
+
+    public function test_default_categories_have_home_page_images(): void
+    {
+        $thermal = Category::forSlug('thermal');
+        $this->assertSame('images/4.webp', $thermal->image);
+        $this->assertSame('Thermal supply ready', $thermal->tagline);
+        $this->assertStringContainsString('images/4.webp', $thermal->image_url);
+
+        $this->get('/')->assertOk()
+            ->assertSee('Shop by category')
+            ->assertSee('Thermal Insulation')
+            ->assertSee('Thermal supply ready');
     }
 
     public function test_category_with_products_cannot_be_deleted(): void

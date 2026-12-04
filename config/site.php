@@ -8,7 +8,8 @@ return [
     'phone' => '0755 522 218',
     'phone_intl' => '254755522218',
     'email' => 'dawistettechnologyindustrial@gmail.com',
-    'location' => 'Nairobi, Kenya',
+    'location' => 'Industrial Area, Nairobi, Kenya',
+    'maps_url' => 'https://www.google.com/maps/place/Industrial+Area,+Nairobi/@-1.3102157,36.8739023,17z/data=!4m6!3m5!1s0x182f117c0ee5fdbf:0xd55946e437b6d67e!8m2!3d-1.3102157!4d36.8739023!16s%2Fg%2F1tjd1t1d?hl=en',
 
     // Public address of the live site, used in links shared with new admins.
     'live_url' => env('SITE_LIVE_URL', 'https://dawistetindustrial.com'),
