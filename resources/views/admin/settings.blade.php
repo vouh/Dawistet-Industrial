@@ -406,13 +406,10 @@
                                             <span class="block text-xs muted">Created {{ $share->created_at->diffForHumans() }}</span>
                                         </span>
                                     </button>
-                                    <form method="POST" action="{{ route('admin.settings.docs.destroy', $share) }}">
-                                        @csrf @method('DELETE')
-                                        <button type="submit" class="icon-btn danger w-9! h-9!" aria-label="Delete share link" title="Delete"
-                                                onclick="return confirm('Delete this share link? The URL will stop working.')">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
-                                        </button>
-                                    </form>
+                                    <button type="button" class="icon-btn danger w-9! h-9!" aria-label="Delete share link" title="Delete"
+                                            @click="confirm = @js(['kind' => 'share', 'name' => $share->label ?: 'Share link', 'url' => route('admin.settings.docs.destroy', $share)])">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+                                    </button>
                                 </div>
                                 <div x-show="rowOpen" x-cloak x-transition.opacity class="pb-4 pl-0 sm:pl-7">
                                     <div class="p-4 panel-2 space-y-3 text-sm">
@@ -482,6 +479,18 @@
                         @csrf @method('DELETE')
                         <button type="button" class="btn btn-ghost flex-1" @click="confirm = null" :disabled="busy">Cancel</button>
                         <button type="submit" class="btn btn-danger flex-1" :disabled="busy" x-text="busy ? 'Deleting…' : 'Delete'">Delete</button>
+                    </form>
+                </div>
+            </template>
+            <template x-if="confirm && confirm.kind === 'share'">
+                <div>
+                    <p class="font-mono text-xs uppercase tracking-[0.3em]" style="color:var(--danger)">Can’t be undone</p>
+                    <h3 class="mt-2 font-display font-extrabold uppercase text-xl sm:text-3xl leading-none" x-text="`Delete “${confirm?.name}”?`"></h3>
+                    <p class="mt-3 muted">That share URL will stop working immediately. Anyone with the old link will need a new one.</p>
+                    <form method="POST" :action="confirm?.url" class="mt-6 flex gap-3" x-data="{ busy: false }" @submit="if (busy) { $event.preventDefault() } else { busy = true }">
+                        @csrf @method('DELETE')
+                        <button type="button" class="btn btn-ghost flex-1" @click="confirm = null" :disabled="busy">Cancel</button>
+                        <button type="submit" class="btn btn-danger flex-1" :disabled="busy" x-text="busy ? 'Deleting…' : 'Delete link'">Delete link</button>
                     </form>
                 </div>
             </template>
