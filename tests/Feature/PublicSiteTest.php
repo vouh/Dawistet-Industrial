@@ -39,8 +39,10 @@ class PublicSiteTest extends TestCase
 
         $this->get('/products')
             ->assertSee('Maxheat A')
-            ->assertSee('1750°C')
             ->assertDontSee('Perlite');
+
+        // Cards stay minimal; the rating lives on the product's own page.
+        $this->get(Product::where('name', 'Maxheat A')->first()->url())->assertOk()->assertSee('1750°C');
     }
 
     public function test_product_cards_link_to_a_details_page(): void
