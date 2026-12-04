@@ -28,7 +28,7 @@
             <a href="{{ route('contact', ['product' => $product->name]) }}#quote"
                class="inline-flex items-center justify-center border border-white/15 hover:border-brand-500 text-white py-2 font-semibold uppercase tracking-wide text-[10px] leading-none transition">Quote</a>
             <a href="{{ $wa }}" target="_blank" rel="noopener"
-               class="inline-flex items-center justify-center bg-[#25D366] hover:bg-[#1ebe5a] text-white py-2 font-semibold uppercase tracking-wide text-[10px] leading-none transition">WhatsApp</a>
+               class="inline-flex items-center justify-center border border-[#25D366]/40 hover:border-[#25D366] text-white py-2 font-semibold uppercase tracking-wide text-[10px] leading-none transition">WhatsApp</a>
         </div>
     </div>
 </article>
