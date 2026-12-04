@@ -33,7 +33,9 @@ class AdminUserController extends Controller
             'temp_password' => $data['temp_password'],
         ]);
 
-        return back()->with('status', ($user->isSuperAdmin() ? 'Super admin' : 'Admin')." account created for {$user->email}")->with('admin_opened', $user->id);
+        return back()->with('status', ($user->isSuperAdmin() ? 'Super admin' : 'Admin')." account created for {$user->email}")
+            ->with('admin_opened', $user->id)
+            ->with('settings_modal', 'admins');
     }
 
     public function resetPassword(Request $request, User $user): RedirectResponse
@@ -43,7 +45,9 @@ class AdminUserController extends Controller
         $password = $request->validateWithBag('admin', ['temp_password' => self::tempPasswordRules()])['temp_password'];
         $user->update(['password' => $password, 'must_change_password' => true, 'temp_password' => $password]);
 
-        return back()->with('status', "New temporary password set for {$user->email}")->with('admin_opened', $user->id);
+        return back()->with('status', "New temporary password set for {$user->email}")
+            ->with('admin_opened', $user->id)
+            ->with('settings_modal', 'admins');
     }
 
     /** Promote an admin to super admin, or demote a super admin back to admin. */
@@ -59,7 +63,7 @@ class AdminUserController extends Controller
 
         $user->update(['role' => $role]);
 
-        return back()->with('status', "{$user->name} is now ".User::roleLabel($role))->with('admin_opened', $user->id);
+        return back()->with('status', "{$user->name} is now ".User::roleLabel($role))->with('admin_opened', $user->id)->with('settings_modal', 'admins');
     }
 
     /** Block sign-in without deleting the account. Takes effect on their next request. */
@@ -73,14 +77,14 @@ class AdminUserController extends Controller
 
         $user->update(['suspended_at' => now()]);
 
-        return back()->with('status', "{$user->name} is suspended and can no longer sign in")->with('admin_opened', $user->id);
+        return back()->with('status', "{$user->name} is suspended and can no longer sign in")->with('admin_opened', $user->id)->with('settings_modal', 'admins');
     }
 
     public function unsuspend(User $user): RedirectResponse
     {
         $user->update(['suspended_at' => null]);
 
-        return back()->with('status', "{$user->name} can sign in again")->with('admin_opened', $user->id);
+        return back()->with('status', "{$user->name} can sign in again")->with('admin_opened', $user->id)->with('settings_modal', 'admins');
     }
 
     public function destroy(Request $request, User $user): RedirectResponse
@@ -93,7 +97,9 @@ class AdminUserController extends Controller
 
         $user->delete();
 
-        return redirect()->route('admin.settings')->with('status', ($user->isSuperAdmin() ? 'Super admin' : 'Admin')." account {$user->email} deleted");
+        return redirect()->route('admin.settings')
+            ->with('status', ($user->isSuperAdmin() ? 'Super admin' : 'Admin')." account {$user->email} deleted")
+            ->with('settings_modal', 'admins');
     }
 
     /** A readable temporary password, e.g. "Kiln-4827". The super admin can also type their own. */

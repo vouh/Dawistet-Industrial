@@ -33,6 +33,7 @@
     @vite(['resources/css/admin.css', 'resources/js/admin.js'])
 </head>
 <body class="font-sans min-h-screen" x-data="adminShell(@js($flash))" @notify.window="notify($event.detail.text, $event.detail.kind)" @keydown.escape.window="sidebarOpen = false">
+    @include('partials.preloader')
 
     {{-- SIDEBAR --}}
     <aside class="sidebar fixed inset-y-0 left-0 z-50 w-[85vw] max-w-72 flex flex-col panel-flat border-y-0! border-l-0!" :class="{ open: sidebarOpen }">

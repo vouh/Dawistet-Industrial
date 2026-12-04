@@ -12,24 +12,25 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6">
             <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 @forelse ($services as $service)
-                    <article id="{{ $service->slug }}" class="scroll-mt-28 group flex flex-col bg-ink-900 border border-white/10 hover:border-brand-500 transition overflow-hidden">
-                        <div class="keep-dark relative aspect-[16/10] overflow-hidden bg-ink-800">
-                            @if ($service->image_url)
-                                <img src="{{ $service->image_url }}" alt="{{ $service->alt ?: $service->title }}" class="img-cover transition duration-500 group-hover:scale-105" loading="lazy" />
-                            @endif
-                        </div>
-                        <div class="flex flex-1 flex-col p-5 sm:p-6">
-                            <h2 class="font-display font-extrabold uppercase text-xl sm:text-2xl text-white group-hover:text-brand-300 transition leading-tight">{{ $service->title }}</h2>
-                            <p class="mt-3 text-sm text-steel-300 leading-relaxed flex-1">{{ $service->summary ?: Str::limit($service->text, 120) }}</p>
+                    {{-- Black photo card: image fades into black, title and tags sit on top; orange bar grows on hover. --}}
+                    <article id="{{ $service->slug }}" class="keep-dark scroll-mt-28 group relative flex flex-col justify-end min-h-[400px] sm:min-h-[440px] overflow-hidden bg-black border border-white/10 hover:border-brand-500 transition">
+                        @if ($service->image_url)
+                            <img src="{{ $service->image_url }}" alt="{{ $service->alt ?: $service->title }}" class="absolute inset-0 img-cover opacity-70 transition duration-700 group-hover:scale-105 group-hover:opacity-50" loading="lazy" />
+                        @endif
+                        <div class="absolute inset-0 bg-linear-to-t from-black via-black/80 to-black/10"></div>
+                        <div class="relative p-5 sm:p-7">
+                            <span class="block h-1 w-10 bg-brand-500 transition-all duration-500 group-hover:w-24"></span>
+                            <h2 class="mt-4 font-display font-extrabold uppercase text-2xl sm:text-3xl text-white leading-[1.05]">{{ $service->title }}</h2>
+                            <p class="mt-3 text-sm text-steel-300 leading-relaxed line-clamp-3">{{ $service->summary ?: Str::limit($service->text, 120) }}</p>
                             @if ($service->points)
-                                <ul class="mt-4 space-y-1.5 text-sm text-steel-400">
+                                <div class="mt-4 flex flex-wrap gap-1.5">
                                     @foreach (array_slice($service->points, 0, 3) as $point)
-                                        <li class="flex gap-2"><span class="text-brand-400 shrink-0">▸</span><span class="line-clamp-1">{{ $point }}</span></li>
+                                        <span class="border border-white/25 bg-white/10 backdrop-blur px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">{{ $point }}</span>
                                     @endforeach
-                                </ul>
+                                </div>
                             @endif
-                            <a href="{{ route('contact') }}#quote" class="mt-5 inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-brand-400 border-b-2 border-gold-400 pb-0.5 w-fit hover:text-brand-300 transition">
-                                Enquire <span aria-hidden="true">→</span>
+                            <a href="{{ route('contact') }}#quote" class="mt-6 inline-flex items-center gap-3 btn-primary px-5 py-2.5 font-bold uppercase tracking-wider text-xs">
+                                Enquire <span aria-hidden="true" class="transition-transform group-hover:translate-x-1">→</span>
                             </a>
                         </div>
                     </article>

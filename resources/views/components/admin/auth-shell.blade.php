@@ -11,6 +11,7 @@
     @vite(['resources/css/admin.css', 'resources/js/admin.js'])
 </head>
 <body class="font-sans min-h-screen">
+    @include('partials.preloader')
     <x-admin.theme-toggle class="fixed top-5 right-5" />
 
     <main class="min-h-screen grid place-items-center px-4 py-16">

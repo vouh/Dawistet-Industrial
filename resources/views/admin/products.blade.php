@@ -123,12 +123,6 @@
         <form method="GET" action="{{ route('admin.products.index') }}" class="mt-3 flex flex-col xl:flex-row gap-3 xl:items-center"
               x-data="{ t: null }">
             @if ($filters['category'])<input type="hidden" name="category" value="{{ $filters['category'] }}" />@endif
-            <label class="relative flex-1 max-w-md">
-                <span class="sr-only">Search products</span>
-                <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-                <input name="q" value="{{ $filters['q'] }}" class="a-field pl-10!" type="search" placeholder="Search name, spec, application…"
-                       @input="clearTimeout(t); t = setTimeout(() => $el.form.requestSubmit(), 450)" />
-            </label>
             <nav class="flex gap-2 overflow-x-auto pb-1 xl:pb-0" aria-label="Category">
                 <a href="{{ $filterUrl(['category' => null]) }}" class="chip" aria-current="{{ $filters['category'] ? 'false' : 'true' }}">All</a>
                 @foreach ($categories as $category)

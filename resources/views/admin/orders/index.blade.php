@@ -56,11 +56,6 @@
 
     {{-- Row 2: search + status dropdown --}}
     <form method="GET" class="mt-3 flex flex-col sm:flex-row gap-3">
-        <label class="relative flex-1">
-            <span class="sr-only">Search orders</span>
-            <svg class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 muted" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-            <input name="q" value="{{ $q }}" type="search" class="a-field pl-10!" placeholder="Search reference, customer or phone…" />
-        </label>
         <select name="status" class="a-field sm:w-64!" aria-label="Filter by status" onchange="this.form.requestSubmit()">
             <option value="">All statuses · {{ $counts->sum() }}</option>
             @foreach (\App\Enums\OrderStatus::cases() as $case)

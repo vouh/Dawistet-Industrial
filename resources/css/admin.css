@@ -116,6 +116,30 @@
     /* Centred dialog card (product details) */
     .dialog-card { position: fixed; inset: 0; margin: auto; width: min(640px, calc(100% - 32px)); height: fit-content; max-height: calc(100dvh - 48px); background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); z-index: 70; display: flex; flex-direction: column; overflow: hidden; }
     .modal { position: fixed; left: 50%; top: 50%; width: min(440px, calc(100% - 32px)); transform: translate(-50%, -50%); z-index: 70; }
+    .settings-modal { width: min(760px, calc(100% - 24px)); max-height: calc(100dvh - 32px); }
+    .settings-card { cursor: pointer; }
+    .settings-card-icon { color: var(--brand-ink); background: var(--panel-2); }
+
+    /* Documentation markdown */
+    .docs-prose { line-height: 1.65; color: var(--text); }
+    .docs-prose > :first-child { margin-top: 0; }
+    .docs-prose h1 { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: 1.75rem; line-height: 1.1; margin: 0 0 1rem; }
+    .docs-prose h2 { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; font-size: 1.25rem; line-height: 1.15; margin: 1.75rem 0 .75rem; }
+    .docs-prose h3 { font-weight: 700; font-size: 1.05rem; margin: 1.25rem 0 .5rem; }
+    .docs-prose p, .docs-prose ul, .docs-prose ol, .docs-prose table { margin: 0 0 1rem; }
+    .docs-prose ul { padding-left: 1.25rem; list-style: disc; }
+    .docs-prose ol { padding-left: 1.25rem; list-style: decimal; }
+    .docs-prose li + li { margin-top: .35rem; }
+    .docs-prose a { color: var(--brand-ink); text-decoration: underline; text-underline-offset: 2px; }
+    .docs-prose code { font-family: var(--font-mono); font-size: .85em; padding: .1em .35em; background: var(--panel-2); border: 1px solid var(--line); }
+    .docs-prose pre { overflow-x: auto; padding: 1rem; margin: 0 0 1rem; background: var(--panel-2); border: 1px solid var(--line); }
+    .docs-prose pre code { padding: 0; border: 0; background: transparent; }
+    .docs-prose table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+    .docs-prose th, .docs-prose td { border: 1px solid var(--line); padding: .55rem .65rem; text-align: left; vertical-align: top; }
+    .docs-prose th { background: var(--panel-2); font-weight: 700; }
+    .docs-prose hr { border: 0; border-top: 1px solid var(--line); margin: 1.5rem 0; }
+    .docs-prose strong { font-weight: 700; }
+    .docs-topic-icon { color: var(--brand-ink); }
 
     /* Sidebar: slides in on small screens; collapsible on desktop (html.sb-collapsed) */
     .sidebar { transition: transform .3s cubic-bezier(.2, .8, .2, 1), width .3s cubic-bezier(.2, .8, .2, 1); }

@@ -40,12 +40,14 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="font-sans">
+    @include('partials.preloader')
     @include('partials.header')
 
     <main>
         {{ $slot }}
     </main>
 
+    @include('partials.map-section')
     @include('partials.footer')
 
     <a href="https://wa.me/{{ config('site.phone_intl') }}?text={{ rawurlencode('Hi Dawistet, I would like to enquire about...') }}" target="_blank" rel="noopener"

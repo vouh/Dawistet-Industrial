@@ -22,14 +22,14 @@ class CategoryController extends Controller
 
         $category = Category::create($data);
 
-        return back()->with('status', "Category “{$category->name}” added");
+        return back()->with('status', "Category “{$category->name}” added")->with('settings_modal', 'categories');
     }
 
     public function update(Request $request, Category $category): RedirectResponse
     {
         $category->update($this->validated($request, 'category_'.$category->id, $category));
 
-        return back()->with('status', "“{$category->name}” updated");
+        return back()->with('status', "“{$category->name}” updated")->with('settings_modal', 'categories');
     }
 
     public function destroy(Category $category): RedirectResponse
@@ -37,13 +37,14 @@ class CategoryController extends Controller
         $count = $category->products()->count();
         if ($count) {
             return back()->with('error', "“{$category->name}” still has {$count} ".str('product')->plural($count)
-                .'. Move them to another category or delete them first.');
+                .'. Move them to another category or delete them first.')
+                ->with('settings_modal', 'categories');
         }
 
         $this->deleteStoredImage($category);
         $category->delete();
 
-        return back()->with('status', "Category “{$category->name}” deleted");
+        return back()->with('status', "Category “{$category->name}” deleted")->with('settings_modal', 'categories');
     }
 
     private function validated(Request $request, string $bag, ?Category $category = null): array

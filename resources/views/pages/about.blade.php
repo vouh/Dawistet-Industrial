@@ -11,6 +11,10 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-14">
             <div class="lg:col-span-5">
                 <h2 class="reveal font-display font-extrabold uppercase text-[2rem] min-[380px]:text-4xl sm:text-5xl leading-[1] text-white" data-delay="1">One company for industrial materials and installation.</h2>
+                <figure class="reveal keep-dark relative mt-8 aspect-[4/3] overflow-hidden bg-ink-900 border border-white/10" data-delay="2">
+                    <img src="{{ asset('images/boiler-installation.webp') }}" alt="Dawistet crew on a boiler installation" class="img-cover" loading="lazy" />
+                    <div class="absolute inset-x-0 bottom-0 h-1.5 brand-bar"></div>
+                </figure>
             </div>
             <div class="lg:col-span-7 space-y-6 text-lg text-steel-300 leading-relaxed">
                 <p class="reveal">Dawistet Technology Industrial Limited supplies thermal insulation, refractory, acoustic and specialist insulation materials to industrial and commercial customers in Kenya.</p>
@@ -19,12 +23,48 @@
             </div>
         </div>
 
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 mt-20 grid md:grid-cols-3 gap-4">
-            <div class="reveal zoom md:col-span-2 relative aspect-[16/10] overflow-hidden cut-corner bg-ink-800">
-                <img src="{{ asset('images/40.webp') }}" alt="Dawistet technician installing panels on site" class="img-cover" loading="lazy" />
-            </div>
-            <div class="reveal zoom relative aspect-[16/10] md:aspect-auto overflow-hidden bg-ink-800" data-delay="1">
-                <img src="{{ asset('images/42.webp') }}" alt="Technician finishing a fire-brick incinerator" class="img-cover" loading="lazy" />
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 mt-16 sm:mt-20">
+            <div class="reveal relative grid lg:grid-cols-12 gap-3 sm:gap-4 items-stretch">
+                {{-- Lead shot: wide install photo, framed to keep the tech in view --}}
+                <figure class="lg:col-span-8 relative overflow-hidden bg-ink-900 border border-white/10 group">
+                    <div class="brand-bar h-1.5 absolute inset-x-0 top-0 z-10"></div>
+                    <div class="relative aspect-[4/3] sm:aspect-[16/10]">
+                        <img src="{{ asset('images/40.webp') }}"
+                             alt="Dawistet technician installing panels on site"
+                             class="absolute inset-0 w-full h-full object-cover object-[center_20%] transition duration-700 group-hover:scale-[1.03]"
+                             loading="lazy" />
+                        <div class="absolute inset-0 bg-linear-to-t from-ink-950/80 via-transparent to-transparent pointer-events-none"></div>
+                    </div>
+                    <figcaption class="absolute inset-x-0 bottom-0 z-10 p-4 sm:p-6 flex items-end justify-between gap-4">
+                        <div>
+                            <p class="font-mono text-[10px] sm:text-xs uppercase tracking-[0.22em] text-brand-400">On site</p>
+                            <p class="mt-1 font-display font-extrabold uppercase text-base sm:text-xl text-white leading-tight">Materials fitted by our own crews</p>
+                        </div>
+                    </figcaption>
+                </figure>
+
+                {{-- Tall second shot + pull quote stack --}}
+                <div class="lg:col-span-4 flex flex-col gap-3 sm:gap-4" data-delay="1">
+                    <figure class="relative flex-1 overflow-hidden bg-ink-900 border border-white/10 group min-h-[280px] sm:min-h-[320px]">
+                        <div class="absolute -left-px top-6 bottom-6 w-1 bg-brand-500 z-10" aria-hidden="true"></div>
+                        <div class="relative h-full min-h-[280px] sm:min-h-[320px] aspect-[3/4] lg:aspect-auto mx-auto lg:mx-0 w-full max-w-md lg:max-w-none">
+                            <img src="{{ asset('images/42.webp') }}"
+                                 alt="Technician finishing a fire-brick incinerator"
+                                 class="absolute inset-0 w-full h-full object-cover object-top transition duration-700 group-hover:scale-[1.03]"
+                                 loading="lazy" />
+                            <div class="absolute inset-0 bg-linear-to-t from-ink-950/75 via-transparent to-ink-950/20 pointer-events-none"></div>
+                        </div>
+                        <figcaption class="absolute inset-x-0 bottom-0 z-10 p-4 sm:p-5">
+                            <p class="font-mono text-[10px] sm:text-xs uppercase tracking-[0.22em] text-brand-400">Installation</p>
+                            <p class="mt-1 font-display font-extrabold uppercase text-sm sm:text-base text-white leading-tight">Firebrick &amp; plant work, done right</p>
+                        </figcaption>
+                    </figure>
+
+                    <div class="keep-dark relative overflow-hidden bg-brand-600 text-white p-5 sm:p-6 cut-corner-sm">
+                        <p class="font-mono text-[10px] uppercase tracking-[0.22em] text-white/70">How we work</p>
+                        <p class="mt-2 font-display font-extrabold uppercase text-lg sm:text-xl leading-tight">Supply + install. One team. One standard.</p>
+                    </div>
+                </div>
             </div>
         </div>
     </section>

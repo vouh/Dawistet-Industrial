@@ -25,27 +25,27 @@
     @endforeach
 </div>
 
-{{-- Mobile filter modal --}}
-<div x-show="open" x-cloak class="sm:hidden fixed inset-0 z-50" role="dialog" aria-modal="true" aria-labelledby="product-filter-title">
+{{-- Mobile filter modal (centered) --}}
+<div x-show="open" x-cloak class="sm:hidden fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="product-filter-title">
     <div class="absolute inset-0 bg-ink-950/70 backdrop-blur-sm" @click="open = false"></div>
-    <div class="absolute inset-x-0 bottom-0 max-h-[80svh] overflow-y-auto bg-ink-900 border-t border-white/10 p-5 pb-8"
-         x-transition:enter="transition ease-out duration-300"
-         x-transition:enter-start="translate-y-full"
-         x-transition:enter-end="translate-y-0"
-         x-transition:leave="transition ease-in duration-200"
-         x-transition:leave-start="translate-y-0"
-         x-transition:leave-end="translate-y-full"
+    <div class="relative w-full max-w-xs max-h-[80svh] overflow-y-auto bg-ink-900 border border-white/10 p-4 shadow-xl"
+         x-transition:enter="transition ease-out duration-200"
+         x-transition:enter-start="opacity-0 scale-95"
+         x-transition:enter-end="opacity-100 scale-100"
+         x-transition:leave="transition ease-in duration-150"
+         x-transition:leave-start="opacity-100 scale-100"
+         x-transition:leave-end="opacity-0 scale-95"
          @click.stop>
-        <div class="flex items-center justify-between gap-3 mb-4">
-            <h2 id="product-filter-title" class="font-display font-extrabold uppercase text-xl text-white">Filter by category</h2>
-            <button type="button" @click="open = false" class="w-10 h-10 grid place-items-center border border-white/20 text-white" aria-label="Close filter">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        <div class="flex items-center justify-between gap-2 mb-3">
+            <h2 id="product-filter-title" class="font-display font-extrabold uppercase text-sm tracking-wide text-white">Filter by category</h2>
+            <button type="button" @click="open = false" class="w-8 h-8 grid place-items-center border border-white/20 text-white shrink-0" aria-label="Close filter">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
             </button>
         </div>
-        <div class="grid gap-2">
+        <div class="grid gap-1.5">
             @foreach ($filterOptions as $value => $label)
                 <button type="button" @click="select('{{ $value }}')"
-                        class="w-full text-left px-4 py-3.5 font-bold uppercase tracking-wider text-sm border transition"
+                        class="w-full text-left px-3 py-2.5 font-bold uppercase tracking-wider text-[11px] border transition"
                         :class="active === '{{ $value }}'
                             ? 'bg-brand-600 border-brand-600 text-white'
                             : 'bg-ink-950 border-white/10 text-white hover:border-brand-500'">

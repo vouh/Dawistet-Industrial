@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\DocShareLink;
 use App\Models\Setting;
 use App\Models\User;
 use App\Support\InputRules;
@@ -19,8 +20,10 @@ class SettingsController extends Controller
         return view('admin.settings', [
             'emails' => Setting::notifyEmails(),
             'categories' => Category::ordered()->withCount('products')->get(),
-            'admins' => $request->user()->isSuperAdmin() ? User::orderByRaw("role = ? desc", [User::SUPER_ADMIN])->orderBy('name')->get() : null,
+            'admins' => $request->user()->isSuperAdmin() ? User::orderByRaw('role = ? desc', [User::SUPER_ADMIN])->orderBy('name')->get() : null,
             'suggestedPassword' => AdminUserController::generatePassword(),
+            'docShareLinks' => DocShareLink::query()->latest()->get(),
+            'openModal' => session('settings_modal'),
         ]);
     }
 
@@ -35,7 +38,7 @@ class SettingsController extends Controller
 
         Setting::put('notify_emails', [...$emails, $email]);
 
-        return back()->with('status', "{$email} added");
+        return back()->with('status', "{$email} added")->with('settings_modal', 'emails');
     }
 
     public function removeEmail(Request $request): RedirectResponse
@@ -43,6 +46,7 @@ class SettingsController extends Controller
         $email = (string) $request->input('email');
         Setting::put('notify_emails', array_values(array_diff(Setting::notifyEmails(), [$email])));
 
-        return back()->with('status', "{$email} removed");
+        return back()->with('status', "{$email} removed")->with('settings_modal', 'emails');
     }
+
 }

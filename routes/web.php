@@ -23,6 +23,14 @@ Route::get('/search/suggest', [SiteSearchController::class, 'suggest'])->middlew
 Route::post('/contact', [EnquiryController::class, 'store'])->middleware('throttle:5,1')->name('enquiries.store');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
+// Shared documentation (access code when not signed in as admin)
+Route::post('/docs/share/{token}/unlock', [\App\Http\Controllers\DocShareController::class, 'unlock'])
+    ->middleware('throttle:10,1')
+    ->name('docs.share.unlock');
+Route::get('/docs/share/{token}/{slug?}', [\App\Http\Controllers\DocShareController::class, 'show'])
+    ->where('slug', '.*')
+    ->name('docs.share');
+
 // Keep links to the old static pages working.
 foreach (['index' => '/', 'about' => '/about', 'products' => '/products', 'services' => '/services', 'projects' => '/projects', 'contact' => '/contact'] as $old => $new) {
     Route::permanentRedirect("/{$old}.html", $new);
@@ -80,6 +88,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/settings', [Admin\SettingsController::class, 'index'])->name('settings');
         Route::post('/settings/emails', [Admin\SettingsController::class, 'addEmail'])->name('settings.emails.store');
         Route::delete('/settings/emails', [Admin\SettingsController::class, 'removeEmail'])->name('settings.emails.destroy');
+
+        Route::get('/docs/{slug?}', Admin\DocsController::class)->where('slug', '.*')->name('docs');
+        Route::post('/settings/docs', [Admin\DocShareLinkController::class, 'store'])->name('settings.docs.store');
+        Route::delete('/settings/docs/{docShareLink}', [Admin\DocShareLinkController::class, 'destroy'])->name('settings.docs.destroy');
 
         // A category removed in another tab returns to Settings instead of a 404.
         $noCategory = fn () => redirect()->route('admin.settings')->with('status', 'That category no longer exists.');
