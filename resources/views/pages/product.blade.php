@@ -50,7 +50,7 @@
                     @endif
                     <p class="mt-4 text-steel-300 leading-relaxed">{{ $product->description }}</p>
 
-                    <div class="mt-6 grid sm:grid-cols-2 gap-2">
+                    <div class="mt-6 grid grid-cols-2 gap-2">
                         <button type="button" @click="$store.order.open(@js($orderable))"
                                 class="btn-primary inline-flex items-center justify-center gap-2 px-5 py-3.5 font-bold uppercase tracking-wider text-sm cut-corner-sm">Order <span aria-hidden="true">→</span></button>
                         <a href="{{ route('contact', ['product' => $product->name]) }}#quote"

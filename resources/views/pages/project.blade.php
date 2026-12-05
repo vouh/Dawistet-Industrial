@@ -32,7 +32,7 @@
                         <p class="mt-4 text-steel-300 leading-relaxed">{{ $project->text }}</p>
                     @endif
 
-                    <div class="mt-6 grid sm:grid-cols-2 gap-2">
+                    <div class="mt-6 grid grid-cols-2 gap-2">
                         <a href="{{ route('contact', ['product' => $project->title]) }}#quote"
                            class="btn-primary inline-flex items-center justify-center gap-2 px-5 py-3.5 font-bold uppercase tracking-wider text-sm cut-corner-sm">
                             Enquire <span aria-hidden="true">→</span>
