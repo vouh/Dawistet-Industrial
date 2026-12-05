@@ -66,7 +66,7 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 mt-16 sm:mt-20">
             <div class="reveal relative grid lg:grid-cols-12 gap-3 sm:gap-4 items-stretch">
                 {{-- Lead shot: wide install photo, framed to keep the tech in view --}}
-                <figure class="lg:col-span-8 relative overflow-hidden bg-ink-900 border border-white/10 group">
+                <figure class="keep-dark lg:col-span-8 relative overflow-hidden bg-ink-900 border border-white/10 group">
                     <div class="brand-bar h-1.5 absolute inset-x-0 top-0 z-10"></div>
                     <div class="relative aspect-[4/3] sm:aspect-[16/10]">
                         <img src="{{ asset('images/40.webp') }}"
@@ -85,7 +85,7 @@
 
                 {{-- Tall second shot + pull quote stack --}}
                 <div class="lg:col-span-4 flex flex-col gap-3 sm:gap-4" data-delay="1">
-                    <figure class="relative flex-1 overflow-hidden bg-ink-900 border border-white/10 group min-h-[280px] sm:min-h-[320px]">
+                    <figure class="keep-dark relative flex-1 overflow-hidden bg-ink-900 border border-white/10 group min-h-[280px] sm:min-h-[320px]">
                         <div class="absolute -left-px top-6 bottom-6 w-1 bg-brand-500 z-10" aria-hidden="true"></div>
                         <div class="relative h-full min-h-[280px] sm:min-h-[320px] aspect-[3/4] lg:aspect-auto mx-auto lg:mx-0 w-full max-w-md lg:max-w-none">
                             <img src="{{ asset('images/42.webp') }}"
