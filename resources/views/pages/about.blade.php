@@ -6,20 +6,60 @@
 
     <h1 class="sr-only">About Dawistet</h1>
 
-    {{-- WHO WE ARE --}}
+    {{-- WHO WE ARE — editorial split: photo + story fill one composition --}}
     <section class="pt-24 sm:pt-28 pb-14 sm:pb-20">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 grid lg:grid-cols-12 gap-14">
-            <div class="lg:col-span-5">
-                <h2 class="reveal font-display font-extrabold uppercase text-[2rem] min-[380px]:text-4xl sm:text-5xl leading-[1] text-white" data-delay="1">One company for industrial materials and installation.</h2>
-                <figure class="reveal keep-dark relative mt-8 aspect-[4/3] overflow-hidden bg-ink-900 border border-white/10" data-delay="2">
-                    <img src="{{ asset('images/boiler-installation.webp') }}" alt="Dawistet crew on a boiler installation" class="img-cover" loading="lazy" />
-                    <div class="absolute inset-x-0 bottom-0 h-1.5 brand-bar"></div>
-                </figure>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="reveal mb-8 sm:mb-10 max-w-4xl">
+                <p class="font-mono text-[10px] sm:text-xs uppercase tracking-[0.28em] text-brand-400">Who we are</p>
+                <h2 class="mt-3 font-display font-extrabold uppercase text-[2rem] min-[380px]:text-4xl sm:text-5xl lg:text-[3.25rem] leading-[0.95] text-white">
+                    One company for industrial materials <span class="text-brand-400">and</span> installation.
+                </h2>
             </div>
-            <div class="lg:col-span-7 space-y-6 text-lg text-steel-300 leading-relaxed">
-                <p class="reveal">Dawistet Technology Industrial Limited supplies thermal insulation, refractory, acoustic and specialist insulation materials to industrial and commercial customers in Kenya.</p>
-                <p class="reveal" data-delay="1">We also carry out the installation work: cladding, cyclones, boilers, ovens, fireplaces, incinerators and roofing. That means the people who specify your material are the same people who stand behind how it's fitted.</p>
-                <p class="reveal" data-delay="2">No juggling suppliers and contractors. No finger-pointing. One accountable partner from enquiry to completion.</p>
+
+            <div class="grid lg:grid-cols-12 gap-4 lg:gap-5 items-stretch">
+                <figure class="reveal keep-dark relative lg:col-span-7 min-h-[300px] sm:min-h-[380px] lg:min-h-[520px] overflow-hidden bg-ink-900 group cut-corner">
+                    <img src="{{ asset('images/roof-ventilators.jpg') }}"
+                         alt="Industrial roof turbine ventilators installed on corrugated metal roofing"
+                         class="absolute inset-0 img-cover transition duration-700 group-hover:scale-[1.04]"
+                         loading="lazy" />
+                    <div class="absolute inset-0 bg-linear-to-t from-ink-950/85 via-ink-950/15 to-transparent pointer-events-none"></div>
+                    <div class="absolute inset-x-0 top-0 h-1.5 brand-bar z-10"></div>
+                    <figcaption class="absolute inset-x-0 bottom-0 z-10 p-5 sm:p-7">
+                        <p class="font-mono text-[10px] uppercase tracking-[0.22em] text-brand-400">Supply + install</p>
+                        <p class="mt-1 font-display font-extrabold uppercase text-lg sm:text-2xl text-white leading-tight max-w-md">
+                            The crew that specifies it is the crew that fits it
+                        </p>
+                    </figcaption>
+                </figure>
+
+                <div class="lg:col-span-5 flex flex-col gap-3 sm:gap-4">
+                    <article class="reveal flex-1 border border-white/10 bg-ink-900/40 p-5 sm:p-6 relative overflow-hidden">
+                        <span class="absolute left-0 top-0 bottom-0 w-1 bg-brand-500" aria-hidden="true"></span>
+                        <p class="font-mono text-[10px] uppercase tracking-[0.22em] text-brand-400 pl-3">Materials</p>
+                        <p class="mt-3 pl-3 text-base sm:text-lg text-steel-200 leading-relaxed">
+                            Thermal insulation, refractory, acoustic and specialist materials for industrial and commercial sites across Kenya.
+                        </p>
+                    </article>
+                    <article class="reveal flex-1 border border-white/10 bg-ink-900/40 p-5 sm:p-6 relative overflow-hidden" data-delay="1">
+                        <span class="absolute left-0 top-0 bottom-0 w-1 bg-brand-500" aria-hidden="true"></span>
+                        <p class="font-mono text-[10px] uppercase tracking-[0.22em] text-brand-400 pl-3">Installation</p>
+                        <p class="mt-3 pl-3 text-base sm:text-lg text-steel-200 leading-relaxed">
+                            Cladding, cyclones, boilers, ovens, fireplaces, incinerators and roofing — specified and fitted by the same team.
+                        </p>
+                    </article>
+                    <article class="reveal keep-dark flex-1 bg-brand-600 text-white p-5 sm:p-6 cut-corner-sm" data-delay="2">
+                        <p class="font-mono text-[10px] uppercase tracking-[0.22em] text-white/70">Accountability</p>
+                        <p class="mt-3 font-display font-extrabold uppercase text-xl sm:text-2xl leading-tight">
+                            One partner. Enquiry to completion.
+                        </p>
+                        <p class="mt-3 text-sm sm:text-base text-white/85 leading-relaxed">
+                            No juggling suppliers and contractors. No finger-pointing.
+                        </p>
+                        <a href="{{ route('contact') }}#quote" class="mt-5 inline-flex btn-primary bg-ink-950 hover:bg-ink-900 text-white px-4 py-2.5 font-bold uppercase tracking-wider text-xs">
+                            Request a quote →
+                        </a>
+                    </article>
+                </div>
             </div>
         </div>
 

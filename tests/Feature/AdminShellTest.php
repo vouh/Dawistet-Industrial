@@ -25,10 +25,13 @@ class AdminShellTest extends TestCase
         Carbon::setTestNow(Carbon::parse('2026-11-28 09:00', 'Africa/Nairobi'));
         $this->get('/admin')->assertSee('Good morning')->assertSee('Peter')->assertDontSee('Control room');
 
+        // Hours apart, so each visit starts a fresh session (idle admins are signed out).
         Carbon::setTestNow(Carbon::parse('2026-11-28 14:00', 'Africa/Nairobi'));
+        $this->flushSession();
         $this->get('/admin')->assertSee('Good afternoon');
 
         Carbon::setTestNow(Carbon::parse('2026-11-28 19:30', 'Africa/Nairobi'));
+        $this->flushSession();
         $this->get('/admin')->assertSee('Good evening');
 
         Carbon::setTestNow();

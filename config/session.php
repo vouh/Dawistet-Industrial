@@ -32,9 +32,11 @@ return [
     |
     */
 
-    'lifetime' => (int) env('SESSION_LIFETIME', 120),
+    // Fixed rather than read from .env, so a leftover SESSION_LIFETIME=120 can't undo them.
+    // Admin sign-outs are enforced by App\Http\Middleware\EnsureAdminSessionFresh.
+    'lifetime' => 30,
 
-    'expire_on_close' => env('SESSION_EXPIRE_ON_CLOSE', false),
+    'expire_on_close' => true,
 
     /*
     |--------------------------------------------------------------------------

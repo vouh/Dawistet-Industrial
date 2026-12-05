@@ -67,8 +67,8 @@
             <span class="settings-card-icon grid place-items-center w-11 h-11 border line mb-4">
                 @include('partials.docs-icon', ['icon' => 'book', 'class' => 'w-5 h-5'])
             </span>
-            <span class="block font-display font-extrabold uppercase text-lg leading-none">How to</span>
-            <span class="mt-2 block text-sm muted">Client handbook &amp; share links</span>
+            <span class="block font-display font-extrabold uppercase text-lg leading-none">Documentation</span>
+            <span class="mt-2 block text-sm muted">Opens in a new tab · handbook + developer docs</span>
         </button>
 
         {{-- Overlay for settings modals --}}
@@ -371,29 +371,54 @@
             <div class="brand-bar h-1.5 shrink-0"></div>
             <div class="flex items-start justify-between gap-3 p-5 border-b line shrink-0">
                 <div>
-                    <h2 id="settings-docs-title" class="font-display font-extrabold uppercase text-xl sm:text-2xl leading-none">How to</h2>
-                    <p class="mt-2 text-sm muted">Open the how-to handbook, or create share links with an access code for people who are not signed in.</p>
+                    <h2 id="settings-docs-title" class="font-display font-extrabold uppercase text-xl sm:text-2xl leading-none">Documentation</h2>
+                    <p class="mt-2 text-sm muted">Open docs with a fresh session link (cannot be reused from another browser). Or create share links with an access code and optional expiry.</p>
                 </div>
                 <button type="button" class="icon-btn shrink-0" @click="close()" aria-label="Close">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
                 </button>
             </div>
             <div class="p-5 overflow-y-auto space-y-6">
-                <a href="{{ route('admin.docs') }}" class="btn btn-primary cut inline-flex">Open how-to →</a>
+                <form method="POST" action="{{ route('admin.docs.open') }}" target="_blank" rel="noopener">
+                    @csrf
+                    <button type="submit" class="btn btn-primary cut inline-flex">Open documentation ↗</button>
+                </form>
+                <p class="text-xs muted -mt-3">Each click creates a new random URL tied to your signed-in session.</p>
 
-                <div>
+                <div x-data="{ mode: @js(old('expires_mode', 'unlimited')) }">
                     <h3 class="font-semibold">Share links</h3>
-                    <p class="mt-1 text-sm muted">Each link has its own URL and access code. Guests enter the code in a modal (not admin sign-in). Delete a link to revoke it.</p>
+                    <p class="mt-1 text-sm muted">Guests need the URL <strong>and</strong> access code. After unlock, access stays on that browser session. Delete a link (or let it expire) to revoke it.</p>
 
-                    <form method="POST" action="{{ route('admin.settings.docs.store') }}" class="mt-4 flex flex-col sm:flex-row gap-3">
+                    <form method="POST" action="{{ route('admin.settings.docs.store') }}" class="mt-4 space-y-3">
                         @csrf
-                        <label class="flex-1">
+                        <label class="block">
                             <span class="sr-only">Label</span>
                             <input class="a-field" name="label" value="{{ $errors->docs->any() ? old('label') : '' }}" maxlength="120" placeholder="Optional label, e.g. Client handbook" @error('label', 'docs') aria-invalid="true" @enderror />
                         </label>
+                        @error('label', 'docs') <p class="a-error">{{ $message }}</p> @enderror
+
+                        <div class="grid sm:grid-cols-2 gap-3">
+                            <label class="block">
+                                <span class="block text-xs font-semibold uppercase tracking-wider muted mb-1.5">Valid for</span>
+                                <select class="a-field" name="expires_mode" x-model="mode">
+                                    <option value="unlimited">Unlimited (until deleted)</option>
+                                    <option value="hours">Hours</option>
+                                    <option value="days">Days</option>
+                                </select>
+                            </label>
+                            <label class="block" x-show="mode !== 'unlimited'" x-cloak>
+                                <span class="block text-xs font-semibold uppercase tracking-wider muted mb-1.5">Amount</span>
+                                <input class="a-field" type="number" name="expires_amount" min="1" max="8760"
+                                       value="{{ old('expires_amount', 24) }}"
+                                       :required="mode !== 'unlimited'"
+                                       @error('expires_amount', 'docs') aria-invalid="true" @enderror />
+                            </label>
+                        </div>
+                        @error('expires_mode', 'docs') <p class="a-error">{{ $message }}</p> @enderror
+                        @error('expires_amount', 'docs') <p class="a-error">{{ $message }}</p> @enderror
+
                         <button type="submit" class="btn btn-primary cut px-6">Create share link</button>
                     </form>
-                    @error('label', 'docs') <p class="a-error mt-2">{{ $message }}</p> @enderror
 
                     <ul class="mt-5 border-t line">
                         @forelse ($docShareLinks as $share)
@@ -403,7 +428,7 @@
                                         <svg class="w-4 h-4 shrink-0 muted transition-transform" :class="rowOpen && 'rotate-90'" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
                                         <span class="min-w-0">
                                             <span class="block font-semibold truncate">{{ $share->label ?: 'Share link' }}</span>
-                                            <span class="block text-xs muted">Created {{ $share->created_at->diffForHumans() }}</span>
+                                            <span class="block text-xs muted">{{ $share->validityLabel() }} · Created {{ $share->created_at->diffForHumans() }}</span>
                                         </span>
                                     </button>
                                     <button type="button" class="icon-btn danger w-9! h-9!" aria-label="Delete share link" title="Delete"
@@ -432,6 +457,10 @@
                                                     <svg x-show="copied === @js('code-'.$share->id)" x-cloak class="w-4 h-4" style="color:var(--ok)" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>
                                                 </button>
                                             </span>
+                                        </div>
+                                        <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3">
+                                            <span class="sm:w-28 shrink-0 muted">Validity</span>
+                                            <span class="flex-1">{{ $share->validityLabel() }}</span>
                                         </div>
                                     </div>
                                 </div>

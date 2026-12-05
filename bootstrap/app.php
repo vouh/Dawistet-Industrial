@@ -20,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'password.changed' => \App\Http\Middleware\EnsurePasswordChanged::class,
             'super_admin' => \App\Http\Middleware\EnsureSuperAdmin::class,
             'not_suspended' => \App\Http\Middleware\EnsureNotSuspended::class,
+            'admin.fresh' => \App\Http\Middleware\EnsureAdminSessionFresh::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

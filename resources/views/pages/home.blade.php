@@ -282,7 +282,7 @@
 
             @if ($featuredService)
                 <div class="grid md:grid-cols-12 gap-3 sm:gap-4">
-                    <a href="{{ route('services') }}#{{ $featuredService->slug }}"
+                    <a href="{{ $featuredService->url() }}"
                        class="md:col-span-5 keep-dark relative min-h-[320px] sm:min-h-[420px] overflow-hidden bg-ink-900 group">
                         @if ($featuredService->image_url)
                             <img src="{{ $featuredService->image_url }}" alt="{{ $featuredService->alt ?: $featuredService->title }}" class="absolute inset-0 img-cover opacity-60 group-hover:scale-105 transition duration-500" />
@@ -299,7 +299,7 @@
 
                     <div class="md:col-span-7 grid sm:grid-cols-2 gap-3 sm:gap-4">
                         @foreach ($sideServices as $service)
-                            <a href="{{ route('services') }}#{{ $service->slug }}"
+                            <a href="{{ $service->url() }}"
                                class="keep-dark relative min-h-[160px] overflow-hidden bg-ink-900 group">
                                 @if ($service->image_url)
                                     <img src="{{ $service->image_url }}" alt="{{ $service->alt ?: $service->title }}" class="absolute inset-0 img-cover opacity-50 group-hover:scale-105 transition duration-500" />

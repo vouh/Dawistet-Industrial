@@ -21,7 +21,9 @@ class AdminServicesProjectsTest extends TestCase
         $this->assertSame('boilers', Service::ordered()->first()->slug);
         $this->assertSame(['Firebox refractory lining', 'Shell & steam line insulation', 'Door seals with ceramic rope'], Service::ordered()->first()->points);
 
-        $this->get('/services')->assertOk()->assertSee('id="boilers"', false)->assertSee('Firebox refractory lining')->assertSee(asset('images/18.webp'));
+        $this->get('/services')->assertOk()->assertSee('id="boilers"', false)->assertSee(asset('images/18.webp'));
+        // Bullet points moved to each service's own page.
+        $this->get('/services/boilers')->assertOk()->assertSee('Firebox refractory lining');
         $this->get('/projects')->assertOk()->assertSee('Incinerator Refractory Lining')->assertSee('md:col-span-4 md:row-span-2');
         // Only services with a summary are listed on the home page.
         $this->get('/')->assertOk()->assertSee('Boiler Installation')->assertDontSee('Insulation &amp; Refractory Lining', false);
@@ -61,12 +63,12 @@ class AdminServicesProjectsTest extends TestCase
         Storage::disk('public')->assertExists($service->image);
         $this->get('/services')->assertDontSee('Full boiler house fit-out.');
 
-        $this->patch("/admin/services/{$service->id}/toggle")->assertRedirect();
+        $this->patch("/admin/services/{$service->slug}/toggle")->assertRedirect();
         $this->get('/services')->assertSee('Full boiler house fit-out.');
 
-        // Renaming keeps the anchor; replacing the photo with a URL removes the upload.
+        // Renaming keeps the slug (and the page URL); replacing the photo with a URL removes the upload.
         $stored = $service->image;
-        $this->put("/admin/services/{$service->id}", [
+        $this->put("/admin/services/{$service->slug}", [
             'title' => 'Boiler Houses', 'text' => 'Updated.', 'status' => 'published',
             'image_url' => 'https://images.unsplash.com/photo-1.jpg',
         ])->assertSessionHasNoErrors();
@@ -77,7 +79,7 @@ class AdminServicesProjectsTest extends TestCase
         $this->assertSame([], $service->points);
         $this->get('/services')->assertSee('Updated.');
 
-        $this->delete("/admin/services/{$service->id}")->assertRedirect();
+        $this->delete("/admin/services/{$service->slug}")->assertRedirect();
         $this->assertSame(7, Service::count());
     }
 
@@ -126,7 +128,7 @@ class AdminServicesProjectsTest extends TestCase
     {
         $this->get('/admin/services')->assertRedirect('/admin/login');
         $this->get('/admin/projects')->assertRedirect('/admin/login');
-        $this->delete('/admin/services/'.Service::first()->id)->assertRedirect('/admin/login');
+        $this->delete('/admin/services/'.Service::first()->slug)->assertRedirect('/admin/login');
         $this->assertSame(7, Service::count());
     }
 }

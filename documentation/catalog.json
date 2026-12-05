@@ -1,0 +1,102 @@
+{
+  "title": "Dawistet Docs",
+  "subtitle": "Handbook and technical documentation for the website and admin",
+  "groups": [
+    {
+      "id": "welcome",
+      "label": "Welcome",
+      "topics": [
+        {
+          "id": "overview",
+          "title": "Overview",
+          "summary": "What this documentation covers and how to use it",
+          "file": "welcome.md"
+        }
+      ]
+    },
+    {
+      "id": "handbook",
+      "label": "Admin handbook",
+      "topics": [
+        {
+          "id": "getting-started",
+          "title": "Getting started",
+          "summary": "What the admin is for and how to navigate it",
+          "file": "handbook/01-getting-started.md"
+        },
+        {
+          "id": "sign-in",
+          "title": "Sign in & email codes",
+          "summary": "Temporary password first, then emailed codes",
+          "file": "handbook/02-sign-in.md"
+        },
+        {
+          "id": "passwords",
+          "title": "Change & reset password",
+          "summary": "Forgot password for yourself; reset others as super admin",
+          "file": "handbook/03-passwords.md"
+        },
+        {
+          "id": "products",
+          "title": "Products & categories",
+          "summary": "Catalogue, images, publish, and CSV import",
+          "file": "handbook/04-products.md"
+        },
+        {
+          "id": "orders-enquiries",
+          "title": "Orders & enquiries",
+          "summary": "Quote requests, replies, and order workflow",
+          "file": "handbook/05-orders-enquiries.md"
+        },
+        {
+          "id": "services-projects",
+          "title": "Services & projects",
+          "summary": "Service detail pages and project portfolio",
+          "file": "handbook/06-services-projects.md"
+        },
+        {
+          "id": "settings",
+          "title": "Settings",
+          "summary": "Emails, categories, admins, and share links",
+          "file": "handbook/07-settings.md"
+        }
+      ]
+    },
+    {
+      "id": "developer",
+      "label": "Developer",
+      "topics": [
+        {
+          "id": "architecture",
+          "title": "Architecture",
+          "summary": "Stack, request lifecycle, security, and codebase layout",
+          "file": "developer/architecture.md"
+        },
+        {
+          "id": "data-model",
+          "title": "Data model",
+          "summary": "MySQL tables, relationships, and design decisions",
+          "file": "developer/data-model.md"
+        },
+        {
+          "id": "design-system",
+          "title": "Design system",
+          "summary": "Brand colours, typography, and UI rules",
+          "file": "developer/design.md"
+        },
+        {
+          "id": "deployment",
+          "title": "Deployment",
+          "summary": "Hostinger, GitHub Actions, env, and troubleshooting",
+          "file": "developer/deployment.md"
+        },
+        {
+          "id": "local-development",
+          "title": "Local development",
+          "summary": "Run the app on your machine and work on features",
+          "file": "developer/local-development.md"
+        }
+      ]
+    }
+  ]
+}

@@ -22,6 +22,9 @@ class SitemapController extends Controller
                 'loc' => $p->url(), 'lastmod' => $p->updated_at, 'priority' => '0.8', 'image' => $p->image_url,
             ]),
             ['loc' => route('services'), 'lastmod' => $updated(Service::class), 'priority' => '0.8'],
+            ...Service::published()->ordered()->get()->map(fn (Service $s) => [
+                'loc' => $s->url(), 'lastmod' => $s->updated_at, 'priority' => '0.7', 'image' => $s->image_url,
+            ]),
             ['loc' => route('projects'), 'lastmod' => $updated(Project::class), 'priority' => '0.7'],
             ['loc' => route('about'), 'priority' => '0.6'],
             ['loc' => route('contact'), 'priority' => '0.7'],

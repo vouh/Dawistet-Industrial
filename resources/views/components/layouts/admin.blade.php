@@ -31,6 +31,7 @@
     {{-- Restore a collapsed sidebar before first paint. --}}
     <script>try { if (localStorage.getItem('dawistet_sidebar') === 'collapsed') document.documentElement.classList.add('sb-collapsed'); } catch (e) {}</script>
     @vite(['resources/css/admin.css', 'resources/js/admin.js'])
+    @include('partials.admin-ping')
 </head>
 <body class="font-sans min-h-screen" x-data="adminShell(@js($flash))" @notify.window="notify($event.detail.text, $event.detail.kind)" @keydown.escape.window="sidebarOpen = false">
     @include('partials.preloader')

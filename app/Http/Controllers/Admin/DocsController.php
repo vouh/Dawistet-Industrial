@@ -3,21 +3,25 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Support\HowTo;
-use Illuminate\Http\JsonResponse;
-use Illuminate\View\View;
+use App\Support\DocSession;
+use App\Support\Documentation;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 
+/** Mints a session-bound random docs URL (different every click). */
 class DocsController extends Controller
 {
-    public function show(): View
+    public function show(Request $request): RedirectResponse
     {
-        return view('admin.docs', [
-            'dataUrl' => route('admin.docs.data'),
-        ]);
+        return $this->open($request);
     }
 
-    public function data(): JsonResponse
+    public function open(Request $request): RedirectResponse
     {
-        return response()->json(HowTo::data());
+        $ticket = DocSession::mint($request);
+        $topic = Documentation::firstTopicId();
+        abort_unless($topic, 404);
+
+        return redirect()->route('documentation.show', [$ticket, $topic]);
     }
 }

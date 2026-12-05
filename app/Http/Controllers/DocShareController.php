@@ -3,37 +3,63 @@
 namespace App\Http\Controllers;
 
 use App\Models\DocShareLink;
-use App\Support\HowTo;
-use Illuminate\Http\JsonResponse;
+use App\Support\Documentation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DocShareController extends Controller
 {
-    public function show(Request $request, string $token): View
+    public function show(Request $request, string $token): View|RedirectResponse
     {
-        $link = DocShareLink::where('token', $token)->firstOrFail();
-        $unlocked = $this->unlocked($request, $link);
+        $link = $this->findActive($token);
 
-        return view('admin.docs-share', [
-            'link' => $link,
-            'unlocked' => $unlocked,
-            'dataUrl' => $unlocked ? route('docs.share.data', $link->token) : null,
-        ]);
+        if ($link instanceof View) {
+            return $link;
+        }
+
+        if (! $this->unlocked($request, $link)) {
+            return view('documentation.share-lock', ['link' => $link]);
+        }
+
+        $id = Documentation::firstTopicId();
+        abort_unless($id, 404);
+
+        return redirect()->route('docs.share.topic', [$token, $id]);
     }
 
-    public function data(Request $request, string $token): JsonResponse
+    public function topic(Request $request, string $token, string $topic): View
     {
-        $link = DocShareLink::where('token', $token)->firstOrFail();
+        $link = $this->findActive($token);
+        if ($link instanceof View) {
+            return $link;
+        }
+
         abort_unless($this->unlocked($request, $link), 403);
 
-        return response()->json(HowTo::data());
+        $item = Documentation::find($topic);
+        abort_unless($item, 404);
+
+        $catalog = Documentation::catalog();
+
+        return view('documentation.show', [
+            'catalog' => $catalog,
+            'topics' => Documentation::topics(),
+            'groups' => $catalog['groups'],
+            'topic' => $item,
+            'html' => Documentation::html($item),
+            'shareMode' => true,
+            'shareToken' => $token,
+        ]);
     }
 
     public function unlock(Request $request, string $token): RedirectResponse
     {
         $link = DocShareLink::where('token', $token)->firstOrFail();
+
+        if ($link->isExpired()) {
+            return back()->withErrors(['code' => 'This share link has expired.']);
+        }
 
         $code = $request->validate([
             'code' => ['required', 'string', 'max:100'],
@@ -46,18 +72,41 @@ class DocShareController extends Controller
         }
 
         $grants = $request->session()->get('doc_share_grants', []);
-        $grants[$link->token] = true;
+        // Bind unlock to this browser session id — copying the URL alone is not enough.
+        $grants[$link->token] = [
+            'session' => $request->session()->getId(),
+            'at' => time(),
+        ];
         $request->session()->put('doc_share_grants', $grants);
 
         return redirect()->route('docs.share', $link->token);
     }
 
+    private function findActive(string $token): DocShareLink|View
+    {
+        $link = DocShareLink::where('token', $token)->firstOrFail();
+
+        if ($link->isExpired()) {
+            return view('documentation.share-expired', ['link' => $link]);
+        }
+
+        return $link;
+    }
+
     private function unlocked(Request $request, DocShareLink $link): bool
     {
-        // Share URLs always need the access code (even for signed-in admins).
-        // Admins can open /admin/docs from the modal without the code.
         $grants = $request->session()->get('doc_share_grants', []);
+        $grant = $grants[$link->token] ?? null;
 
-        return ! empty($grants[$link->token]);
+        if ($grant === true) {
+            // Legacy boolean grants from before session binding.
+            return true;
+        }
+
+        if (! is_array($grant)) {
+            return false;
+        }
+
+        return ($grant['session'] ?? null) === $request->session()->getId();
     }
 }

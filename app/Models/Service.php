@@ -21,7 +21,7 @@ class Service extends Model
 
     protected static function booted(): void
     {
-        // The slug is the service's anchor (/services#boilers). It is set once so shared links keep working after a rename.
+        // Slug is set once on create so /services/{slug} URLs stay stable after a rename.
         static::creating(function (Service $service) {
             $base = Str::limit(Str::slug($service->title), 70, '') ?: 'service';
             $slug = $base;
@@ -32,9 +32,15 @@ class Service extends Model
         });
     }
 
-    /** Link to this service on the public Services page. */
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
+
+    /** Public detail page for this service. */
     public function url(): string
     {
-        return route('services').'#'.$this->slug;
+        return route('services.show', $this);
     }
 }
+

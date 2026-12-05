@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\DocShareLink;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class DocShareLinkController extends Controller
 {
@@ -13,13 +14,24 @@ class DocShareLinkController extends Controller
     {
         $data = $request->validateWithBag('docs', [
             'label' => ['nullable', 'string', 'max:120'],
+            'expires_mode' => ['required', Rule::in(['unlimited', 'hours', 'days'])],
+            'expires_amount' => ['nullable', 'integer', 'min:1', 'max:8760'],
         ]);
+
+        $mode = $data['expires_mode'];
+        if (in_array($mode, ['hours', 'days'], true) && empty($data['expires_amount'])) {
+            return back()
+                ->withErrors(['expires_amount' => 'Enter how many '.$mode.'.'], 'docs')
+                ->withInput()
+                ->with('settings_modal', 'docs');
+        }
 
         $link = DocShareLink::create([
             'token' => DocShareLink::generateToken(),
             'label' => $data['label'] ?? null,
             'code' => DocShareLink::generateCode(),
             'created_by' => $request->user()->id,
+            'expires_at' => DocShareLink::expiresAtFromInput($mode, $data['expires_amount'] ?? null),
         ]);
 
         return redirect()

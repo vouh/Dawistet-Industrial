@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Controllers\Admin;
+use App\Http\Controllers\DocumentationController;
 use App\Http\Controllers\EnquiryController;
 use App\Http\Controllers\OrderRequestController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SiteSearchController;
 use Illuminate\Support\Facades\Route;
@@ -14,7 +16,8 @@ Route::view('/about', 'pages.about')->name('about');
 Route::get('/products', [ProductController::class, 'index'])->name('products');
 Route::get('/products/{product}/{slug?}', [ProductController::class, 'show'])->whereNumber('product')->name('products.show');
 Route::post('/orders', [OrderRequestController::class, 'store'])->middleware('throttle:5,1')->name('orders.store');
-Route::view('/services', 'pages.services')->name('services');
+Route::get('/services', [ServiceController::class, 'index'])->name('services');
+Route::get('/services/{service}', [ServiceController::class, 'show'])->name('services.show');
 Route::view('/projects', 'pages.projects')->name('projects');
 Route::view('/terms', 'pages.terms')->name('terms');
 Route::view('/privacy', 'pages.privacy')->name('privacy');
@@ -23,14 +26,21 @@ Route::get('/search/suggest', [SiteSearchController::class, 'suggest'])->middlew
 Route::post('/contact', [EnquiryController::class, 'store'])->middleware('throttle:5,1')->name('enquiries.store');
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 
-// Shared how-to (access code when not signed in as admin)
+// Shared documentation (access code; Claude-style docs shell)
 Route::post('/docs/share/{token}/unlock', [\App\Http\Controllers\DocShareController::class, 'unlock'])
     ->middleware('throttle:10,1')
     ->name('docs.share.unlock');
-Route::get('/docs/share/{token}/data', [\App\Http\Controllers\DocShareController::class, 'data'])
-    ->name('docs.share.data');
+Route::get('/docs/share/{token}/{topic}', [\App\Http\Controllers\DocShareController::class, 'topic'])
+    ->name('docs.share.topic');
 Route::get('/docs/share/{token}', [\App\Http\Controllers\DocShareController::class, 'show'])
     ->name('docs.share');
+
+// Standalone docs — random session ticket in the URL (minted when admin clicks Open)
+Route::middleware(['auth', 'not_suspended', 'admin.fresh', 'password.changed'])->group(function () {
+    Route::get('/documentation/s/{ticket}/{topic}', [DocumentationController::class, 'show'])
+        ->where('ticket', '[a-z0-9]{20,64}')
+        ->name('documentation.show');
+});
 
 // Keep links to the old static pages working.
 foreach (['index' => '/', 'about' => '/about', 'products' => '/products', 'services' => '/services', 'projects' => '/projects', 'contact' => '/contact'] as $old => $new) {
@@ -52,13 +62,14 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/password/reset', [Admin\PasswordController::class, 'reset'])->middleware('throttle:10,1')->name('password.store');
     });
 
-    Route::middleware(['auth', 'not_suspended'])->group(function () {
+    Route::middleware(['auth', 'not_suspended', 'admin.fresh'])->group(function () {
         Route::post('/logout', [Admin\AuthController::class, 'destroy'])->name('logout');
+        Route::get('/ping', fn () => response()->noContent())->name('ping');
         Route::get('/password/change', [Admin\PasswordController::class, 'changeForm'])->name('password.change');
         Route::put('/password/change', [Admin\PasswordController::class, 'change'])->name('password.update');
     });
 
-    Route::middleware(['auth', 'not_suspended', 'password.changed'])->group(function () {
+    Route::middleware(['auth', 'not_suspended', 'admin.fresh', 'password.changed'])->group(function () {
         Route::get('/', Admin\DashboardController::class)->name('dashboard');
         Route::get('/search', Admin\SearchController::class)->name('search');
         Route::get('/search/suggest', [Admin\SearchController::class, 'suggest'])->name('search.suggest');
@@ -91,7 +102,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('/settings/emails', [Admin\SettingsController::class, 'removeEmail'])->name('settings.emails.destroy');
 
         Route::get('/docs', [Admin\DocsController::class, 'show'])->name('docs');
-        Route::get('/docs/data', [Admin\DocsController::class, 'data'])->name('docs.data');
+        Route::post('/docs/open', [Admin\DocsController::class, 'open'])->name('docs.open');
         Route::post('/settings/docs', [Admin\DocShareLinkController::class, 'store'])->name('settings.docs.store');
         Route::delete('/settings/docs/{docShareLink}', [Admin\DocShareLinkController::class, 'destroy'])->name('settings.docs.destroy');
 

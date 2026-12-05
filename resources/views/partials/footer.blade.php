@@ -5,8 +5,8 @@
             <div>
                 <h3 class="font-mono text-xs uppercase tracking-mega text-brand-400 mb-5">Services</h3>
                 <ul class="space-y-3 text-steel-300">
-                    @foreach (['cyclones' => 'Cyclone Installation', 'cladding' => 'Industrial Cladding', 'ovens' => 'Ovens & Fireplaces', 'boilers' => 'Boilers', 'incinerators' => 'Incinerators', 'roofing' => 'Roofing'] as $id => $label)
-                        <li><a class="hover:text-white" href="{{ route('services') }}#{{ $id }}">{{ $label }}</a></li>
+                    @foreach (\App\Models\Service::published()->ordered()->take(6)->get() as $service)
+                        <li><a class="hover:text-white" href="{{ $service->url() }}">{{ $service->title }}</a></li>
                     @endforeach
                 </ul>
             </div>
