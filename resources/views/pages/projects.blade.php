@@ -16,6 +16,7 @@
                 @forelse ($projects as $project)
                     @php($wide = in_array($project->sizeAt($loop->index), ['large', 'wide'], true))
                     @php($number = str_pad($loop->iteration, 2, '0', STR_PAD_LEFT))
+                    @php($wa = 'https://wa.me/'.config('site.phone_intl').'?text='.rawurlencode("Hi Dawistet, I'd like to enquire about {$project->title}."))
                     <article @class([
                         'project-card keep-dark reveal group relative flex flex-col overflow-hidden bg-ink-950 border border-white/10 hover:border-brand-500 transition',
                         'sm:col-span-2 lg:flex-row' => $wide,
@@ -39,7 +40,6 @@
                             <span class="pointer-events-none absolute right-3 top-2 font-display font-extrabold text-6xl sm:text-7xl leading-none text-white/[0.04] select-none" aria-hidden="true">{{ $number }}</span>
 
                             <p class="relative flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.22em] text-brand-300">
-                                <span class="h-px w-6 bg-gold-400 shrink-0" aria-hidden="true"></span>
                                 <span class="min-w-0 truncate">{{ $project->tag }}</span>
                                 <span class="ml-auto shrink-0 text-steel-400 tracking-widest">№ {{ $number }}</span>
                             </p>
@@ -63,6 +63,10 @@
                                 <a href="{{ route('contact', ['product' => $project->title]) }}#quote"
                                    class="inline-flex items-center gap-2 btn-primary px-4 py-2.5 font-bold uppercase tracking-wider text-xs">
                                     Enquire
+                                </a>
+                                <a href="{{ $wa }}" target="_blank" rel="noopener"
+                                   class="inline-flex items-center gap-2 border border-[#25D366]/40 hover:border-[#25D366] text-white px-4 py-2.5 font-bold uppercase tracking-wider text-xs transition">
+                                    WhatsApp
                                 </a>
                             </div>
                         </div>
