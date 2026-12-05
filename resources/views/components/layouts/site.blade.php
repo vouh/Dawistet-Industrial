@@ -14,10 +14,13 @@
     <link rel="canonical" href="{{ $canonical }}" />
     <link rel="sitemap" type="application/xml" href="{{ route('sitemap') }}" />
     <meta name="author" content="{{ config('site.company') }}" />
+    <meta name="application-name" content="Dawistet Industrial" />
     <meta name="geo.region" content="KE-110" />
-    <meta name="geo.placename" content="Nairobi" />
+    <meta name="geo.placename" content="Nairobi, Kenya" />
+    <meta name="geo.position" content="-1.3102157;36.8739023" />
+    <meta name="ICBM" content="-1.3102157, 36.8739023" />
 
-    {{-- Link previews (WhatsApp, Facebook, LinkedIn, X) --}}
+    {{-- Link previews (WhatsApp, Facebook, LinkedIn, X / Chrome share) --}}
     <meta property="og:type" content="{{ $type }}" />
     <meta property="og:site_name" content="Dawistet Industrial" />
     <meta property="og:locale" content="en_KE" />

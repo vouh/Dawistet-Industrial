@@ -1,9 +1,9 @@
 <x-layouts.site
-    :title="$service->title.' | Installation Services — Dawistet'"
-    :description="Str::limit($service->summary ?: $service->text, 155)"
-    :keywords="[$service->title.' Kenya', 'insulation installation Kenya', 'industrial installation Nairobi']"
+    :title="$service->title.' | Dawistet Industrial Installation — Kenya'"
+    :description="Str::limit(($service->summary ?: $service->text).' By Dawistet Industrial (Dawistet Technology Industrial Limited) in Kenya.', 155)"
+    :keywords="\App\Support\Seo::serviceKeywords($service)"
     :image="$service->image_url"
-    :schema="[\App\Support\Seo::breadcrumbs(['Home' => route('home'), 'Services' => route('services'), $service->title => $service->url()])]">
+    :schema="[\App\Support\Seo::service($service), \App\Support\Seo::breadcrumbs(['Home' => route('home'), 'Services' => route('services'), $service->title => $service->url()])]">
 
     <section class="pt-24 sm:pt-28 pb-16 sm:pb-24">
         <div class="max-w-7xl mx-auto px-4 sm:px-6">
@@ -17,7 +17,7 @@
                 <div class="lg:col-span-7">
                     <div class="keep-dark relative aspect-[16/10] sm:aspect-[4/3] overflow-hidden bg-ink-900 border border-white/10">
                         @if ($service->image_url)
-                            <img src="{{ $service->image_url }}" alt="{{ $service->alt ?: $service->title }}" class="absolute inset-0 img-cover" />
+                            <img src="{{ $service->image_url }}" alt="{{ $service->alt ?: $service->title }}" class="absolute inset-0 img-cover" fetchpriority="high" decoding="async" />
                         @endif
                         <div class="absolute inset-x-0 top-0 h-1.5 brand-bar"></div>
                     </div>
@@ -76,7 +76,7 @@
                             <a href="{{ $other->url() }}" class="keep-dark group border border-white/10 hover:border-brand-500 bg-ink-900 overflow-hidden transition">
                                 <div class="relative aspect-[16/10] bg-ink-950 overflow-hidden">
                                     @if ($other->image_url)
-                                        <img src="{{ $other->image_url }}" alt="" class="absolute inset-0 img-cover transition duration-500 group-hover:scale-105" loading="lazy" />
+                                        <img src="{{ $other->image_url }}" alt="" class="absolute inset-0 img-cover transition duration-500 group-hover:scale-105" loading="lazy" decoding="async" />
                                     @endif
                                 </div>
                                 <div class="p-4">

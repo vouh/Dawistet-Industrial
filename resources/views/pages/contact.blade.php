@@ -1,7 +1,7 @@
 <x-layouts.site
-    title="Contact & Request a Quote | Dawistet Industrial"
-    description="Request a quote for industrial insulation, refractory materials or installation. Call {{ config('site.phone') }} or message Dawistet on WhatsApp."
-    keywords="insulation quote Kenya, refractory materials price Kenya, contact Dawistet, insulation suppliers Nairobi phone, industrial installation quote"
+    title="Contact Dawistet Industrial | Request a Quote — Kenya"
+    description="Contact Dawistet Industrial (Dawistet Technology Industrial Limited). Request a quote for insulation, refractory materials or installation. Call {{ config('site.phone') }} or WhatsApp."
+    :keywords="['contact Dawistet', 'Dawistet phone', 'Dawistet Industrial Nairobi', 'insulation quote Kenya', 'refractory materials price Kenya', 'insulation suppliers Nairobi phone', 'industrial installation quote']"
     :schema="[\App\Support\Seo::breadcrumbs(['Home' => route('home'), 'Contact' => route('contact')])]">
 
     <h1 class="sr-only">Contact Dawistet</h1>

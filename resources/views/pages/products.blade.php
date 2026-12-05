@@ -1,7 +1,7 @@
 <x-layouts.site
-    title="Products | Industrial Insulation & Refractory Materials — Dawistet"
-    description="Rockwool, ceramic fibre, fire bricks, Maxheat castables, acoustic foam, Armaflex and more — industrial insulation and refractory materials in Kenya."
-    :keywords="[...$categories->map(fn ($c) => $c->name.' Kenya'), ...$products->take(15)->map(fn ($p) => $p->name.' Kenya'), 'insulation materials price list Kenya']"
+    title="Products | Dawistet Industrial — Insulation & Refractory Materials Kenya"
+    description="Shop Dawistet Industrial products in Kenya: rockwool, ceramic fibre, fire bricks, Maxheat castables, acoustic foam, Armaflex and more. Price on request or order online."
+    :keywords="['Dawistet products', 'Dawistet Industrial catalogue', ...$categories->map(fn ($c) => $c->name.' Kenya'), ...$products->take(20)->map(fn ($p) => $p->name.' Kenya'), 'buy insulation Kenya', 'insulation materials price list Kenya']"
     :schema="[\App\Support\Seo::productList($products), \App\Support\Seo::breadcrumbs(['Home' => route('home'), 'Products' => route('products')])]">
 
     <style>
@@ -15,7 +15,7 @@
                  x-data="productFilter(@js($categories->pluck('slug')), @js($categories->pluck('name', 'slug')))"
                  @keydown.escape.window="open = false">
             <div class="max-w-7xl mx-auto px-4 sm:px-6">
-                <h1 class="sr-only">Products</h1>
+                <h1 class="sr-only">Dawistet Industrial products — insulation and refractory materials in Kenya</h1>
                 <div class="flex justify-end">
                     <a href="{{ route('contact') }}#quote" class="inline-flex items-center gap-2 font-bold uppercase tracking-wider text-sm text-brand-400 border-b-2 border-gold-400 pb-0.5 hover:text-brand-300 transition">
                         Request a quote →

@@ -13,10 +13,30 @@ use Illuminate\Support\Str;
  */
 class Seo
 {
-    /** Keywords added to every page, after the page's own. */
+    /**
+     * Brand + Kenya industry phrases added to every page after the page's own keywords.
+     * Helps Google/Chrome match “Dawistet”, “Dawistet Industrial”, and related product searches.
+     */
     public const BASE_KEYWORDS = [
-        'industrial insulation Kenya', 'refractory materials Kenya', 'thermal insulation Nairobi',
-        'insulation suppliers in Kenya', 'refractory suppliers Nairobi', 'Dawistet Industrial',
+        // Brand (exact + common variants people type)
+        'Dawistet',
+        'Dawistet Industrial',
+        'Dawistet Technology Industrial Limited',
+        'Dawistet Technology',
+        'Dawistet Kenya',
+        'Dawistet Nairobi',
+        'Dawistettechnology',
+        // Core catalogue / services
+        'industrial insulation Kenya',
+        'refractory materials Kenya',
+        'thermal insulation Nairobi',
+        'insulation suppliers in Kenya',
+        'refractory suppliers Nairobi',
+        'rockwool Kenya',
+        'ceramic fibre Kenya',
+        'fire bricks Kenya',
+        'boiler insulation Kenya',
+        'industrial cladding Kenya',
     ];
 
     /** Page keywords followed by the site-wide ones, without duplicates. */
@@ -28,24 +48,51 @@ class Seo
             ->map(fn ($k) => trim((string) $k))
             ->filter()
             ->unique(fn ($k) => mb_strtolower($k))
-            ->take(30)
+            ->take(40)
             ->implode(', ');
     }
 
-    /** Search phrases people use for a product: name, category, uses, and buying intent in Kenya. */
+    /** Search phrases people use for a product: name, category, uses, brand, and buying intent in Kenya. */
     public static function productKeywords(Product $product): array
     {
-        return [
-            $product->name,
-            "{$product->name} Kenya",
-            "{$product->name} Nairobi",
-            "{$product->name} price in Kenya",
-            "buy {$product->name}",
-            $product->spec ? "{$product->name} {$product->spec}" : null,
-            $product->category?->name,
-            $product->category ? "{$product->category->name} Kenya" : null,
+        $name = $product->name;
+        $category = $product->category?->name;
+
+        return array_values(array_filter([
+            $name,
+            "{$name} Kenya",
+            "{$name} Nairobi",
+            "{$name} price Kenya",
+            "{$name} price in Kenya",
+            "buy {$name} Kenya",
+            "{$name} supplier Kenya",
+            "{$name} Dawistet",
+            "Dawistet {$name}",
+            $product->spec ? "{$name} {$product->spec}" : null,
+            $category,
+            $category ? "{$category} Kenya" : null,
+            $category ? "{$category} Nairobi" : null,
+            $category ? "buy {$category} Kenya" : null,
             ...$product->usesList(),
-        ];
+            'Dawistet Industrial products',
+            'insulation materials Kenya',
+        ]));
+    }
+
+    /** Keywords for a service detail page. */
+    public static function serviceKeywords(Service $service): array
+    {
+        return array_values(array_filter([
+            $service->title,
+            "{$service->title} Kenya",
+            "{$service->title} Nairobi",
+            "{$service->title} Dawistet",
+            'Dawistet '.$service->title,
+            'industrial installation Kenya',
+            'insulation installation Kenya',
+            'Dawistet Industrial services',
+            ...(($service->points && is_array($service->points)) ? array_slice($service->points, 0, 6) : []),
+        ]));
     }
 
     /** The business, on every page: name, contact details and what it sells. */
@@ -57,20 +104,39 @@ class Seo
             '@type' => ['Organization', 'LocalBusiness'],
             '@id' => route('home').'#business',
             'name' => $site['company'],
-            'alternateName' => 'Dawistet Industrial',
+            'legalName' => $site['company'],
+            'alternateName' => [
+                'Dawistet',
+                'Dawistet Industrial',
+                'Dawistet Technology Industrial',
+                'Dawistet Technology Industrial Limited',
+            ],
             'url' => route('home'),
             'logo' => asset('images/logo-email.jpg'),
             'image' => asset('images/boiler-installation.webp'),
-            'description' => 'Supplier of thermal, refractory and acoustic insulation materials and installer of boilers, cladding, cyclones, incinerators, pizza ovens and roofing in Kenya.',
+            'description' => 'Dawistet Technology Industrial Limited (Dawistet Industrial) supplies thermal, refractory and acoustic insulation materials and installs boilers, cladding, cyclones, incinerators, pizza ovens and roofing across Kenya.',
             'telephone' => '+'.$site['phone_intl'],
             'email' => $site['email'],
             'address' => [
                 '@type' => 'PostalAddress',
+                'streetAddress' => $site['location'] ?? 'Industrial Area',
                 'addressLocality' => 'Nairobi',
+                'addressRegion' => 'Nairobi',
                 'addressCountry' => 'KE',
             ],
-            'areaServed' => ['@type' => 'Country', 'name' => 'Kenya'],
+            'areaServed' => [
+                ['@type' => 'Country', 'name' => 'Kenya'],
+                ['@type' => 'City', 'name' => 'Nairobi'],
+            ],
             'priceRange' => 'KES',
+            'knowsAbout' => [
+                'Thermal insulation',
+                'Refractory materials',
+                'Acoustic insulation',
+                'Industrial cladding',
+                'Boiler installation',
+                'Cyclone installation',
+            ],
             'contactPoint' => [
                 '@type' => 'ContactPoint',
                 'telephone' => '+'.$site['phone_intl'],
@@ -87,6 +153,10 @@ class Seo
             '@type' => 'WebSite',
             '@id' => route('home').'#website',
             'name' => 'Dawistet Industrial',
+            'alternateName' => [
+                'Dawistet',
+                'Dawistet Technology Industrial Limited',
+            ],
             'url' => route('home'),
             'publisher' => ['@id' => route('home').'#business'],
             'inLanguage' => 'en-KE',
@@ -99,13 +169,18 @@ class Seo
             '@type' => 'Product',
             '@id' => $product->url().'#product',
             'name' => $product->name,
-            'description' => $product->description,
+            'description' => Str::limit(strip_tags((string) $product->description), 300),
             'image' => $product->image_url ? [$product->image_url] : null,
             'category' => $product->category?->name,
             'sku' => 'DW-'.$product->id,
-            'brand' => ['@type' => 'Brand', 'name' => 'Dawistet Industrial'],
+            'brand' => [
+                '@type' => 'Brand',
+                'name' => 'Dawistet Industrial',
+                'alternateName' => 'Dawistet',
+            ],
             'url' => $product->url(),
-            // Google only accepts an offer with a price; products on request are listed without one.
+            'keywords' => implode(', ', array_slice(self::productKeywords($product), 0, 12)),
+            // Google rich results need a numeric price; products on request omit offers.
             'offers' => $product->price ? [
                 '@type' => 'Offer',
                 'url' => $product->url(),
@@ -118,12 +193,31 @@ class Seo
         ]);
     }
 
+    public static function service(Service $service): array
+    {
+        return array_filter([
+            '@type' => 'Service',
+            '@id' => $service->url().'#service',
+            'name' => $service->title,
+            'description' => Str::limit(strip_tags((string) ($service->summary ?: $service->text)), 300),
+            'url' => $service->url(),
+            'image' => $service->image_url,
+            'serviceType' => $service->title,
+            'provider' => ['@id' => route('home').'#business'],
+            'brand' => ['@type' => 'Brand', 'name' => 'Dawistet Industrial'],
+            'areaServed' => [
+                ['@type' => 'Country', 'name' => 'Kenya'],
+                ['@type' => 'City', 'name' => 'Nairobi'],
+            ],
+        ]);
+    }
+
     /** @param  Collection<int, Product>  $products */
     public static function productList(Collection $products): array
     {
         return [
             '@type' => 'ItemList',
-            'name' => 'Industrial insulation and refractory products',
+            'name' => 'Dawistet Industrial insulation and refractory products',
             'itemListElement' => $products->values()->map(fn (Product $p, $i) => [
                 '@type' => 'ListItem',
                 'position' => $i + 1,
@@ -138,14 +232,14 @@ class Seo
     {
         return [
             '@type' => 'ItemList',
-            'name' => 'Industrial installation services',
+            'name' => 'Dawistet Industrial installation services',
             'itemListElement' => $services->values()->map(fn (Service $s, $i) => [
                 '@type' => 'ListItem',
                 'position' => $i + 1,
                 'item' => array_filter([
                     '@type' => 'Service',
                     'name' => $s->title,
-                    'description' => $s->text,
+                    'description' => Str::limit(strip_tags((string) ($s->summary ?: $s->text)), 200),
                     'url' => $s->url(),
                     'image' => $s->image_url,
                     'serviceType' => $s->title,

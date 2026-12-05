@@ -1,12 +1,12 @@
 @php($projects = \App\Models\Project::published()->ordered()->get())
 <x-layouts.site
-    title="Projects | Dawistet Industrial"
-    description="Recent Dawistet installation projects — pizza ovens, industrial cladding, cyclones, roof ventilation and refractory linings in Kenya."
-    :keywords="[...$projects->map(fn ($p) => $p->title.' Kenya')->unique(), 'insulation projects Kenya', 'refractory installation portfolio']"
+    title="Projects | Dawistet Industrial Installation Portfolio — Kenya"
+    description="Recent Dawistet Industrial projects in Kenya — pizza ovens, industrial cladding, cyclones, roof ventilation and refractory linings."
+    :keywords="['Dawistet projects', 'Dawistet Industrial portfolio', ...$projects->map(fn ($p) => $p->title.' Kenya')->unique(), 'insulation projects Kenya', 'refractory installation portfolio']"
     :image="$projects->first()?->image_url"
     :schema="[\App\Support\Seo::breadcrumbs(['Home' => route('home'), 'Projects' => route('projects')])]">
 
-    <h1 class="sr-only">Projects</h1>
+    <h1 class="sr-only">Dawistet Industrial projects — installation portfolio in Kenya</h1>
 
     <section class="pt-24 sm:pt-28 pb-14 sm:pb-20">
         <div class="max-w-7xl mx-auto px-4 sm:px-6">
@@ -21,7 +21,7 @@
                     <figure class="keep-dark reveal zoom group relative overflow-hidden bg-ink-800 img-fallback {{ $span }}" @if ($loop->index % 3) data-delay="{{ $loop->index % 3 }}" @endif>
                         <span @class(['absolute inset-0 grid place-items-center font-display font-extrabold uppercase text-white/10', $large ? 'text-6xl' : 'text-5xl']) aria-hidden="true">{{ $project->tag }}</span>
                         @if ($project->image_url)
-                            <img src="{{ $project->image_url }}" alt="{{ $project->alt ?: $project->title }}" class="relative img-cover" loading="lazy" />
+                            <img src="{{ $project->image_url }}" alt="{{ $project->alt ?: $project->title }}" class="relative img-cover" loading="lazy" decoding="async" />
                         @endif
                         <div class="absolute inset-0 bg-linear-to-t from-ink-950 via-transparent to-transparent"></div>
                         <figcaption @class(['absolute bottom-0 inset-x-0', $large ? 'p-7' : 'p-6'])>

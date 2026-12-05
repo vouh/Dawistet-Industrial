@@ -1,7 +1,7 @@
 <x-layouts.site
-    title="Services | Industrial Installation — Dawistet"
-    description="Boiler installation, industrial cladding, cyclones, incinerators, pizza ovens, fireplaces and roofing installed by Dawistet across Kenya."
-    :keywords="[...$services->map(fn ($s) => $s->title.' Kenya'), 'insulation installation Kenya', 'refractory lining contractors', 'industrial installation services Nairobi']"
+    title="Services | Dawistet Industrial Installation — Kenya"
+    description="Dawistet Industrial installation services across Kenya: boiler installation, industrial cladding, cyclones, incinerators, pizza ovens, fireplaces and roofing."
+    :keywords="['Dawistet services', 'Dawistet Industrial installation', ...$services->map(fn ($s) => $s->title.' Kenya'), 'insulation installation Kenya', 'refractory lining contractors', 'industrial installation services Nairobi']"
     image="images/industrial-cladding.webp"
     :schema="[\App\Support\Seo::services($services), \App\Support\Seo::breadcrumbs(['Home' => route('home'), 'Services' => route('services')])]">
 
@@ -17,7 +17,7 @@
                                 <img src="{{ $service->image_url }}"
                                      alt="{{ $service->alt ?: $service->title }}"
                                      class="absolute inset-0 img-cover transition duration-700 group-hover:scale-[1.04]"
-                                     loading="lazy" />
+                                     loading="lazy" decoding="async" />
                             @else
                                 <span class="absolute inset-0 grid place-items-center font-display font-extrabold uppercase text-2xl text-white/10 px-6 text-center">{{ $service->title }}</span>
                             @endif

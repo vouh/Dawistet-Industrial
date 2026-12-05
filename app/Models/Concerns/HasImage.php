@@ -20,11 +20,38 @@ trait HasImage
 
     protected function imageUrl(): Attribute
     {
-        return Attribute::get(fn () => match (true) {
-            ! $this->image => null,
-            Str::startsWith($this->image, 'images/') => asset($this->image),
-            $this->hasStoredImage() => Storage::disk('public')->url($this->image),
-            default => $this->image,
+        return Attribute::get(function () {
+            if (! $this->image) {
+                return null;
+            }
+
+            if (Str::startsWith($this->image, 'images/')) {
+                return asset($this->publicImagePath($this->image));
+            }
+
+            if ($this->hasStoredImage()) {
+                return Storage::disk('public')->url($this->image);
+            }
+
+            return $this->image;
         });
+    }
+
+    /**
+     * Prefer a WebP sibling when an older JPEG/PNG path was stored (after image optimization).
+     */
+    private function publicImagePath(string $relative): string
+    {
+        $relative = ltrim(str_replace('\\', '/', $relative), '/');
+        if (is_file(public_path($relative))) {
+            return $relative;
+        }
+
+        $webp = (string) preg_replace('/\.(jpe?g|png)$/i', '.webp', $relative);
+        if ($webp !== $relative && is_file(public_path($webp))) {
+            return $webp;
+        }
+
+        return $relative;
     }
 }

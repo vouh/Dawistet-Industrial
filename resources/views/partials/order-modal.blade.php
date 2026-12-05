@@ -1,16 +1,18 @@
 {{-- Centred order form. Must sit inside an element with x-data="orderForm(...)". --}}
-<div x-show="product" x-cloak x-transition.opacity class="fixed inset-0 z-[60] bg-[rgba(7,9,12,.7)] backdrop-blur-sm" @click="close()"></div>
-<div x-show="product" x-cloak x-transition class="fixed inset-0 z-[61] grid place-items-center p-4 pointer-events-none">
-    <form method="POST" action="{{ route('orders.store') }}" role="dialog" aria-modal="true" aria-labelledby="order-title"
-          class="pointer-events-auto w-full max-w-xl max-h-[92vh] overflow-y-auto bg-ink-950 border border-white/10 shadow-2xl">
+{{-- No enter transition: Order must feel instant on the heavy products grid. --}}
+<div x-show="$store.order.product" x-cloak class="fixed inset-0 z-[60] bg-[rgba(7,9,12,.7)]" @click="close()"></div>
+<div x-show="$store.order.product" x-cloak class="fixed inset-0 z-[61] grid place-items-center p-4 pointer-events-none">
+    <form id="order-modal" method="POST" action="{{ route('orders.store') }}" role="dialog" aria-modal="true" aria-labelledby="order-title"
+          class="pointer-events-auto w-full max-w-xl max-h-[92vh] overflow-y-auto bg-ink-950 border border-white/10 shadow-2xl"
+          @click.stop>
         @csrf
         <div class="brand-bar h-1.5"></div>
         <div class="p-6 sm:p-8">
             <div class="flex items-start justify-between gap-4">
                 <div>
                     <p class="font-mono text-xs uppercase tracking-mega text-brand-400">Place an order</p>
-                    <h2 id="order-title" class="mt-2 font-display font-extrabold uppercase text-2xl sm:text-3xl leading-tight text-white" x-text="product?.name"></h2>
-                    <p class="mt-1 text-steel-400" x-show="product?.price_label" x-text="product?.price_label"></p>
+                    <h2 id="order-title" class="mt-2 font-display font-extrabold uppercase text-2xl sm:text-3xl leading-tight text-white" x-text="$store.order.product?.name"></h2>
+                    <p class="mt-1 text-steel-400" x-show="$store.order.product?.price_label" x-text="$store.order.product?.price_label"></p>
                 </div>
                 <button type="button" @click="close()" class="w-10 h-10 shrink-0 grid place-items-center border border-white/15 text-white hover:border-brand-500" aria-label="Close">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
@@ -21,7 +23,7 @@
                 <p class="mt-5 border border-red-400/40 bg-red-500/10 px-4 py-3 text-sm font-semibold text-red-400" role="alert">Please check the highlighted fields.</p>
             @endif
 
-            <input type="hidden" name="product_id" :value="product?.id" />
+            <input type="hidden" name="product_id" :value="$store.order.product?.id" />
             <div class="hidden" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off" /></div>
 
             <div class="mt-6 grid sm:grid-cols-2 gap-4">

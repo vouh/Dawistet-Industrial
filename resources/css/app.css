@@ -13,6 +13,8 @@
     html { scroll-behavior: smooth; }
     /* clip, not hidden: stops sideways scrolling on phones without breaking sticky elements. */
     html, body { overflow-x: clip; }
+    /* Lock scroll while the order dialog is open (avoids body.style thrash on big grids). */
+    html.order-open, html.order-open body { overflow: hidden; }
     body { background: var(--ink); color: #efe9e3; -webkit-font-smoothing: antialiased; }
     ::selection { background: var(--brand); color: #fff; }
 }

@@ -1,5 +1,19 @@
+# Dawistet Industrial — allow Google and other crawlers on the public site
 User-agent: *
+Allow: /
 Disallow: /admin
+Disallow: /admin/
+Disallow: /documentation
+Disallow: /documentation/
+Disallow: /docs/
 Disallow: /search/
+
+# Googlebot explicitly welcome on catalogue & marketing pages
+User-agent: Googlebot
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /documentation
+Disallow: /docs/
 
 Sitemap: https://dawistetindustrial.com/sitemap.xml

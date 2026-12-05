@@ -6,7 +6,7 @@
          class="{{ $cardClass ?? 'tm-card tm-panel' }} group flex flex-col bg-ink-900 border border-white/10 hover:border-brand-500 transition">
     <a href="{{ $product->url() }}" class="keep-dark relative block aspect-square overflow-hidden bg-white" tabindex="-1" aria-hidden="true">
         @if ($product->image_url)
-            <img src="{{ $product->image_url }}" alt="{{ $product->name }}" class="img-cover transition duration-500 group-hover:scale-105" loading="lazy" />
+            <img src="{{ $product->image_url }}" alt="{{ $product->name }}" class="img-cover transition duration-500 group-hover:scale-105" loading="lazy" decoding="async" />
         @else
             <span class="absolute inset-0 grid place-items-center font-display font-extrabold uppercase text-ink-950/10 text-center px-3 text-lg">{{ $product->name }}</span>
         @endif
@@ -21,14 +21,15 @@
             <a href="{{ $product->url() }}" class="hover:text-brand-400 transition">{{ $product->name }}</a>
         </h3>
         <div class="mt-auto pt-3 grid grid-cols-2 gap-1.5">
-            <button type="button" @click="open(@js($product->only(['id', 'name', 'price_label'])))"
-                    class="btn-primary py-2 font-semibold uppercase tracking-wide text-[10px] leading-none">Order</button>
+            <button type="button"
+                    @click="$store.order.open(@js(['id' => $product->id, 'name' => $product->name, 'price_label' => $product->price_label]))"
+                    class="btn-primary px-1.5 py-2 font-semibold text-[11px] sm:text-xs leading-tight">Order</button>
             <a href="{{ $product->url() }}"
-               class="inline-flex items-center justify-center border border-white/15 hover:border-brand-500 text-white py-2 font-semibold uppercase tracking-wide text-[10px] leading-none transition">Learn more</a>
+               class="inline-flex items-center justify-center border border-white/15 hover:border-brand-500 text-white px-1.5 py-2 font-semibold text-[11px] sm:text-xs leading-tight transition">Learn more</a>
             <a href="{{ route('contact', ['product' => $product->name]) }}#quote"
-               class="inline-flex items-center justify-center border border-white/15 hover:border-brand-500 text-white py-2 font-semibold uppercase tracking-wide text-[10px] leading-none transition">Quote</a>
+               class="inline-flex items-center justify-center border border-white/15 hover:border-brand-500 text-white px-1.5 py-2 font-semibold text-[11px] sm:text-xs leading-tight transition">Quote</a>
             <a href="{{ $wa }}" target="_blank" rel="noopener"
-               class="inline-flex items-center justify-center border border-[#25D366]/40 hover:border-[#25D366] text-white py-2 font-semibold uppercase tracking-wide text-[10px] leading-none transition">WhatsApp</a>
+               class="inline-flex items-center justify-center border border-[#25D366]/40 hover:border-[#25D366] text-white px-1.5 py-2 font-semibold text-[11px] sm:text-xs leading-tight transition">Share</a>
         </div>
     </div>
 </article>

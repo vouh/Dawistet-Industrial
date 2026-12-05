@@ -12,9 +12,9 @@
     $wa = 'https://wa.me/'.config('site.phone_intl');
 @endphp
 <x-layouts.site
-    title="Dawistet Industrial | Insulation, Refractory & Industrial Installation — Kenya"
-    description="Dawistet Technology Industrial Limited supplies thermal, refractory and acoustic insulation materials and installs boilers, cladding, cyclones, incinerators, ovens and roofing across Kenya."
-    keywords="insulation materials Kenya, rockwool Kenya, ceramic fibre blanket Kenya, fire bricks Nairobi, refractory castable Kenya, acoustic insulation Kenya, boiler insulation, industrial cladding Kenya, pizza oven builders Nairobi, incinerator construction Kenya"
+    title="Dawistet Industrial | Insulation, Refractory & Installation — Kenya"
+    description="Dawistet (Dawistet Technology Industrial Limited) supplies thermal, refractory and acoustic insulation materials and installs boilers, cladding, cyclones, incinerators, ovens and roofing across Kenya."
+    :keywords="['Dawistet', 'Dawistet Industrial', 'Dawistet Technology Industrial Limited', 'insulation materials Kenya', 'rockwool Kenya', 'ceramic fibre blanket Kenya', 'fire bricks Nairobi', 'refractory castable Kenya', 'acoustic insulation Kenya', 'boiler insulation Kenya', 'industrial cladding Kenya', 'pizza oven builders Nairobi', 'incinerator construction Kenya']"
     image="images/boiler-installation.webp">
 
     {{-- Clear fixed Dawistet header --}}
@@ -32,7 +32,7 @@
         @php
             $heroSlides = [
                 [
-                    'image' => asset('images/hero-siphon-boiler.jpg'),
+                    'image' => asset('images/hero-siphon-boiler.webp'),
                     'alt' => 'Industrial boiler with stainless cladding installed by Dawistet',
                     'title' => [
                         ['text' => 'Quality solution,', 'style' => ''],
@@ -43,7 +43,7 @@
                     'cta' => 'services',
                 ],
                 [
-                    'image' => asset('images/hero-roof-insulation.jpg'),
+                    'image' => asset('images/hero-roof-insulation.webp'),
                     'alt' => 'Roof and building insulation being installed on site',
                     'title' => [
                         ['text' => 'Insulate once,', 'style' => ''],
@@ -54,7 +54,7 @@
                     'cta' => 'products',
                 ],
                 [
-                    'image' => asset('images/hero-pipe-cladding.jpg'),
+                    'image' => asset('images/hero-pipe-cladding.webp'),
                     'alt' => 'Finished metal cladding on insulated industrial pipework',
                     'title' => [
                         ['text' => 'Supply it.', 'style' => ''],
@@ -88,7 +88,8 @@
                      :class="slideClass({{ $loop->index }})">
                     <img src="{{ $slide['image'] }}" alt="{{ $slide['alt'] }}"
                          class="hero-slide-img absolute inset-0 img-cover opacity-80"
-                         @if (! $loop->first) loading="lazy" @endif />
+                         decoding="async"
+                         @if ($loop->first) fetchpriority="high" @else loading="lazy" @endif />
                 </div>
             @endforeach
             <div class="absolute inset-0 bg-linear-to-t from-ink-950/85 via-ink-950/35 to-ink-950/20 pointer-events-none z-[2]"></div>
@@ -213,7 +214,7 @@
                        class="cat-card tm-promo keep-dark group flex flex-col overflow-hidden text-white snap-start">
                         <div class="relative aspect-[5/4] overflow-hidden bg-ink-900 shrink-0">
                             @if ($category->image_url)
-                                <img src="{{ $category->image_url }}" alt="{{ $category->name }}" class="absolute inset-0 img-cover transition duration-500 group-hover:scale-105" loading="lazy" />
+                                <img src="{{ $category->image_url }}" alt="{{ $category->name }}" class="absolute inset-0 img-cover transition duration-500 group-hover:scale-105" loading="lazy" decoding="async" />
                             @else
                                 <span class="absolute inset-0 grid place-items-center font-display font-extrabold uppercase text-white/15 text-center px-3 text-lg">{{ $category->name }}</span>
                             @endif
@@ -251,7 +252,10 @@
                     <div class="min-w-0 flex-1">
                         @include('partials.product-filter')
                     </div>
-                    <a href="{{ route('products') }}" class="self-start font-bold uppercase tracking-wider text-xs text-brand-400 hover:text-brand-300 transition">Full catalogue →</a>
+                    <a href="{{ route('products') }}"
+                       class="self-start inline-flex items-center gap-2 btn-primary px-4 py-2.5 font-bold uppercase tracking-wider text-xs shrink-0">
+                        See all products <span aria-hidden="true">→</span>
+                    </a>
                 </div>
 
                 @include('partials.order-placed')
@@ -268,6 +272,13 @@
                         <p class="col-span-full border border-dashed border-white/15 p-12 text-center font-mono uppercase tracking-widest text-steel-400">No products published yet.</p>
                     @endforelse
                 </div>
+
+                <div class="mt-8 flex justify-center">
+                    <a href="{{ route('products') }}"
+                       class="inline-flex items-center gap-2 btn-primary px-6 py-3.5 font-bold uppercase tracking-wider text-sm">
+                        See all products <span aria-hidden="true">→</span>
+                    </a>
+                </div>
             </section>
 
             @include('partials.order-modal')
@@ -275,9 +286,12 @@
 
         {{-- Our services — same mosaic design, driven by published services --}}
         <section class="max-w-7xl mx-auto px-4 sm:px-6 pb-10 sm:pb-14">
-            <div class="flex items-end justify-between gap-4 mb-4">
+            <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-4">
                 <h2 class="font-display font-extrabold uppercase text-xl sm:text-2xl text-white leading-none">Our services</h2>
-                <a href="{{ route('services') }}" class="font-bold uppercase tracking-wider text-xs text-brand-400 hover:text-brand-300 transition">All services →</a>
+                <a href="{{ route('services') }}"
+                   class="self-start inline-flex items-center gap-2 btn-primary px-4 py-2.5 font-bold uppercase tracking-wider text-xs shrink-0">
+                    See all services <span aria-hidden="true">→</span>
+                </a>
             </div>
 
             @if ($featuredService)
@@ -285,7 +299,7 @@
                     <a href="{{ $featuredService->url() }}"
                        class="md:col-span-5 keep-dark relative min-h-[320px] sm:min-h-[420px] overflow-hidden bg-ink-900 group">
                         @if ($featuredService->image_url)
-                            <img src="{{ $featuredService->image_url }}" alt="{{ $featuredService->alt ?: $featuredService->title }}" class="absolute inset-0 img-cover opacity-60 group-hover:scale-105 transition duration-500" />
+                            <img src="{{ $featuredService->image_url }}" alt="{{ $featuredService->alt ?: $featuredService->title }}" class="absolute inset-0 img-cover opacity-60 group-hover:scale-105 transition duration-500" loading="lazy" decoding="async" />
                         @endif
                         <div class="absolute inset-0 bg-linear-to-t from-ink-950 via-ink-950/40 to-transparent"></div>
                         <div class="absolute inset-x-0 bottom-0 p-6 sm:p-8">
@@ -293,7 +307,7 @@
                             <p class="mt-2 text-white font-display font-extrabold uppercase text-xl sm:text-2xl">
                                 {{ $featuredService->summary ? \Illuminate\Support\Str::limit($featuredService->summary, 48) : 'Supply + install' }}
                             </p>
-                            <span class="mt-4 inline-flex btn-primary px-4 py-2 font-bold uppercase tracking-wider text-xs">View services</span>
+                            <span class="mt-4 inline-flex btn-primary px-4 py-2 font-bold uppercase tracking-wider text-xs">Learn more</span>
                         </div>
                     </a>
 
@@ -302,7 +316,7 @@
                             <a href="{{ $service->url() }}"
                                class="keep-dark relative min-h-[160px] overflow-hidden bg-ink-900 group">
                                 @if ($service->image_url)
-                                    <img src="{{ $service->image_url }}" alt="{{ $service->alt ?: $service->title }}" class="absolute inset-0 img-cover opacity-50 group-hover:scale-105 transition duration-500" />
+                                    <img src="{{ $service->image_url }}" alt="{{ $service->alt ?: $service->title }}" class="absolute inset-0 img-cover opacity-50 group-hover:scale-105 transition duration-500" loading="lazy" decoding="async" />
                                 @endif
                                 <div class="absolute inset-0 bg-ink-950/55"></div>
                                 <div class="relative h-full flex flex-col justify-end p-5">
@@ -326,6 +340,13 @@
                             </div>
                         </a>
                     </div>
+                </div>
+
+                <div class="mt-8 flex justify-center">
+                    <a href="{{ route('services') }}"
+                       class="inline-flex items-center gap-2 btn-primary px-6 py-3.5 font-bold uppercase tracking-wider text-sm">
+                        See all services <span aria-hidden="true">→</span>
+                    </a>
                 </div>
             @else
                 <p class="border border-dashed border-white/15 p-12 text-center font-mono uppercase tracking-widest text-steel-400">No services published yet.</p>

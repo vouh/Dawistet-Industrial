@@ -1,7 +1,7 @@
 <x-layouts.site
-    title="About | Dawistet Technology Industrial Limited"
-    description="One company for industrial insulation materials and installation in Kenya — Dawistet Technology Industrial Limited."
-    keywords="about Dawistet, Dawistet Technology Industrial Limited, insulation company Kenya, refractory company Nairobi, industrial installation contractors Kenya"
+    title="About Dawistet Industrial | Dawistet Technology Industrial Limited"
+    description="About Dawistet Industrial (Dawistet Technology Industrial Limited) — one company for industrial insulation materials and installation across Kenya."
+    :keywords="['about Dawistet', 'Dawistet', 'Dawistet Industrial', 'Dawistet Technology Industrial Limited', 'insulation company Kenya', 'refractory company Nairobi', 'industrial installation contractors Kenya']"
     :schema="[\App\Support\Seo::breadcrumbs(['Home' => route('home'), 'About' => route('about')])]">
 
     <h1 class="sr-only">About Dawistet</h1>
@@ -18,10 +18,10 @@
 
             <div class="grid lg:grid-cols-12 gap-4 lg:gap-5 items-stretch">
                 <figure class="reveal keep-dark relative lg:col-span-7 min-h-[300px] sm:min-h-[380px] lg:min-h-[520px] overflow-hidden bg-ink-900 group cut-corner">
-                    <img src="{{ asset('images/roof-ventilators.jpg') }}"
+                    <img src="{{ asset('images/roof-ventilators.webp') }}"
                          alt="Industrial roof turbine ventilators installed on corrugated metal roofing"
                          class="absolute inset-0 img-cover transition duration-700 group-hover:scale-[1.04]"
-                         loading="lazy" />
+                         loading="lazy" decoding="async" />
                     <div class="absolute inset-0 bg-linear-to-t from-ink-950/85 via-ink-950/15 to-transparent pointer-events-none"></div>
                     <div class="absolute inset-x-0 top-0 h-1.5 brand-bar z-10"></div>
                     <figcaption class="absolute inset-x-0 bottom-0 z-10 p-5 sm:p-7">

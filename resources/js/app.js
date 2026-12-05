@@ -193,24 +193,43 @@ Alpine.data('productFilter', (categories, labels = {}) => ({
     },
 }));
 
-// Products page "Order" button: a centred order form for the chosen product.
-// `reopen` brings the form back (with errors) after a failed submit.
-Alpine.data('orderForm', (reopen = null) => ({
+// Shared order modal state — store keeps open() instant even on heavy product grids
+// (nested Alpine scopes + body overflow reflows were making Order feel slow).
+Alpine.store('order', {
     product: null,
     lastFocus: null,
-    init() {
-        if (reopen) this.open(reopen);
-        this.$watch('product', p => (document.body.style.overflow = p ? 'hidden' : ''));
-    },
     open(product) {
+        if (! product) return;
         this.lastFocus = document.activeElement;
         this.product = product;
-        this.$nextTick(() => this.$refs.first?.focus());
+        document.documentElement.classList.add('order-open');
+        // Focus after paint so the dialog appears immediately.
+        requestAnimationFrame(() => {
+            document.querySelector('#order-modal [name="quantity"]')?.focus();
+        });
     },
     close() {
-        if (!this.product) return;
+        if (! this.product) return;
         this.product = null;
-        this.lastFocus?.focus();
+        document.documentElement.classList.remove('order-open');
+        this.lastFocus?.focus?.();
+        this.lastFocus = null;
+    },
+});
+
+// Thin wrapper so existing x-data="orderForm(...)" + Escape / reopen keep working.
+Alpine.data('orderForm', (reopen = null) => ({
+    get product() {
+        return Alpine.store('order').product;
+    },
+    init() {
+        if (reopen) Alpine.store('order').open(reopen);
+    },
+    open(product) {
+        Alpine.store('order').open(product);
+    },
+    close() {
+        Alpine.store('order').close();
     },
 }));
 

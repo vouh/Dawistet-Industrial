@@ -3,8 +3,8 @@
     $orderable = $product->only(['id', 'name', 'price_label']);
 @endphp
 <x-layouts.site
-    :title="$product->name.' | '.$product->category?->name.' — Dawistet'"
-    :description="Str::limit($product->description, 155)"
+    :title="$product->name.' | '.$product->category?->name.' — Dawistet Industrial Kenya'"
+    :description="Str::limit(($product->description ?: $product->name).' Available from Dawistet Industrial in Kenya. Enquire for price and delivery.', 155)"
     :keywords="\App\Support\Seo::productKeywords($product)"
     :image="$product->image_url"
     type="product"
@@ -30,7 +30,7 @@
                     <div class="keep-dark relative aspect-square sm:aspect-[4/3] overflow-hidden bg-white border border-white/10">
                         <span class="absolute inset-0 grid place-items-center font-display font-extrabold uppercase text-[2rem] min-[380px]:text-4xl sm:text-6xl text-ink-950/10 text-center px-6 leading-none" aria-hidden="true">{{ $product->name }}</span>
                         @if ($product->image_url)
-                            <img src="{{ $product->image_url }}" alt="{{ $product->name }} — {{ $product->category?->name }} in Kenya" class="relative img-cover" />
+                            <img src="{{ $product->image_url }}" alt="{{ $product->name }} — {{ $product->category?->name }} in Kenya" class="relative img-cover" fetchpriority="high" decoding="async" />
                         @endif
                         @if ($product->is_hot)
                             <span class="absolute top-3 left-3 bg-red-600 text-white px-2.5 py-1 font-bold uppercase text-[10px] tracking-wider">Hot</span>
@@ -51,7 +51,7 @@
                     <p class="mt-4 text-steel-300 leading-relaxed">{{ $product->description }}</p>
 
                     <div class="mt-6 grid sm:grid-cols-2 gap-2">
-                        <button type="button" @click="open(@js($orderable))"
+                        <button type="button" @click="$store.order.open(@js($orderable))"
                                 class="btn-primary inline-flex items-center justify-center gap-2 px-5 py-3.5 font-bold uppercase tracking-wider text-sm cut-corner-sm">Order <span aria-hidden="true">→</span></button>
                         <a href="{{ route('contact', ['product' => $product->name]) }}#quote"
                            class="inline-flex items-center justify-center gap-2 border border-white/25 hover:border-brand-500 text-white px-5 py-3.5 font-bold uppercase tracking-wider text-sm transition">Request quote</a>
