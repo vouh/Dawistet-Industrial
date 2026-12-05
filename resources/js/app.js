@@ -233,8 +233,72 @@ Alpine.data('orderForm', (reopen = null) => ({
     },
 }));
 
+// PWA install card (bottom-right). Captures beforeinstallprompt; dismiss snoozes for a few hours.
+const PWA_DISMISS_KEY = 'dawistet-pwa-dismiss-until';
+const PWA_INSTALLED_KEY = 'dawistet-pwa-installed';
+const PWA_SNOOZE_MS = 6 * 60 * 60 * 1000; // 6 hours
+
+Alpine.data('pwaInstall', () => ({
+    open: false,
+    deferred: null,
+    init() {
+        if (this.alreadyInstalled()) return;
+
+        window.addEventListener('beforeinstallprompt', (event) => {
+            event.preventDefault();
+            this.deferred = event;
+            if (! this.snoozed()) {
+                // Let the page settle before showing the card.
+                setTimeout(() => { if (this.deferred && ! this.alreadyInstalled() && ! this.snoozed()) this.open = true; }, 1800);
+            }
+        });
+
+        window.addEventListener('appinstalled', () => {
+            localStorage.setItem(PWA_INSTALLED_KEY, '1');
+            this.deferred = null;
+            this.open = false;
+        });
+    },
+    alreadyInstalled() {
+        if (localStorage.getItem(PWA_INSTALLED_KEY) === '1') return true;
+        if (window.matchMedia('(display-mode: standalone)').matches) return true;
+        if (navigator.standalone === true) return true;
+        return false;
+    },
+    snoozed() {
+        const until = Number(localStorage.getItem(PWA_DISMISS_KEY) || 0);
+        return until > Date.now();
+    },
+    dismiss() {
+        localStorage.setItem(PWA_DISMISS_KEY, String(Date.now() + PWA_SNOOZE_MS));
+        this.open = false;
+    },
+    async install() {
+        if (! this.deferred) {
+            this.dismiss();
+            return;
+        }
+        this.open = false;
+        this.deferred.prompt();
+        const { outcome } = await this.deferred.userChoice;
+        this.deferred = null;
+        if (outcome === 'accepted') {
+            localStorage.setItem(PWA_INSTALLED_KEY, '1');
+            localStorage.removeItem(PWA_DISMISS_KEY);
+        } else {
+            localStorage.setItem(PWA_DISMISS_KEY, String(Date.now() + PWA_SNOOZE_MS));
+        }
+    },
+}));
+
 registerErrorModal(Alpine);
 Alpine.start();
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+    });
+}
 
 function initReveal() {
     const els = document.querySelectorAll('.reveal');
