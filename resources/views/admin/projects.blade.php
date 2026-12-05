@@ -56,14 +56,14 @@
 
         {{-- Table: in the order shown in the Projects gallery --}}
         <div class="mt-4 panel overflow-hidden">
-            <div class="hidden md:grid grid-cols-[40px_minmax(0,1fr)_110px_96px_130px_110px] gap-4 px-5 py-3 border-b line font-mono text-xs uppercase tracking-[0.2em] muted panel-2">
+            <div class="hidden md:grid grid-cols-[40px_minmax(0,1fr)_110px_96px_130px_128px] gap-4 px-5 py-3 border-b line font-mono text-xs uppercase tracking-[0.2em] muted panel-2">
                 <label class="inline-flex items-center justify-center" title="Select all">
                     <input type="checkbox" class="w-4 h-4 accent-[#cc4a0b]" :checked="allSelected" @change="toggleAll()" aria-label="Select all projects" />
                 </label>
-                <span>Project</span><span>Tile size</span><span>Order</span><span>Status</span><span class="text-right">Actions</span>
+                <span>Project</span><span>Card size</span><span>Order</span><span>Status</span><span class="text-right">Actions</span>
             </div>
             @forelse ($projects as $project)
-                <div class="row grid grid-cols-1 md:grid-cols-[40px_minmax(0,1fr)_110px_96px_130px_110px] gap-x-4 gap-y-3 md:items-center px-4 sm:px-5 py-4 border-b line"
+                <div class="row grid grid-cols-1 md:grid-cols-[40px_minmax(0,1fr)_110px_96px_130px_128px] gap-x-4 gap-y-3 md:items-center px-4 sm:px-5 py-4 border-b line"
                      :class="selected.includes({{ $project->id }}) && 'panel-2'">
                     <label class="hidden md:inline-flex items-center justify-center">
                         <input type="checkbox" class="w-4 h-4 accent-[#cc4a0b]" value="{{ $project->id }}" x-model.number="selected" aria-label="Select {{ $project->title }}" />
@@ -98,6 +98,11 @@
                         </form>
                         @include('admin.partials.move-buttons', ['route' => route('admin.projects.move', $project), 'name' => $project->title,
                             'first' => ! $filtered && $loop->first, 'last' => ! $filtered && $loop->last, 'class' => 'flex md:hidden mr-auto'])
+                        @if ($project->isPublished())
+                            <a href="{{ $project->url() }}" target="_blank" rel="noopener" class="icon-btn w-11! h-11! md:w-9! md:h-9!" aria-label="View {{ $project->title }} on the site" title="View on site">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>
+                            </a>
+                        @endif
                         <button type="button" class="icon-btn w-11! h-11! md:w-9! md:h-9!" @click="open(@js($rows[$project->id]))" aria-label="Edit {{ $project->title }}" title="Edit">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>
                         </button>
@@ -164,19 +169,20 @@
                 <label class="block">
                     <span class="a-label">Caption</span>
                     <input name="text" x-model="form.text" class="a-field" maxlength="255" placeholder="Optional one-line description" />
+                    <span class="block mt-1 text-xs muted">Shown on the public Projects list and on the project’s own page.</span>
                     @error('text', 'project') <p class="a-error">{{ $message }}</p> @enderror
                 </label>
 
                 <div class="grid grid-cols-2 gap-4">
                     <label class="block">
-                        <span class="a-label">Tile size (optional)</span>
+                        <span class="a-label">Card size (optional)</span>
                         <select name="size" x-model="form.size" class="a-field">
                             <option value="">Automatic</option>
                             @foreach ($sizes as $value => $label)
                                 <option value="{{ $value }}">{{ $label }}</option>
                             @endforeach
                         </select>
-                        <span class="block mt-1 text-xs muted">How big the photo is in the gallery. Leave on Automatic to fit the layout.</span>
+                        <span class="block mt-1 text-xs muted">Wide and Feature cards span two columns with the text beside the photo. Leave on Automatic to fit the layout.</span>
                         @error('size', 'project') <p class="a-error">{{ $message }}</p> @enderror
                     </label>
                     <label class="block">

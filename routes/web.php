@@ -5,6 +5,7 @@ use App\Http\Controllers\DocumentationController;
 use App\Http\Controllers\EnquiryController;
 use App\Http\Controllers\OrderRequestController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\SiteSearchController;
@@ -18,7 +19,8 @@ Route::get('/products/{product}/{slug?}', [ProductController::class, 'show'])->w
 Route::post('/orders', [OrderRequestController::class, 'store'])->middleware('throttle:5,1')->name('orders.store');
 Route::get('/services', [ServiceController::class, 'index'])->name('services');
 Route::get('/services/{service}', [ServiceController::class, 'show'])->name('services.show');
-Route::view('/projects', 'pages.projects')->name('projects');
+Route::get('/projects', [ProjectController::class, 'index'])->name('projects');
+Route::get('/projects/{project}', [ProjectController::class, 'show'])->name('projects.show');
 Route::view('/terms', 'pages.terms')->name('terms');
 Route::view('/privacy', 'pages.privacy')->name('privacy');
 Route::get('/contact', [EnquiryController::class, 'create'])->name('contact');

@@ -11,7 +11,7 @@ Services power the public Services page and the home “Our services” mosaic.
 
 ## Projects
 
-Projects are the portfolio gallery on the public Projects page.
+Projects are the portfolio cards on the public Projects page. Each published project also gets its own page (/projects/your-project-title) with Enquire and WhatsApp buttons.
 
 1. Open **Projects**.
 2. Add title, optional size/meta, description, and image.

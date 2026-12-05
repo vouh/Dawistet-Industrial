@@ -48,14 +48,18 @@ class ProjectController extends Controller
     {
         [$project] = Project::createAtTop($this->validated($request));
 
-        return back()->with('status', "“{$project->title}” added".($project->isPublished() ? ' and live' : ' as draft'));
+        return back()->with('status', $project->isPublished()
+            ? "“{$project->title}” added and live on Projects"
+            : "“{$project->title}” added as draft");
     }
 
     public function update(Request $request, Project $project): RedirectResponse
     {
         $project->update($this->validated($request, $project));
 
-        return back()->with('status', "“{$project->title}” updated");
+        return back()->with('status', $project->isPublished()
+            ? "“{$project->title}” updated — live on Projects"
+            : "“{$project->title}” updated");
     }
 
     public function toggle(Project $project): RedirectResponse

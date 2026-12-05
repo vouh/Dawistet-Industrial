@@ -24,7 +24,11 @@ class AdminServicesProjectsTest extends TestCase
         $this->get('/services')->assertOk()->assertSee('id="boilers"', false)->assertSee(asset('images/18.webp'));
         // Bullet points moved to each service's own page.
         $this->get('/services/boilers')->assertOk()->assertSee('Firebox refractory lining');
-        $this->get('/projects')->assertOk()->assertSee('Incinerator Refractory Lining')->assertSee('md:col-span-4 md:row-span-2');
+        $this->get('/projects')->assertOk()->assertSee('Incinerator Refractory Lining')->assertSee('project-card')
+            ->assertSee(route('projects.show', 'incinerator-refractory-lining'));
+        $this->get('/projects/incinerator-refractory-lining')->assertOk()
+            ->assertSee('More projects')->assertSee('Enquire')->assertSee('WhatsApp')
+            ->assertSee('About this project');
         // Only services with a summary are listed on the home page.
         $this->get('/')->assertOk()->assertSee('Boiler Installation')->assertDontSee('Insulation &amp; Refractory Lining', false);
     }
@@ -91,26 +95,29 @@ class AdminServicesProjectsTest extends TestCase
         $this->post('/admin/projects', ['title' => 'Bakery Oven', 'tag' => 'Ovens', 'size' => '', 'status' => 'published'])
             ->assertRedirect()->assertSessionHasNoErrors();
         $project = Project::latest('id')->first();
+        $this->assertSame('bakery-oven', $project->slug);
         $this->assertNull($project->size);
         $this->assertSame('large', $project->sizeAt(7)); // 8th tile starts the pattern again
         $this->assertSame($project->id, Project::ordered()->first()->id); // newest first
         $this->get('/projects')->assertSeeInOrder(['Bakery Oven', 'Fireplaces &amp; Pizza Ovens'], false);
+        $this->get('/projects/bakery-oven')->assertOk()->assertSee('Bakery Oven')->assertSee('Ovens');
 
-        $this->patch("/admin/projects/{$project->id}/move", ['direction' => 'down'])->assertRedirect();
+        $this->patch("/admin/projects/{$project->slug}/move", ['direction' => 'down'])->assertRedirect();
         $this->assertSame(['Fireplaces & Pizza Ovens', 'Bakery Oven', 'Roofing Insulation'],
             Project::ordered()->limit(3)->pluck('title')->all());
 
         // Moving the first record up is a no-op.
         $first = Project::ordered()->first();
-        $this->patch("/admin/projects/{$first->id}/move", ['direction' => 'up'])->assertRedirect();
+        $this->patch("/admin/projects/{$first->slug}/move", ['direction' => 'up'])->assertRedirect();
         $this->assertSame($first->id, Project::ordered()->first()->id);
 
-        $this->put("/admin/projects/{$project->id}", ['title' => 'Bakery Oven', 'tag' => 'Ovens', 'size' => 'large', 'status' => 'draft'])
+        $this->put("/admin/projects/{$project->slug}", ['title' => 'Bakery Oven', 'tag' => 'Ovens', 'size' => 'large', 'status' => 'draft'])
             ->assertSessionHasNoErrors();
         $this->assertSame('large', $project->fresh()->size);
         $this->get('/projects')->assertDontSee('Bakery Oven');
+        $this->get('/projects/bakery-oven')->assertNotFound(); // drafts have no public page
 
-        $this->delete("/admin/projects/{$project->id}")->assertRedirect();
+        $this->delete("/admin/projects/{$project->slug}")->assertRedirect();
         $this->assertSame(7, Project::count());
     }
 

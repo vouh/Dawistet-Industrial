@@ -1,4 +1,3 @@
-@php($projects = \App\Models\Project::published()->ordered()->get())
 <x-layouts.site
     title="Projects | Dawistet Industrial Installation Portfolio — Kenya"
     description="Recent Dawistet Industrial projects in Kenya — pizza ovens, industrial cladding, cyclones, roof ventilation and refractory linings."
@@ -12,27 +11,65 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6">
             <p class="max-w-2xl text-steel-300">A selection of installations completed by our crews — from refractory-built pizza ovens to cladding and roof ventilation on working plant.</p>
 
-            <div class="mt-10 grid md:grid-cols-6 md:grid-flow-dense gap-3 sm:gap-4 auto-rows-[240px] sm:auto-rows-[280px]">
-                {{-- Sizes come from the admin or, when left on automatic, from a pattern; grid-flow-dense fills any gaps. --}}
-                @foreach ($projects as $project)
-                    @php($size = $project->sizeAt($loop->index))
-                    @php($large = $size === 'large')
-                    @php($span = ['large' => 'md:col-span-4 md:row-span-2', 'wide' => 'md:col-span-4', 'half' => 'md:col-span-3'][$size] ?? 'md:col-span-2')
-                    <figure class="keep-dark reveal zoom group relative overflow-hidden bg-ink-800 img-fallback {{ $span }}" @if ($loop->index % 3) data-delay="{{ $loop->index % 3 }}" @endif>
-                        <span @class(['absolute inset-0 grid place-items-center font-display font-extrabold uppercase text-white/10', $large ? 'text-6xl' : 'text-5xl']) aria-hidden="true">{{ $project->tag }}</span>
-                        @if ($project->image_url)
-                            <img src="{{ $project->image_url }}" alt="{{ $project->alt ?: $project->title }}" class="relative img-cover" loading="lazy" decoding="async" />
-                        @endif
-                        <div class="absolute inset-0 bg-linear-to-t from-ink-950 via-transparent to-transparent"></div>
-                        <figcaption @class(['absolute bottom-0 inset-x-0', $large ? 'p-7' : 'p-6'])>
-                            <span class="font-mono text-xs uppercase tracking-widest text-brand-300">{{ $project->tag }}</span>
-                            <h2 @class(['font-display font-extrabold uppercase text-white mt-1', $large ? 'text-4xl' : 'text-3xl'])>{{ $project->title }}</h2>
-                            @if ($project->text)
-                                <p class="text-steel-300 mt-1">{{ $project->text }}</p>
+            {{-- Portfolio cards (different from Services): photo strip + dossier panel with index number. Wide/Feature span two columns. --}}
+            <div class="mt-10 grid sm:grid-cols-2 lg:grid-cols-3 lg:grid-flow-dense gap-5 sm:gap-6">
+                @forelse ($projects as $project)
+                    @php($wide = in_array($project->sizeAt($loop->index), ['large', 'wide'], true))
+                    @php($number = str_pad($loop->iteration, 2, '0', STR_PAD_LEFT))
+                    <article @class([
+                        'project-card keep-dark reveal group relative flex flex-col overflow-hidden bg-ink-950 border border-white/10 hover:border-brand-500 transition',
+                        'sm:col-span-2 lg:flex-row' => $wide,
+                    ]) @if ($loop->index % 3) data-delay="{{ $loop->index % 3 }}" @endif>
+                        <a href="{{ $project->url() }}" tabindex="-1" aria-hidden="true" @class([
+                            'relative block overflow-hidden bg-ink-800 img-fallback shrink-0',
+                            $wide ? 'aspect-[16/10] sm:aspect-[21/9] lg:aspect-auto lg:w-[55%] lg:min-h-[300px]' : 'aspect-[4/3]',
+                        ])>
+                            @if ($project->image_url)
+                                <img src="{{ $project->image_url }}" alt="{{ $project->alt ?: $project->title }}" class="absolute inset-0 img-cover transition duration-700 group-hover:scale-[1.04]" loading="lazy" decoding="async" />
+                            @else
+                                <span class="absolute inset-0 grid place-items-center font-display font-extrabold uppercase text-2xl text-white/10 px-6 text-center">{{ $project->title }}</span>
                             @endif
-                        </figcaption>
-                    </figure>
-                @endforeach
+                            <span class="absolute inset-y-0 left-0 w-1 brand-bar opacity-0 group-hover:opacity-100 transition" aria-hidden="true"></span>
+                        </a>
+
+                        <div @class([
+                            'relative flex flex-1 flex-col border-t border-white/10 bg-ink-900',
+                            $wide ? 'p-6 sm:p-8 lg:border-t-0 lg:border-l border-white/10' : 'p-5 sm:p-6',
+                        ])>
+                            <span class="pointer-events-none absolute right-3 top-2 font-display font-extrabold text-6xl sm:text-7xl leading-none text-white/[0.04] select-none" aria-hidden="true">{{ $number }}</span>
+
+                            <p class="relative flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.22em] text-brand-300">
+                                <span class="h-px w-6 bg-gold-400 shrink-0" aria-hidden="true"></span>
+                                <span class="min-w-0 truncate">{{ $project->tag }}</span>
+                                <span class="ml-auto shrink-0 text-steel-400 tracking-widest">№ {{ $number }}</span>
+                            </p>
+
+                            <h2 @class([
+                                'relative mt-3 font-display font-extrabold uppercase text-white leading-[1.05]',
+                                $wide ? 'text-2xl sm:text-3xl lg:text-4xl' : 'text-xl sm:text-2xl',
+                            ])>
+                                <a href="{{ $project->url() }}" class="hover:text-brand-300 transition">{{ $project->title }}</a>
+                            </h2>
+
+                            @if ($project->text)
+                                <p class="relative mt-3 text-sm text-steel-300 leading-relaxed line-clamp-3">{{ $project->text }}</p>
+                            @endif
+
+                            <div class="relative mt-auto pt-6 flex flex-wrap gap-2">
+                                <a href="{{ $project->url() }}"
+                                   class="inline-flex items-center gap-2 border border-white/20 hover:border-brand-500 text-white px-4 py-2.5 font-bold uppercase tracking-wider text-xs transition">
+                                    Learn more <span aria-hidden="true">→</span>
+                                </a>
+                                <a href="{{ route('contact', ['product' => $project->title]) }}#quote"
+                                   class="inline-flex items-center gap-2 btn-primary px-4 py-2.5 font-bold uppercase tracking-wider text-xs">
+                                    Enquire
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                @empty
+                    <p class="sm:col-span-2 lg:col-span-3 border border-dashed border-white/15 p-12 text-center font-mono uppercase tracking-widest text-steel-400">No projects published yet.</p>
+                @endforelse
             </div>
         </div>
     </section>

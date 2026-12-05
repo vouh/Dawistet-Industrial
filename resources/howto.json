@@ -48,7 +48,7 @@
       "group": "How to",
       "summary": "Public services mosaic and project portfolio",
       "icon": "wrench",
-      "html": "<h2>Services</h2><p>Services power the public Services page and the home “Our services” mosaic.</p><ol><li>Open <strong>Services</strong>.</li><li>Add title, summary, body copy, image, and slug-friendly details.</li><li>Publish or unpublish with the toggle.</li><li>Reorder with move controls — order affects how featured tiles appear on the home page.</li></ol><h2>Projects</h2><p>Projects are the portfolio gallery on the public Projects page.</p><ol><li>Open <strong>Projects</strong>.</li><li>Add title, optional size/meta, description, and image.</li><li>Publish when ready; reorder as needed.</li></ol><p>Keep photos clear and relevant — they are the main visual on the public site.</p>"
+      "html": "<h2>Services</h2><p>Services power the public Services page and the home “Our services” mosaic.</p><ol><li>Open <strong>Services</strong>.</li><li>Add title, summary, body copy, image, and slug-friendly details.</li><li>Publish or unpublish with the toggle.</li><li>Reorder with move controls — order affects how featured tiles appear on the home page.</li></ol><h2>Projects</h2><p>Projects are the portfolio cards on the public Projects page. Each published project also gets its own page (/projects/your-project-title) with Enquire and WhatsApp buttons.</p><ol><li>Open <strong>Projects</strong>.</li><li>Add title, optional size/meta, description, and image.</li><li>Publish when ready; reorder as needed.</li></ol><p>Keep photos clear and relevant — they are the main visual on the public site.</p>"
     },
     {
       "id": "settings",
