@@ -1,6 +1,6 @@
 <x-layouts.site
     title="Products | Dawistet Industrial — Insulation & Refractory Materials Kenya"
-    description="Shop Dawistet Industrial products in Kenya: rockwool, ceramic fibre, fire bricks, Maxheat castables, acoustic foam, Armaflex and more. Price on request or order online."
+    description="Shop Dawistet Industrial products in Kenya: rockwool, ceramic fibre, fire bricks, Maxheat castables, acoustic foam, Armaflex and more. Enquire for pricing or order online."
     :keywords="['Dawistet products', 'Dawistet Industrial catalogue', ...$categories->map(fn ($c) => $c->name.' Kenya'), ...$products->take(20)->map(fn ($p) => $p->name.' Kenya'), 'buy insulation Kenya', 'insulation materials price list Kenya']"
     :schema="[\App\Support\Seo::productList($products), \App\Support\Seo::breadcrumbs(['Home' => route('home'), 'Products' => route('products')])]">
 

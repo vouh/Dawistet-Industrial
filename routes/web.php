@@ -78,14 +78,17 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/products/import/guide', [Admin\ProductImportController::class, 'guide'])->name('products.import.guide');
         Route::post('/products/import', [Admin\ProductImportController::class, 'store'])->middleware('throttle:10,1')->name('products.import');
         Route::patch('/products/{product}/toggle', [Admin\ProductController::class, 'toggle'])->name('products.toggle');
+        Route::delete('/products', [Admin\ProductController::class, 'bulkDestroy'])->name('products.bulk-destroy');
         Route::resource('products', Admin\ProductController::class)->only(['index', 'store', 'update', 'destroy']);
 
         Route::patch('/services/{service}/toggle', [Admin\ServiceController::class, 'toggle'])->name('services.toggle');
         Route::patch('/services/{service}/move', [Admin\ServiceController::class, 'move'])->name('services.move');
+        Route::delete('/services', [Admin\ServiceController::class, 'bulkDestroy'])->name('services.bulk-destroy');
         Route::resource('services', Admin\ServiceController::class)->only(['index', 'store', 'update', 'destroy']);
 
         Route::patch('/projects/{project}/toggle', [Admin\ProjectController::class, 'toggle'])->name('projects.toggle');
         Route::patch('/projects/{project}/move', [Admin\ProjectController::class, 'move'])->name('projects.move');
+        Route::delete('/projects', [Admin\ProjectController::class, 'bulkDestroy'])->name('projects.bulk-destroy');
         Route::resource('projects', Admin\ProjectController::class)->only(['index', 'store', 'update', 'destroy']);
 
         Route::post('/enquiries/{enquiry}/reply', [Admin\EnquiryController::class, 'reply'])->middleware('throttle:20,1')->name('enquiries.reply');

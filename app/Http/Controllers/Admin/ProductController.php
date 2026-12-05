@@ -78,6 +78,21 @@ class ProductController extends Controller
         return back()->with('status', "“{$product->name}” deleted");
     }
 
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        $ids = $request->validate(['ids' => ['required', 'array'], 'ids.*' => ['integer']])['ids'];
+        $deleted = 0;
+
+        foreach (Product::whereKey($ids)->get() as $product) {
+            $this->deleteStoredImage($product);
+            $product->delete();
+            $deleted++;
+        }
+
+        return redirect()->route('admin.products.index')
+            ->with('status', $deleted === 1 ? '1 product deleted' : "{$deleted} products deleted");
+    }
+
     private function validated(Request $request, ?Product $product = null): array
     {
         $data = $request->validateWithBag('product', [

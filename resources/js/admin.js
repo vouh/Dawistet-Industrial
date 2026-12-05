@@ -42,14 +42,18 @@ Alpine.data('themeToggle', () => ({
 // Products, Services and Projects pages: add/edit drawer and delete confirmation.
 // `emptyForm` is an empty form; its true/false fields are checkboxes.
 // `reopen` carries the record and old input after a failed save, so the drawer comes back with the errors.
-Alpine.data('catalogPage', ({ storeUrl, blank: emptyForm, reopen, autoOpen = null, autoAdd = false }) => ({
+Alpine.data('catalogPage', ({ storeUrl, blank: emptyForm, reopen, autoOpen = null, autoAdd = false, ids = [], bulkDestroyUrl = null, itemLabel = 'item' }) => ({
     drawer: false,
     editing: null,       // record being edited, or null when adding
     form: { ...emptyForm, image_url: '' },
     preview: null,       // image shown in the dropzone
     removeImage: false,
     dragging: false,
-    confirm: null,       // record pending deletion
+    confirm: null,       // record pending deletion, or { bulk: true }
+    selected: [],
+    ids,
+    bulkDestroyUrl,
+    itemLabel,
     lastFocus: null,
 
     init() {
@@ -57,6 +61,21 @@ Alpine.data('catalogPage', ({ storeUrl, blank: emptyForm, reopen, autoOpen = nul
         if (reopen) this.open(reopen.record, reopen.old);
         else if (autoOpen) this.open(autoOpen);
         else if (autoAdd) this.open();
+    },
+
+    get allSelected() {
+        return this.ids.length > 0 && this.selected.length === this.ids.length;
+    },
+
+    toggleAll() {
+        this.selected = this.allSelected ? [] : [...this.ids];
+    },
+
+    askBulkDelete() {
+        if (! this.selected.length || ! this.bulkDestroyUrl) return;
+        this.lastFocus = document.activeElement;
+        this.confirm = { bulk: true };
+        this.$nextTick(() => this.$refs.confirmYes?.focus());
     },
 
     open(record = null, old = null) {

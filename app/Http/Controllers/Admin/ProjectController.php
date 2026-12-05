@@ -82,6 +82,21 @@ class ProjectController extends Controller
         return back()->with('status', "“{$project->title}” deleted");
     }
 
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        $ids = $request->validate(['ids' => ['required', 'array'], 'ids.*' => ['integer']])['ids'];
+        $deleted = 0;
+
+        foreach (Project::whereKey($ids)->get() as $project) {
+            $this->deleteStoredImage($project);
+            $project->delete();
+            $deleted++;
+        }
+
+        return redirect()->route('admin.projects.index')
+            ->with('status', $deleted === 1 ? '1 project deleted' : "{$deleted} projects deleted");
+    }
+
     private function validated(Request $request, ?Project $project = null): array
     {
         $data = $request->validateWithBag('project', [

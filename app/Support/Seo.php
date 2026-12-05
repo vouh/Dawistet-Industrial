@@ -62,7 +62,6 @@ class Seo
             $name,
             "{$name} Kenya",
             "{$name} Nairobi",
-            "{$name} price Kenya",
             "{$name} price in Kenya",
             "buy {$name} Kenya",
             "{$name} supplier Kenya",

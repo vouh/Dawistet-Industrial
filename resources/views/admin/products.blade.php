@@ -24,7 +24,8 @@
 <x-layouts.admin title="Products" section="Products">
     <div x-data="catalogPage(@js(['storeUrl' => route('admin.products.store'), 'reopen' => $reopen,
              'blank' => ['name' => '', 'category' => $filters['category'] ?? $categories->first()?->slug ?? '', 'spec' => '', 'description' => '', 'uses' => '', 'price' => '', 'status' => 'published', 'is_hot' => false],
-             'autoOpen' => $rows[request()->integer('edit')] ?? null, 'autoAdd' => request()->boolean('add')]))"
+             'autoOpen' => $rows[request()->integer('edit')] ?? null, 'autoAdd' => request()->boolean('add'),
+             'ids' => $products->pluck('id')->values(), 'bulkDestroyUrl' => route('admin.products.bulk-destroy'), 'itemLabel' => 'product']))"
          @keydown.escape.window="escape()">
 
         {{-- Row 1: compact stats + Add product in one strip --}}
@@ -137,15 +138,31 @@
             <noscript><button class="btn btn-ghost">Filter</button></noscript>
         </form>
 
+        <div x-show="selected.length" x-cloak x-transition class="mt-4 panel-2 px-5 py-3 flex items-center gap-3">
+            <p class="flex-1 font-semibold" x-text="selected.length === 1 ? '1 product selected' : `${selected.length} products selected`"></p>
+            <button type="button" class="btn btn-ghost" @click="selected = []">Clear</button>
+            <button type="button" class="btn btn-danger" @click="askBulkDelete()">Delete selected</button>
+        </div>
+
         {{-- Table --}}
         <div class="mt-4 panel overflow-hidden">
-            <div class="hidden md:grid grid-cols-[minmax(0,1fr)_170px_150px_130px_110px] gap-4 px-5 py-3 border-b line font-mono text-xs uppercase tracking-[0.2em] muted panel-2">
+            <div class="hidden md:grid grid-cols-[40px_minmax(0,1fr)_170px_150px_130px_110px] gap-4 px-5 py-3 border-b line font-mono text-xs uppercase tracking-[0.2em] muted panel-2">
+                <label class="inline-flex items-center justify-center" title="Select all">
+                    <input type="checkbox" class="w-4 h-4 accent-[#cc4a0b]" :checked="allSelected" @change="toggleAll()" aria-label="Select all products" />
+                </label>
                 <span>Product</span><span>Category</span><span>Price</span><span>Status</span><span class="text-right">Actions</span>
             </div>
             @forelse ($products as $product)
                 {{-- Phones: name gets the full width, status and actions sit on their own line below. --}}
-                <div class="row grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_170px_150px_130px_110px] gap-x-4 gap-y-3 md:items-center px-4 sm:px-5 py-4 border-b line">
+                <div class="row grid grid-cols-1 md:grid-cols-[40px_minmax(0,1fr)_170px_150px_130px_110px] gap-x-4 gap-y-3 md:items-center px-4 sm:px-5 py-4 border-b line"
+                     :class="selected.includes({{ $product->id }}) && 'panel-2'">
+                    <label class="hidden md:inline-flex items-center justify-center">
+                        <input type="checkbox" class="w-4 h-4 accent-[#cc4a0b]" value="{{ $product->id }}" x-model.number="selected" aria-label="Select {{ $product->name }}" />
+                    </label>
                     <div class="flex items-center gap-3 sm:gap-4 min-w-0">
+                        <label class="md:hidden shrink-0 inline-flex items-center">
+                            <input type="checkbox" class="w-4 h-4 accent-[#cc4a0b]" value="{{ $product->id }}" x-model.number="selected" aria-label="Select {{ $product->name }}" />
+                        </label>
                         <div class="w-12 h-12 sm:w-14 sm:h-14 shrink-0 overflow-hidden grid place-items-center font-display font-extrabold text-lg panel-2">
                             @if ($product->image_url)
                                 <img src="{{ $product->image_url }}" alt="" class="w-full h-full object-cover" loading="lazy" onerror="this.replaceWith(document.createTextNode(@js(mb_strtoupper(mb_substr($product->name, 0, 2)))))" />
@@ -283,14 +300,21 @@
             </div>
         </aside>
 
-        {{-- DELETE MODAL --}}
+        {{-- DELETE MODAL (single or bulk) --}}
         <div x-show="confirm" x-cloak x-transition.opacity class="overlay" @click="confirm = null"></div>
         <div x-show="confirm" x-cloak x-transition class="modal panel p-7" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
             <p class="font-mono text-xs uppercase tracking-[0.3em]" style="color:var(--danger)">Destructive action</p>
-            <h3 id="confirm-title" class="mt-2 font-display font-extrabold uppercase text-xl sm:text-3xl leading-none">Delete product?</h3>
-            <p class="mt-3 muted" x-text="confirm && `“${confirm.name}” will be removed from the catalogue and the public site.`"></p>
-            <form method="POST" :action="confirm?.destroy_url" class="mt-6 flex gap-3">
+            <h3 id="confirm-title" class="mt-2 font-display font-extrabold uppercase text-xl sm:text-3xl leading-none"
+                x-text="confirm?.bulk ? (selected.length === 1 ? 'Delete 1 product?' : `Delete ${selected.length} products?`) : 'Delete product?'"></h3>
+            <p class="mt-3 muted"
+               x-text="confirm?.bulk
+                    ? 'Selected products will be removed from the catalogue and the public site.'
+                    : (confirm && `“${confirm.name}” will be removed from the catalogue and the public site.`)"></p>
+            <form method="POST" :action="confirm?.bulk ? bulkDestroyUrl : confirm?.destroy_url" class="mt-6 flex gap-3">
                 @csrf @method('DELETE')
+                <template x-if="confirm?.bulk">
+                    <div><template x-for="id in selected" :key="id"><input type="hidden" name="ids[]" :value="id" /></template></div>
+                </template>
                 <button type="button" class="btn btn-ghost flex-1" @click="confirm = null">Cancel</button>
                 <button type="submit" class="btn btn-danger flex-1" x-ref="confirmYes">Delete</button>
             </form>

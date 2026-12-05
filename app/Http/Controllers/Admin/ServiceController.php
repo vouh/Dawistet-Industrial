@@ -82,6 +82,21 @@ class ServiceController extends Controller
         return back()->with('status', "“{$service->title}” deleted");
     }
 
+    public function bulkDestroy(Request $request): RedirectResponse
+    {
+        $ids = $request->validate(['ids' => ['required', 'array'], 'ids.*' => ['integer']])['ids'];
+        $deleted = 0;
+
+        foreach (Service::whereKey($ids)->get() as $service) {
+            $this->deleteStoredImage($service);
+            $service->delete();
+            $deleted++;
+        }
+
+        return redirect()->route('admin.services.index')
+            ->with('status', $deleted === 1 ? '1 service deleted' : "{$deleted} services deleted");
+    }
+
     private function validated(Request $request, ?Service $service = null): array
     {
         $data = $request->validateWithBag('service', [
