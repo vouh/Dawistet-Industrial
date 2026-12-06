@@ -9,6 +9,10 @@
     $featuredService = $homeServices->first();
     $sideServices = $homeServices->slice(1, 3)->values();
 
+    $recentProjects = \App\Models\Project::published()->latest()->limit(5)->get();
+    $featuredProject = $recentProjects->first();
+    $sideProjects = $recentProjects->slice(1)->values();
+
     $wa = 'https://wa.me/'.config('site.phone_intl');
 @endphp
 <x-layouts.site
@@ -352,5 +356,68 @@
                 <p class="border border-dashed border-white/15 p-12 text-center font-mono uppercase tracking-widest text-steel-400">No services published yet.</p>
             @endif
         </section>
+
+        {{-- Recent projects — newest uploads first; full portfolio on /projects --}}
+        @if ($featuredProject)
+            <section class="max-w-7xl mx-auto px-4 sm:px-6 pb-10 sm:pb-14">
+                <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-4">
+                    <div>
+                        <p class="font-mono text-[11px] uppercase tracking-[0.22em] text-brand-400">Latest work</p>
+                        <h2 class="mt-1 font-display font-extrabold uppercase text-xl sm:text-2xl text-white leading-none">Recent projects</h2>
+                    </div>
+                    <a href="{{ route('projects') }}"
+                       class="self-start inline-flex items-center gap-2 btn-primary px-4 py-2.5 font-bold uppercase tracking-wider text-xs shrink-0">
+                        See all projects <span aria-hidden="true">→</span>
+                    </a>
+                </div>
+
+                <div class="grid md:grid-cols-12 gap-3 sm:gap-4">
+                    <a href="{{ $featuredProject->url() }}"
+                       class="md:col-span-6 keep-dark relative min-h-[340px] sm:min-h-[440px] overflow-hidden bg-ink-900 group border border-white/10 hover:border-brand-500 transition">
+                        @if ($featuredProject->image_url)
+                            <img src="{{ $featuredProject->image_url }}" alt="{{ $featuredProject->alt ?: $featuredProject->title }}" class="absolute inset-0 img-cover group-hover:scale-105 transition duration-700" loading="lazy" decoding="async" />
+                        @endif
+                        <div class="absolute inset-0 bg-linear-to-t from-ink-950 via-ink-950/50 to-transparent"></div>
+                        <span class="absolute top-4 left-4 bg-brand-600 text-white font-mono text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 cut-corner-sm">New</span>
+                        <div class="absolute inset-x-0 bottom-0 p-6 sm:p-8">
+                            <p class="font-mono text-[11px] uppercase tracking-[0.22em] text-brand-300">{{ $featuredProject->tag }}</p>
+                            <p class="mt-2 font-display font-extrabold uppercase text-2xl sm:text-4xl text-white leading-[1.05]">{{ $featuredProject->title }}</p>
+                            @if ($featuredProject->text)
+                                <p class="mt-3 max-w-md text-sm text-steel-300 leading-relaxed line-clamp-2">{{ $featuredProject->text }}</p>
+                            @endif
+                            <span class="mt-5 inline-flex items-center gap-2 btn-primary px-4 py-2 font-bold uppercase tracking-wider text-xs">
+                                View project <span aria-hidden="true" class="transition group-hover:translate-x-1">→</span>
+                            </span>
+                        </div>
+                    </a>
+
+                    <div class="md:col-span-6 grid grid-cols-2 gap-3 sm:gap-4">
+                        @foreach ($sideProjects as $project)
+                            <a href="{{ $project->url() }}"
+                               class="keep-dark relative min-h-[170px] sm:min-h-[212px] overflow-hidden bg-ink-900 group border border-white/10 hover:border-brand-500 transition">
+                                @if ($project->image_url)
+                                    <img src="{{ $project->image_url }}" alt="{{ $project->alt ?: $project->title }}" class="absolute inset-0 img-cover group-hover:scale-105 transition duration-700" loading="lazy" decoding="async" />
+                                @endif
+                                <div class="absolute inset-0 bg-linear-to-t from-ink-950 via-ink-950/55 to-ink-950/10"></div>
+                                <div class="relative h-full flex flex-col justify-end p-4 sm:p-5">
+                                    <p class="font-mono text-[10px] uppercase tracking-[0.2em] text-brand-300 truncate">{{ $project->tag }}</p>
+                                    <p class="mt-1 font-display font-extrabold uppercase text-sm sm:text-lg text-white leading-tight line-clamp-2">{{ $project->title }}</p>
+                                    <span class="mt-2 inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-brand-400">
+                                        View <span aria-hidden="true" class="transition group-hover:translate-x-1">→</span>
+                                    </span>
+                                </div>
+                            </a>
+                        @endforeach
+                    </div>
+                </div>
+
+                <div class="mt-8 flex justify-center">
+                    <a href="{{ route('projects') }}"
+                       class="inline-flex items-center gap-2 btn-primary px-6 py-3.5 font-bold uppercase tracking-wider text-sm">
+                        See all projects <span aria-hidden="true">→</span>
+                    </a>
+                </div>
+            </section>
+        @endif
     </div>
 </x-layouts.site>
