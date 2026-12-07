@@ -109,4 +109,9 @@
         </div>
         </div>
     </section>
+
+    <x-cta title="Prefer to speak with someone now?">
+        <x-cta-button href="tel:+{{ config('site.phone_team_intl') }}" icon="☎">Talk to our team</x-cta-button>
+        <x-cta-button href="tel:+{{ config('site.phone_intl') }}" icon="☎" outline>{{ config('site.phone') }}</x-cta-button>
+    </x-cta>
 </x-layouts.site>

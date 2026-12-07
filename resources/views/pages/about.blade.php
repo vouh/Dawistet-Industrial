@@ -167,5 +167,6 @@
 
     <x-cta title="Work with one partner from start to finish.">
         <x-cta-button href="{{ route('contact') }}#quote">Request a Quote</x-cta-button>
+        <x-cta-button href="tel:+{{ config('site.phone_team_intl') }}" icon="☎" outline>Talk to our team</x-cta-button>
     </x-cta>
 </x-layouts.site>
