@@ -186,7 +186,7 @@
             </button>
         </section>
 
-        {{-- Category cards (DB images) — equal size, arrows when they overflow --}}
+        {{-- Category cards — continuous marquee. Arrows and a drag or swipe move it; it pauses while held. --}}
         <section id="shop" class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 sm:pt-10 scroll-mt-28"
                  x-data="categoryStrip()">
             <div class="flex items-center justify-between gap-4 mb-4">
@@ -194,56 +194,62 @@
                     Shop by category
                 </h2>
                 <div class="flex items-center gap-2">
-                    <button type="button" @click="prev()" :disabled="!canPrev"
-                            class="w-10 h-10 grid place-items-center border border-white/25 text-white transition enabled:hover:border-brand-500 enabled:hover:bg-brand-600 disabled:opacity-35 disabled:cursor-not-allowed"
+                    <button type="button" @click="prev()"
+                            class="w-10 h-10 grid place-items-center border border-white/25 text-white transition hover:border-brand-500 hover:bg-brand-600"
                             aria-label="Previous categories">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 19l-7-7 7-7"/></svg>
                     </button>
-                    <button type="button" @click="next()" :disabled="!canNext"
-                            class="w-10 h-10 grid place-items-center border border-white/25 text-white transition enabled:hover:border-brand-500 enabled:hover:bg-brand-600 disabled:opacity-35 disabled:cursor-not-allowed"
+                    <button type="button" @click="next()"
+                            class="w-10 h-10 grid place-items-center border border-white/25 text-white transition hover:border-brand-500 hover:bg-brand-600"
                             aria-label="Next categories">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
                     </button>
                 </div>
             </div>
 
-            <div x-ref="track"
-                 class="cat-strip flex gap-3 overflow-x-auto scroll-smooth snap-x snap-mandatory"
-                 tabindex="0"
-                 role="list"
-                 aria-label="Shop by category">
-                @foreach ($categories as $category)
-                    <a href="{{ route('products') }}#{{ $category->slug }}"
-                       role="listitem"
-                       class="cat-card tm-promo keep-dark group flex flex-col overflow-hidden text-white snap-start">
-                        <div class="relative aspect-[5/4] overflow-hidden bg-ink-900 shrink-0">
-                            @if ($category->image_url)
-                                <img src="{{ $category->image_url }}" alt="{{ $category->name }}" class="absolute inset-0 img-cover transition duration-500 group-hover:scale-105" loading="lazy" decoding="async" />
-                            @else
-                                <span class="absolute inset-0 grid place-items-center font-display font-extrabold uppercase text-white/15 text-center px-3 text-lg">{{ $category->name }}</span>
-                            @endif
+            <div x-ref="wrap" class="cat-marquee" role="region" aria-label="Shop by category"
+                 @pointerenter="enter($event)" @pointerleave="leave($event)"
+                 @pointerdown="down($event)" @pointermove="move($event)"
+                 @pointerup="up()" @pointercancel="up()" @dragstart.prevent>
+                <div x-ref="track" class="cat-marquee-track">
+                    @foreach ([false, true] as $copy)
+                        <div class="cat-marquee-set" @if ($copy) aria-hidden="true" @endif>
+                            @foreach ($categories as $category)
+                                <a href="{{ route('products') }}#{{ $category->slug }}"
+                                   @unless ($copy) role="listitem" @endunless
+                                   @if ($copy) tabindex="-1" @endif
+                                   class="cat-card tm-promo keep-dark group flex flex-col overflow-hidden text-white">
+                                    <div class="relative aspect-[5/4] overflow-hidden bg-ink-900 shrink-0">
+                                        @if ($category->image_url)
+                                            <img src="{{ $category->image_url }}" alt="{{ $copy ? '' : $category->name }}" class="absolute inset-0 img-cover transition duration-500 group-hover:scale-105" loading="lazy" decoding="async" />
+                                        @else
+                                            <span class="absolute inset-0 grid place-items-center font-display font-extrabold uppercase text-white/15 text-center px-3 text-lg">{{ $category->name }}</span>
+                                        @endif
+                                    </div>
+                                    <div class="p-3 sm:p-4 min-h-[4.75rem]">
+                                        <p class="font-display font-extrabold uppercase text-sm sm:text-base leading-tight text-white line-clamp-2 min-h-[2.5em]">{{ $category->name }}</p>
+                                        @if ($category->tagline)
+                                            <p class="mt-1 text-xs text-white/85 truncate">{{ $category->tagline }}</p>
+                                        @elseif ($category->products_count)
+                                            <p class="mt-1 text-xs text-white/85 truncate">{{ $category->products_count }} {{ Str::plural('product', $category->products_count) }}</p>
+                                        @endif
+                                    </div>
+                                </a>
+                            @endforeach
+                            <a href="{{ route('services') }}"
+                               @if ($copy) tabindex="-1" aria-hidden="true" @endif
+                               class="cat-card tm-promo keep-dark group flex flex-col overflow-hidden text-white">
+                                <div class="relative aspect-[5/4] overflow-hidden bg-ink-900 shrink-0">
+                                    <img src="{{ asset('images/industrial-cladding.webp') }}" alt="{{ $copy ? '' : 'Industrial cladding installation' }}" class="absolute inset-0 img-cover transition duration-500 group-hover:scale-105" loading="lazy" />
+                                </div>
+                                <div class="p-3 sm:p-4 min-h-[4.75rem]">
+                                    <p class="font-display font-extrabold uppercase text-sm sm:text-base leading-tight text-white line-clamp-2 min-h-[2.5em]">Installation</p>
+                                    <p class="mt-1 text-xs text-white/85 truncate">Crews across Kenya</p>
+                                </div>
+                            </a>
                         </div>
-                        <div class="p-3 sm:p-4 min-h-[4.75rem]">
-                            <p class="font-display font-extrabold uppercase text-sm sm:text-base leading-tight text-white line-clamp-2 min-h-[2.5em]">{{ $category->name }}</p>
-                            @if ($category->tagline)
-                                <p class="mt-1 text-xs text-white/85 truncate">{{ $category->tagline }}</p>
-                            @elseif ($category->products_count)
-                                <p class="mt-1 text-xs text-white/85 truncate">{{ $category->products_count }} {{ Str::plural('product', $category->products_count) }}</p>
-                            @endif
-                        </div>
-                    </a>
-                @endforeach
-                <a href="{{ route('services') }}"
-                   role="listitem"
-                   class="cat-card tm-promo keep-dark group flex flex-col overflow-hidden text-white snap-start">
-                    <div class="relative aspect-[5/4] overflow-hidden bg-ink-900 shrink-0">
-                        <img src="{{ asset('images/industrial-cladding.webp') }}" alt="Industrial cladding installation" class="absolute inset-0 img-cover transition duration-500 group-hover:scale-105" loading="lazy" />
-                    </div>
-                    <div class="p-3 sm:p-4 min-h-[4.75rem]">
-                        <p class="font-display font-extrabold uppercase text-sm sm:text-base leading-tight text-white line-clamp-2 min-h-[2.5em]">Installation</p>
-                        <p class="mt-1 text-xs text-white/85 truncate">Crews across Kenya</p>
-                    </div>
-                </a>
+                    @endforeach
+                </div>
             </div>
         </section>
 

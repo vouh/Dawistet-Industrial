@@ -145,27 +145,108 @@ Alpine.data('heroSlider', (count = 3, titles = []) => ({
     },
 }));
 
-// Home category strip: horizontal scroll with prev/next arrows when cards overflow.
+// Home category row: keeps sliding, and arrows or a drag/swipe move it from wherever it is.
 Alpine.data('categoryStrip', () => ({
-    canPrev: false,
-    canNext: false,
+    offset: 0,
+    loopWidth: 0,
+    paused: false,
+    hovering: false,
+    dragging: false,
+    moved: false,
+    startX: 0,
+    startOffset: 0,
+    nudgeLeft: 0,
+    last: 0,
+    reduce: false,
     init() {
-        this.$nextTick(() => this.update());
-        const track = this.$refs.track;
-        track?.addEventListener('scroll', () => this.update(), { passive: true });
-        window.addEventListener('resize', () => this.update(), { passive: true });
+        this.reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        this.$nextTick(() => {
+            this.measure();
+            // Images can change card width after first paint — remeasure once they settle.
+            this.$refs.track?.querySelectorAll('img').forEach((img) => {
+                if (!img.complete) img.addEventListener('load', () => this.measure(), { once: true });
+            });
+        });
+        window.addEventListener('resize', () => this.measure(), { passive: true });
+        this.last = performance.now();
+        requestAnimationFrame((t) => this.tick(t));
     },
-    update() {
-        const el = this.$refs.track;
-        if (!el) return;
-        this.canPrev = el.scrollLeft > 8;
-        this.canNext = el.scrollLeft < el.scrollWidth - el.clientWidth - 8;
+    measure() {
+        const set = this.$refs.track?.querySelector('.cat-marquee-set');
+        this.loopWidth = set?.offsetWidth || 0;
     },
-    prev() {
-        this.$refs.track?.scrollBy({ left: -Math.min(320, this.$refs.track.clientWidth * 0.8), behavior: 'smooth' });
+    cardStep() {
+        const set = this.$refs.track?.querySelector('.cat-marquee-set');
+        const card = set?.querySelector('.cat-card');
+        if (!set || !card) return 240;
+        const styles = getComputedStyle(set);
+        const gap = parseFloat(styles.columnGap || styles.gap) || 0;
+        return card.offsetWidth + gap;
     },
-    next() {
-        this.$refs.track?.scrollBy({ left: Math.min(320, this.$refs.track.clientWidth * 0.8), behavior: 'smooth' });
+    tick(now) {
+        const dt = Math.min(now - this.last, 50);
+        this.last = now;
+        if (!this.paused && !this.reduce && !document.hidden && this.loopWidth) {
+            this.offset += (this.loopWidth / 28000) * dt;
+        }
+        if (Math.abs(this.nudgeLeft) > 0.4) {
+            const step = this.nudgeLeft * 0.16;
+            this.offset += step;
+            this.nudgeLeft -= step;
+        }
+        this.wrap();
+        if (this.$refs.track) this.$refs.track.style.transform = `translate3d(${-this.offset}px,0,0)`;
+        requestAnimationFrame((t) => this.tick(t));
+    },
+    wrap() {
+        const w = this.loopWidth;
+        if (!w) return;
+        this.offset = ((this.offset % w) + w) % w;
+    },
+    prev() { this.nudgeLeft -= this.cardStep(); },
+    next() { this.nudgeLeft += this.cardStep(); },
+    enter(e) {
+        if (e.pointerType !== 'mouse') return;
+        this.hovering = true;
+        this.paused = true;
+    },
+    leave(e) {
+        if (e.pointerType !== 'mouse') return;
+        this.hovering = false;
+        if (!this.dragging) this.paused = false;
+    },
+    down(e) {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        this.dragging = true;
+        this.moved = false;
+        this.paused = true;
+        this.startX = e.clientX;
+        this.startOffset = this.offset;
+    },
+    move(e) {
+        if (!this.dragging) return;
+        const dx = e.clientX - this.startX;
+        if (Math.abs(dx) <= 6) return;
+        if (!this.moved) {
+            this.moved = true;
+            this.$refs.wrap.classList.add('is-dragging');
+            this.$refs.wrap.setPointerCapture?.(e.pointerId);
+        }
+        this.offset = this.startOffset - dx;
+        this.wrap();
+    },
+    up() {
+        if (!this.dragging) return;
+        this.dragging = false;
+        this.$refs.wrap.classList.remove('is-dragging');
+        this.paused = this.hovering;
+        if (!this.moved) return;
+        const block = (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            this.$refs.wrap.removeEventListener('click', block, true);
+        };
+        this.$refs.wrap.addEventListener('click', block, true);
     },
 }));
 

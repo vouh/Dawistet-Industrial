@@ -193,21 +193,17 @@
         }
     }
 
-    /* Home category strip: equal cards + hide scrollbar (arrows handle overflow) */
-    .cat-strip {
-        scrollbar-width: none;
-        -ms-overflow-style: none;
+    /* Home category row: JS drives a continuous loop so arrows and dragging can move it too. */
+    .cat-marquee { overflow: hidden; container-type: inline-size; touch-action: pan-y; cursor: grab; }
+    .cat-marquee.is-dragging { cursor: grabbing; }
+    .cat-marquee-track { display: flex; width: max-content; will-change: transform; }
+    .cat-marquee-set { display: flex; gap: 0.75rem; padding-right: 0.75rem; }
+    .cat-marquee-set > .cat-card { flex: 0 0 auto; width: calc((100cqi - 0.75rem) / 2); }
+    @container (min-width: 640px) {
+        .cat-marquee-set > .cat-card { width: calc((100cqi - 1.5rem) / 3); }
     }
-    .cat-strip::-webkit-scrollbar { display: none; }
-    .cat-strip > .cat-card {
-        flex: 0 0 auto;
-        width: calc((100% - 0.75rem) / 2);
-    }
-    @media (min-width: 640px) {
-        .cat-strip > .cat-card { width: calc((100% - 1.5rem) / 3); }
-    }
-    @media (min-width: 1024px) {
-        .cat-strip > .cat-card { width: calc((100% - 3rem) / 5); }
+    @container (min-width: 1024px) {
+        .cat-marquee-set > .cat-card { width: calc((100cqi - 3rem) / 5); }
     }
 
     /* Marquee */
@@ -252,7 +248,8 @@
 
 @media (prefers-reduced-motion: reduce) {
     .js .reveal { opacity: 1; transform: none; transition: none; }
-    .marquee-track { animation: none !important; }
+    .marquee-track,
+    .cat-marquee-track { animation: none !important; }
     .hero-slide,
     .hero-slide.is-active .hero-slide-img,
     .hero-slide:not(.is-active) .hero-slide-img,
