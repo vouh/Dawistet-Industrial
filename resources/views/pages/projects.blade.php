@@ -80,5 +80,6 @@
 
     <x-cta title="Your project could be next.">
         <x-cta-button href="{{ route('contact') }}#quote">Start a project</x-cta-button>
+        <x-cta-button href="tel:+{{ config('site.phone_team_intl') }}" icon="☎" outline>Talk to our team</x-cta-button>
     </x-cta>
 </x-layouts.site>
