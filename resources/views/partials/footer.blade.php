@@ -22,10 +22,13 @@
                 <h3 class="font-mono text-xs uppercase tracking-mega text-brand-400 mb-5">Contact</h3>
                 <ul class="space-y-3 text-steel-300 break-words">
                     <li>
+                        <span class="block text-xs font-mono uppercase tracking-widest text-brand-400">Talk to our team</span>
                         <a class="hover:text-white text-2xl font-display font-bold text-white" href="tel:+{{ config('site.phone_team_intl') }}">{{ config('site.phone_team') }}</a>
-                        <span class="block mt-1 text-xs font-mono uppercase tracking-widest text-brand-400">Talk to our team</span>
                     </li>
-                    <li><a class="hover:text-white text-lg font-display font-bold text-white" href="tel:+{{ config('site.phone_intl') }}">{{ config('site.phone') }}</a></li>
+                    <li>
+                        <span class="block text-xs font-mono uppercase tracking-widest text-brand-400">Call</span>
+                        <a class="hover:text-white text-lg font-display font-bold text-white" href="tel:+{{ config('site.phone_intl') }}">{{ config('site.phone') }}</a>
+                    </li>
                     <li><a class="hover:text-white" href="mailto:{{ config('site.email') }}">{{ config('site.email') }}</a></li>
                     <li>
                         <a class="hover:text-white" href="{{ config('site.maps_url') }}" target="_blank" rel="noopener">
