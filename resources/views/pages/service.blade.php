@@ -40,6 +40,10 @@
                            class="inline-flex items-center justify-center gap-2 border border-[#25D366]/40 hover:border-[#25D366] text-white px-5 py-3.5 font-bold uppercase tracking-wider text-sm transition">
                             WhatsApp
                         </a>
+                        <a href="tel:+{{ config('site.phone_team_intl') }}"
+                           class="col-span-2 inline-flex items-center justify-center gap-2 border border-white/25 hover:border-brand-500 text-white px-5 py-3.5 font-bold uppercase tracking-wider text-sm transition">
+                            Talk to our team · {{ config('site.phone_team') }}
+                        </a>
                     </div>
                 </aside>
             </div>
@@ -93,5 +97,6 @@
 
     <x-cta title="Ready for a site visit?">
         <x-cta-button href="{{ route('contact') }}#quote">Request a Quote</x-cta-button>
+        <x-cta-button href="tel:+{{ config('site.phone_team_intl') }}" icon="☎" outline>Talk to our team</x-cta-button>
     </x-cta>
 </x-layouts.site>

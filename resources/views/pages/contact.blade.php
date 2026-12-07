@@ -14,6 +14,10 @@
         <div class="grid lg:grid-cols-12 gap-8 lg:gap-10">
             {{-- Contact cards --}}
             <aside class="lg:col-span-5 space-y-3">
+                <a href="tel:+{{ config('site.phone_team_intl') }}" class="group block border border-white/10 bg-ink-900 hover:border-brand-500 p-5 sm:p-6 transition">
+                    <p class="font-mono text-xs uppercase tracking-[0.22em] text-brand-400">Talk to our team</p>
+                    <p class="mt-2 font-display font-extrabold text-3xl sm:text-4xl text-white group-hover:text-brand-300 transition">{{ config('site.phone_team') }}</p>
+                </a>
                 <a href="tel:+{{ config('site.phone_intl') }}" class="group block border border-white/10 bg-ink-900 hover:border-brand-500 p-5 sm:p-6 transition">
                     <p class="font-mono text-xs uppercase tracking-[0.22em] text-brand-400">Call</p>
                     <p class="mt-2 font-display font-extrabold text-3xl sm:text-4xl text-white group-hover:text-brand-300 transition">{{ config('site.phone') }}</p>

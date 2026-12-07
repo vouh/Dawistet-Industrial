@@ -135,6 +135,6 @@
 
     <x-cta title="Need help choosing the right material?">
         <x-cta-button href="{{ route('contact', ['product' => $product->name]) }}#quote">Ask an expert</x-cta-button>
-        <x-cta-button href="tel:+{{ config('site.phone_intl') }}" icon="☎" outline>{{ config('site.phone') }}</x-cta-button>
+        <x-cta-button href="tel:+{{ config('site.phone_team_intl') }}" icon="☎" outline>Talk to our team</x-cta-button>
     </x-cta>
 </x-layouts.site>

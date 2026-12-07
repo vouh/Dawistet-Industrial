@@ -1,4 +1,5 @@
 @php($phoneIntl = config('site.phone_intl'))
+@php($phoneTeamIntl = config('site.phone_team_intl'))
 {{-- The mobile menu sits outside <header>: the header's backdrop-filter would otherwise trap the fixed overlay. --}}
 <div x-data="siteHeader" @keydown.escape.window="menuOpen = false">
 <header :class="{ scrolled: scrolled }" class="site-header fixed top-0 inset-x-0 z-50 border-b border-transparent transition-all duration-300">
@@ -6,6 +7,7 @@
         <div class="max-w-7xl mx-auto px-6 h-7 flex items-center justify-between font-sans text-xs font-medium text-steel-200">
             <span>Thermal · Refractory · Acoustic · Installation</span>
             <span class="flex gap-5">
+                <a href="tel:+{{ $phoneTeamIntl }}" class="hover:text-brand-300" title="Talk to our team">☎ {{ config('site.phone_team') }}</a>
                 <a href="tel:+{{ $phoneIntl }}" class="hover:text-brand-300">☎ {{ config('site.phone') }}</a>
                 <a href="mailto:{{ config('site.email') }}" class="hover:text-brand-300">✉ {{ config('site.email') }}</a>
             </span>
