@@ -236,17 +236,6 @@
                                     </div>
                                 </a>
                             @endforeach
-                            <a href="{{ route('services') }}"
-                               @if ($copy) tabindex="-1" aria-hidden="true" @endif
-                               class="cat-card tm-promo keep-dark group flex flex-col overflow-hidden text-white">
-                                <div class="relative aspect-[5/4] overflow-hidden bg-ink-900 shrink-0">
-                                    <img src="{{ asset('images/industrial-cladding.webp') }}" alt="{{ $copy ? '' : 'Industrial cladding installation' }}" class="absolute inset-0 img-cover transition duration-500 group-hover:scale-105" loading="lazy" />
-                                </div>
-                                <div class="p-3 sm:p-4 min-h-[4.75rem]">
-                                    <p class="font-display font-extrabold uppercase text-sm sm:text-base leading-tight text-white line-clamp-2 min-h-[2.5em]">Installation</p>
-                                    <p class="mt-1 text-xs text-white/85 truncate">Crews across Kenya</p>
-                                </div>
-                            </a>
                         </div>
                     @endforeach
                 </div>

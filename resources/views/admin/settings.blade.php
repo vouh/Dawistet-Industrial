@@ -118,105 +118,132 @@
         </div>
 
         {{-- ========== CATEGORIES ========== --}}
-        <div x-show="open === 'categories'" x-cloak x-transition class="dialog-card settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-categories-title" @click.stop>
+        <div x-show="open === 'categories'" x-cloak x-transition class="dialog-card settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-categories-title" @click.stop
+             x-data="{ adding: @js($errors->category->any()) }"
+             @keydown.escape.stop="if (adding) { adding = false } else { close() }">
             <div class="brand-bar h-1.5 shrink-0"></div>
-            <div class="flex items-start justify-between gap-3 p-5 border-b line shrink-0">
-                <div>
-                    <h2 id="settings-categories-title" class="font-display font-extrabold uppercase text-xl sm:text-2xl leading-none">Product categories</h2>
-                    <p class="mt-2 text-sm muted">Home strip, product form, and Products filters. Attach a photo for home cards.</p>
+
+            {{-- List view --}}
+            <div x-show="!adding" class="flex flex-col min-h-0 flex-1">
+                <div class="flex items-start justify-between gap-3 p-5 border-b line shrink-0">
+                    <div class="min-w-0">
+                        <h2 id="settings-categories-title" class="font-display font-extrabold uppercase text-xl sm:text-2xl leading-none">Product categories</h2>
+                        <p class="mt-2 text-sm muted">{{ $categories->count() }} {{ Str::plural('category', $categories->count()) }} — home strip, product form, and Products filters.</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" class="icon-btn" @click="adding = true; $nextTick(() => $refs.addName?.focus())" aria-label="Add category" title="Add category">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                        </button>
+                        <button type="button" class="icon-btn" @click="close()" aria-label="Close">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                        </button>
+                    </div>
                 </div>
-                <button type="button" class="icon-btn shrink-0" @click="close()" aria-label="Close">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
-                </button>
+                <div class="p-5 overflow-y-auto flex-1 min-h-0">
+                    <ul class="border-t line">
+                        @forelse ($categories as $category)
+                            @php $bag = $errors->getBag('category_'.$category->id); @endphp
+                            <li class="py-3 border-b line" x-data="{ editing: @js($bag->any()) }">
+                                <div x-show="!editing" class="flex items-center gap-3">
+                                    <span class="w-12 h-12 shrink-0 overflow-hidden bg-[var(--panel)] border line">
+                                        @if ($category->image_url)
+                                            <img src="{{ $category->image_url }}" alt="" class="w-full h-full object-cover" />
+                                        @else
+                                            <span class="grid place-items-center w-full h-full muted">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16l4-4 3 3 5-6 4 5M4 20h16V4H4z"/></svg>
+                                            </span>
+                                        @endif
+                                    </span>
+                                    <span class="flex-1 min-w-0">
+                                        <span class="block font-semibold break-words">{{ $category->name }}</span>
+                                        @if ($category->tagline)
+                                            <span class="block text-xs muted truncate">{{ $category->tagline }}</span>
+                                        @endif
+                                        <a href="{{ route('admin.products.index', ['category' => $category->slug]) }}" class="text-xs muted hover:text-brand-400">{{ $category->products_count }} {{ Str::plural('product', $category->products_count) }}</a>
+                                    </span>
+                                    <button type="button" class="icon-btn w-9! h-9!" @click="editing = true; $nextTick(() => $refs.name?.select())" aria-label="Edit {{ $category->name }}" title="Edit">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>
+                                    </button>
+                                    <button type="button" class="icon-btn danger w-9! h-9!" aria-label="Delete {{ $category->name }}" title="Delete"
+                                            @click="confirm = @js(['kind' => 'category', 'name' => $category->name, 'count' => $category->products_count, 'url' => route('admin.categories.destroy', $category), 'products' => route('admin.products.index', ['category' => $category->slug])])">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+                                    </button>
+                                </div>
+                                <form x-show="editing" x-cloak method="POST" action="{{ route('admin.categories.update', $category) }}" enctype="multipart/form-data" class="space-y-3" @keydown.escape.stop="editing = false">
+                                    @csrf @method('PUT')
+                                    <div class="flex flex-col sm:flex-row gap-2">
+                                        <label class="flex-1">
+                                            <span class="a-label">Name</span>
+                                            <input class="a-field" x-ref="name" name="name" value="{{ $bag->any() ? old('name') : $category->name }}" required maxlength="80" @if ($bag->has('name')) aria-invalid="true" @endif />
+                                        </label>
+                                        <label class="flex-1">
+                                            <span class="a-label">Tagline</span>
+                                            <input class="a-field" name="tagline" value="{{ $bag->any() ? old('tagline') : $category->tagline }}" maxlength="120" placeholder="Short line under the name" @if ($bag->has('tagline')) aria-invalid="true" @endif />
+                                        </label>
+                                    </div>
+                                    <label class="block">
+                                        <span class="a-label">Replace image</span>
+                                        <input class="a-field" type="file" name="image_file" accept="image/jpeg,image/png,image/webp,image/gif" @if ($bag->has('image_file')) aria-invalid="true" @endif />
+                                    </label>
+                                    @if ($category->image_url)
+                                        <label class="flex items-center gap-2 text-sm">
+                                            <input type="checkbox" name="remove_image" value="1" class="accent-[#cc4a0b]" />
+                                            Remove current image
+                                        </label>
+                                    @endif
+                                    <div class="flex gap-2">
+                                        <button type="button" class="btn btn-ghost flex-1 sm:flex-none" @click="editing = false">Cancel</button>
+                                        <button type="submit" class="btn btn-primary cut flex-1 sm:flex-none px-5">Save</button>
+                                    </div>
+                                </form>
+                                @foreach (['name', 'tagline', 'image_file', 'image_url'] as $f)
+                                    @if ($bag->has($f)) <p class="a-error mt-2">{{ $bag->first($f) }}</p> @endif
+                                @endforeach
+                            </li>
+                        @empty
+                            <li class="py-10 text-center text-sm muted">No categories yet. Tap + to add one before adding products.</li>
+                        @endforelse
+                    </ul>
+                </div>
             </div>
-            <div class="p-5 overflow-y-auto">
-                <form method="POST" action="{{ route('admin.categories.store') }}" enctype="multipart/form-data" class="space-y-3">
-                    @csrf
-                    <div class="flex flex-col sm:flex-row gap-3">
-                        <label class="flex-1">
-                            <span class="a-label">Name</span>
-                            <input class="a-field" name="name" value="{{ $errors->category->any() ? old('name') : '' }}" required maxlength="80" placeholder="e.g. Pipe Insulation" @error('name', 'category') aria-invalid="true" @enderror />
+
+            {{-- Add category view (opened from +) --}}
+            <div x-show="adding" x-cloak class="flex flex-col min-h-0 flex-1">
+                <div class="flex items-start justify-between gap-3 p-5 border-b line shrink-0">
+                    <div>
+                        <p class="font-mono text-xs uppercase tracking-[0.2em] text-brand-400">New</p>
+                        <h2 class="mt-1 font-display font-extrabold uppercase text-xl sm:text-2xl leading-none">Add category</h2>
+                        <p class="mt-2 text-sm muted">Name, optional tagline, and a photo for the home strip.</p>
+                    </div>
+                    <button type="button" class="icon-btn shrink-0" @click="adding = false" aria-label="Back to list">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                    </button>
+                </div>
+                <div class="p-5 overflow-y-auto flex-1 min-h-0">
+                    <form method="POST" action="{{ route('admin.categories.store') }}" enctype="multipart/form-data" class="space-y-4">
+                        @csrf
+                        <label class="block">
+                            <span class="a-label">Name *</span>
+                            <input class="a-field" x-ref="addName" name="name" value="{{ $errors->category->any() ? old('name') : '' }}" required maxlength="80" placeholder="e.g. Pipe Insulation" @error('name', 'category') aria-invalid="true" @enderror />
                         </label>
-                        <label class="flex-1">
+                        <label class="block">
                             <span class="a-label">Tagline <span class="muted font-normal">(optional)</span></span>
                             <input class="a-field" name="tagline" value="{{ $errors->category->any() ? old('tagline') : '' }}" maxlength="120" placeholder="e.g. Thermal supply ready" @error('tagline', 'category') aria-invalid="true" @enderror />
                         </label>
-                    </div>
-                    <label class="block">
-                        <span class="a-label">Category image</span>
-                        <input class="a-field" type="file" name="image_file" accept="image/jpeg,image/png,image/webp,image/gif" @error('image_file', 'category') aria-invalid="true" @enderror />
-                        <span class="mt-1 block text-xs muted">JPG, PNG or WebP — up to 4 MB.</span>
-                    </label>
-                    <button type="submit" class="btn btn-primary cut px-6">Add category</button>
-                </form>
-                @foreach (['name', 'tagline', 'image_file', 'image_url'] as $f)
-                    @error($f, 'category') <p class="a-error mt-2">{{ $message }}</p> @enderror
-                @endforeach
-
-                <ul class="mt-5 border-t line">
-                    @forelse ($categories as $category)
-                        @php $bag = $errors->getBag('category_'.$category->id); @endphp
-                        <li class="py-3 border-b line" x-data="{ editing: @js($bag->any()) }">
-                            <div x-show="!editing" class="flex items-center gap-3">
-                                <span class="w-12 h-12 shrink-0 overflow-hidden bg-[var(--panel)] border line">
-                                    @if ($category->image_url)
-                                        <img src="{{ $category->image_url }}" alt="" class="w-full h-full object-cover" />
-                                    @else
-                                        <span class="grid place-items-center w-full h-full muted">
-                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16l4-4 3 3 5-6 4 5M4 20h16V4H4z"/></svg>
-                                        </span>
-                                    @endif
-                                </span>
-                                <span class="flex-1 min-w-0">
-                                    <span class="block font-semibold break-words">{{ $category->name }}</span>
-                                    @if ($category->tagline)
-                                        <span class="block text-xs muted truncate">{{ $category->tagline }}</span>
-                                    @endif
-                                    <a href="{{ route('admin.products.index', ['category' => $category->slug]) }}" class="text-xs muted hover:text-brand-400">{{ $category->products_count }} {{ Str::plural('product', $category->products_count) }}</a>
-                                </span>
-                                <button type="button" class="icon-btn w-9! h-9!" @click="editing = true; $nextTick(() => $refs.name?.select())" aria-label="Edit {{ $category->name }}" title="Edit">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>
-                                </button>
-                                <button type="button" class="icon-btn danger w-9! h-9!" aria-label="Delete {{ $category->name }}" title="Delete"
-                                        @click="confirm = @js(['kind' => 'category', 'name' => $category->name, 'count' => $category->products_count, 'url' => route('admin.categories.destroy', $category), 'products' => route('admin.products.index', ['category' => $category->slug])])">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
-                                </button>
-                            </div>
-                            <form x-show="editing" x-cloak method="POST" action="{{ route('admin.categories.update', $category) }}" enctype="multipart/form-data" class="space-y-3" @keydown.escape.stop="editing = false">
-                                @csrf @method('PUT')
-                                <div class="flex flex-col sm:flex-row gap-2">
-                                    <label class="flex-1">
-                                        <span class="a-label">Name</span>
-                                        <input class="a-field" x-ref="name" name="name" value="{{ $bag->any() ? old('name') : $category->name }}" required maxlength="80" @if ($bag->has('name')) aria-invalid="true" @endif />
-                                    </label>
-                                    <label class="flex-1">
-                                        <span class="a-label">Tagline</span>
-                                        <input class="a-field" name="tagline" value="{{ $bag->any() ? old('tagline') : $category->tagline }}" maxlength="120" placeholder="Short line under the name" @if ($bag->has('tagline')) aria-invalid="true" @endif />
-                                    </label>
-                                </div>
-                                <label class="block">
-                                    <span class="a-label">Replace image</span>
-                                    <input class="a-field" type="file" name="image_file" accept="image/jpeg,image/png,image/webp,image/gif" @if ($bag->has('image_file')) aria-invalid="true" @endif />
-                                </label>
-                                @if ($category->image_url)
-                                    <label class="flex items-center gap-2 text-sm">
-                                        <input type="checkbox" name="remove_image" value="1" class="accent-[#cc4a0b]" />
-                                        Remove current image
-                                    </label>
-                                @endif
-                                <div class="flex gap-2">
-                                    <button type="button" class="btn btn-ghost flex-1 sm:flex-none" @click="editing = false">Cancel</button>
-                                    <button type="submit" class="btn btn-primary cut flex-1 sm:flex-none px-5">Save</button>
-                                </div>
-                            </form>
-                            @foreach (['name', 'tagline', 'image_file', 'image_url'] as $f)
-                                @if ($bag->has($f)) <p class="a-error mt-2">{{ $bag->first($f) }}</p> @endif
-                            @endforeach
-                        </li>
-                    @empty
-                        <li class="py-6 text-sm muted">No categories yet. Add one before adding products.</li>
-                    @endforelse
-                </ul>
+                        <label class="block">
+                            <span class="a-label">Category image</span>
+                            <input class="a-field" type="file" name="image_file" accept="image/jpeg,image/png,image/webp,image/gif" @error('image_file', 'category') aria-invalid="true" @enderror />
+                            <span class="mt-1 block text-xs muted">JPG, PNG or WebP — up to 4 MB. Shown on the home category cards.</span>
+                        </label>
+                        @foreach (['name', 'tagline', 'image_file', 'image_url'] as $f)
+                            @error($f, 'category') <p class="a-error">{{ $message }}</p> @enderror
+                        @endforeach
+                        <div class="flex gap-2 pt-2">
+                            <button type="button" class="btn btn-ghost flex-1" @click="adding = false">Cancel</button>
+                            <button type="submit" class="btn btn-primary cut flex-[2]">Add category</button>
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
 

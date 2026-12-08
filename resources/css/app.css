@@ -203,7 +203,7 @@
         .cat-marquee-set > .cat-card { width: calc((100cqi - 1.5rem) / 3); }
     }
     @container (min-width: 1024px) {
-        .cat-marquee-set > .cat-card { width: calc((100cqi - 3rem) / 5); }
+        .cat-marquee-set > .cat-card { width: calc((100cqi - 2.25rem) / 4); }
     }
 
     /* Marquee */
