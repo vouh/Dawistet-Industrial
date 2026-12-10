@@ -186,6 +186,75 @@
             </button>
         </section>
 
+        {{-- Why choose us CTA with typing animation for specialist services --}}
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 sm:pt-10"
+                 x-data="{
+                     words: ['Pizza Ovens', 'Cyclone Installation', 'Roofing', 'Boiler Installations', 'Pipe & Boiler Cladding', 'Soundproofing'],
+                     wordIndex: 0,
+                     charIndex: 0,
+                     deleting: false,
+                     text: 'Pizza Ovens',
+                     timer: null,
+                     init() {
+                         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                             this.text = this.words[0];
+                             return;
+                         }
+                         this.charIndex = this.words[0].length;
+                         this.timer = setTimeout(() => this.tick(), 1600);
+                     },
+                     tick() {
+                         const current = this.words[this.wordIndex];
+                         if (!this.deleting) {
+                             this.charIndex++;
+                             this.text = current.slice(0, this.charIndex);
+                             if (this.charIndex === current.length) {
+                                 this.deleting = true;
+                                 this.timer = setTimeout(() => this.tick(), 1700);
+                                 return;
+                             }
+                             this.timer = setTimeout(() => this.tick(), 65);
+                         } else {
+                             this.charIndex--;
+                             this.text = current.slice(0, this.charIndex);
+                             if (this.charIndex === 0) {
+                                 this.deleting = false;
+                                 this.wordIndex = (this.wordIndex + 1) % this.words.length;
+                                 this.timer = setTimeout(() => this.tick(), 260);
+                                 return;
+                             }
+                             this.timer = setTimeout(() => this.tick(), 35);
+                         }
+                     }
+                 }">
+            <div class="keep-dark relative overflow-hidden bg-ink-900 border border-white/10 px-6 py-8 sm:px-10 sm:py-10">
+                <div class="brand-bar h-1 absolute inset-x-0 top-0"></div>
+                <div class="absolute inset-0 heat-glow opacity-20 pointer-events-none"></div>
+                <div class="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6 lg:gap-10">
+                    <div class="max-w-2xl">
+                        <p class="font-mono text-xs uppercase tracking-[0.28em] text-brand-400">Why choose Dawistet</p>
+                        <h2 class="mt-2 font-display font-extrabold uppercase text-2xl sm:text-3xl lg:text-4xl text-white leading-tight">
+                            We are professionals in
+                            <span class="block sm:inline text-brand-400 min-h-[1.2em]">
+                                <span x-text="text">Pizza Ovens</span><span class="inline-block w-[2px] h-[0.9em] align-[-0.08em] ml-0.5 bg-brand-400 animate-pulse" aria-hidden="true"></span>
+                            </span>
+                        </h2>
+                        <p class="mt-3 text-sm sm:text-base text-steel-200 leading-relaxed">
+                            One experienced team from quality materials to finished site installation — built to industrial standards, delivered on schedule, and backed by hands-on technical support across Kenya.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3 shrink-0">
+                        <a href="{{ route('contact') }}#quote" class="btn-primary cut-corner-sm px-6 py-3.5 text-sm font-semibold">
+                            Get a Quote →
+                        </a>
+                        <a href="tel:+{{ config('site.phone_team_intl') }}" class="inline-flex items-center gap-2 px-5 py-3.5 text-sm font-semibold border border-white/25 text-white hover:border-brand-400 hover:bg-brand-600 transition">
+                            Talk to our team
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         {{-- Category cards — continuous marquee. Arrows and a drag or swipe move it; it pauses while held. --}}
         <section id="shop" class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 sm:pt-10 scroll-mt-28"
                  x-data="categoryStrip()">

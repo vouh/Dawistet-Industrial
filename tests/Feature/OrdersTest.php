@@ -139,7 +139,17 @@ class OrdersTest extends TestCase
 
         $this->get('/admin/orders/create')->assertOk();
         $this->get("/admin/orders/{$order->id}/edit")->assertOk()->assertSee($order->reference);
-        $this->get("/admin/orders/{$order->id}/print")->assertOk()->assertSee('KES 14,500')->assertSee('Balance due');
+        $this->get("/admin/orders/{$order->id}/print")
+            ->assertOk()
+            ->assertSee('KES 14,500')
+            ->assertSee('Balance due')
+            ->assertSee('qr-dawistet.png')
+            ->assertDontSee('window.print()');
+
+        $pdf = $this->get("/admin/orders/{$order->id}/pdf")
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf');
+        $this->assertStringStartsWith('%PDF-', $pdf->getContent());
     }
 
     public function test_customer_can_order_a_product_from_the_website(): void

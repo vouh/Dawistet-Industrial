@@ -12,6 +12,9 @@ Alpine.data('adminShell', (flash = null) => ({
     timer: null,
     init() {
         if (flash) this.notify(flash.text, flash.kind);
+        window.addEventListener('admin-toast', (e) => {
+            if (e.detail?.text) this.notify(e.detail.text, e.detail.kind || 'ok');
+        });
     },
     toggleTheme() {
         this.dark = toggleTheme();
@@ -36,6 +39,39 @@ Alpine.data('themeToggle', () => ({
     dark: isDark(),
     toggle() {
         this.dark = toggleTheme();
+    },
+}));
+
+Alpine.data('pdfDownload', () => ({
+    busy: false,
+    done: false,
+    async download(url, fallbackName = 'order.pdf') {
+        if (!url || this.busy) return;
+        this.busy = true;
+        this.done = false;
+        try {
+            const res = await fetch(url, { credentials: 'same-origin' });
+            if (!res.ok) throw new Error('PDF download failed');
+            const blob = await res.blob();
+            const cd = res.headers.get('content-disposition') || '';
+            const match = cd.match(/filename="?([^"]+)"?/i);
+            const filename = match ? match[1] : fallbackName;
+            const objectUrl = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = objectUrl;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+            this.done = true;
+            window.dispatchEvent(new CustomEvent('admin-toast', { detail: { text: `Download successful — ${filename}`, kind: 'ok' } }));
+            setTimeout(() => { this.done = false; }, 3000);
+        } catch (e) {
+            window.dispatchEvent(new CustomEvent('admin-toast', { detail: { text: 'Could not download PDF. Please try again.', kind: 'err' } }));
+        } finally {
+            this.busy = false;
+        }
     },
 }));
 

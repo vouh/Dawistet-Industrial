@@ -20,10 +20,58 @@
     </style>
 </head>
 <body class="font-sans bg-[#f4f0ec] text-[#1f1a17] min-h-screen">
-    <div class="no-print max-w-[210mm] mx-auto px-4 pt-6 flex flex-wrap gap-3 justify-between">
+    <div class="no-print max-w-[210mm] mx-auto px-4 pt-6 flex flex-wrap gap-3 justify-between items-center">
         <a href="{{ route('admin.orders.edit', $doc) }}" class="btn btn-ghost">← Back</a>
-        <button type="button" onclick="window.print()" class="btn btn-primary">Print / Save as PDF</button>
+        <div class="flex items-center gap-3">
+            <span id="pdf-status" class="hidden text-sm font-semibold text-emerald-700" role="status" aria-live="polite">Download successful</span>
+            <button type="button" id="pdf-download-btn"
+                    data-url="{{ route('admin.orders.pdf', $doc) }}"
+                    data-filename="Dawistet-Order-{{ $doc->reference }}.pdf"
+                    class="btn btn-primary inline-flex items-center gap-2">
+                <svg id="pdf-spinner" class="hidden w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"/><path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v3a5 5 0 0 0-5 5H4z"/></svg>
+                <span id="pdf-label">Download PDF</span>
+            </button>
+        </div>
     </div>
+    <script>
+        document.getElementById('pdf-download-btn')?.addEventListener('click', async function () {
+            if (this.disabled) return;
+            const spinner = document.getElementById('pdf-spinner');
+            const label = document.getElementById('pdf-label');
+            const status = document.getElementById('pdf-status');
+            this.disabled = true;
+            spinner.classList.remove('hidden');
+            status.classList.add('hidden');
+            label.textContent = 'Generating PDF…';
+            try {
+                const res = await fetch(this.dataset.url, { credentials: 'same-origin' });
+                if (!res.ok) throw new Error('Download failed');
+                const blob = await res.blob();
+                const cd = res.headers.get('content-disposition') || '';
+                const match = cd.match(/filename="?([^"]+)"?/i);
+                const filename = match ? match[1] : this.dataset.filename;
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                status.textContent = 'Download successful';
+                status.classList.remove('hidden');
+                label.textContent = 'Downloaded ✓';
+                setTimeout(() => { label.textContent = 'Download PDF'; }, 3000);
+            } catch (e) {
+                status.textContent = 'Could not download PDF. Try again.';
+                status.classList.remove('hidden');
+                label.textContent = 'Download PDF';
+            } finally {
+                spinner.classList.add('hidden');
+                this.disabled = false;
+            }
+        });
+    </script>
 
     <main class="sheet max-w-[210mm] mx-auto my-6 bg-white border border-black/10 p-[14mm] shadow-xl">
         <div class="brand-bar h-2 -mx-[14mm] -mt-[14mm] mb-8 print:mx-0 print:mt-0"></div>
@@ -106,9 +154,17 @@
             </section>
         @endif
 
-        <footer class="mt-10 pt-5 border-t border-black/10 text-xs text-[#5f5a55] flex flex-wrap justify-between gap-2">
-            <span>Thank you for your business.</span>
-            <span>{{ config('site.phone') }} · WhatsApp available</span>
+        @php($siteHost = preg_replace('#^https?://#', '', rtrim((string) config('site.live_url'), '/')))
+        <footer class="mt-10 pt-5 border-t-2 border-[#6b280d] text-xs text-[#5f5a55] flex items-center justify-between gap-4">
+            <div>
+                <p class="font-semibold text-[#6b280d] text-sm">Thank you for your business.</p>
+                <p class="mt-1">Scan the QR code to visit our website, explore products, or request another quote.</p>
+                <p class="mt-1">WhatsApp: {{ config('site.phone') }} · Call: {{ config('site.phone_team') }}</p>
+                <span class="inline-block mt-2 px-2 py-0.5 bg-[#fdf1e8] border border-[#f0cbb2] text-[#6b280d] font-mono font-semibold">{{ $siteHost }}</span>
+            </div>
+            <div class="shrink-0 p-1.5 border border-[#cc4a0b] bg-white">
+                <img src="{{ asset('images/qr-dawistet.png') }}" alt="QR code for {{ $siteHost }}" class="w-20 h-20 block" width="240" height="240" />
+            </div>
         </footer>
     </main>
 </body>

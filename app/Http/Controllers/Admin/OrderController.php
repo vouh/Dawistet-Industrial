@@ -8,11 +8,14 @@ use App\Http\Controllers\Controller;
 use App\Models\Order;
 use App\Models\Product;
 use App\Support\InputRules;
+use Dompdf\Dompdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 class OrderController extends Controller
 {
@@ -113,6 +116,41 @@ class OrderController extends Controller
     public function print(Order $order): View
     {
         return view('admin.documents.print', ['doc' => $order->load('items'), 'kind' => 'Order']);
+    }
+
+    public function pdf(Order $order): Response
+    {
+        $order->load('items');
+        $logoPath = public_path('images/logo-email.jpg');
+        $qrPath = public_path('images/qr-dawistet.png');
+
+        $html = view('admin.pdf.order', [
+            'doc' => $order,
+            'kind' => 'Order',
+            'logo' => is_file($logoPath) ? 'data:image/jpeg;base64,'.base64_encode(file_get_contents($logoPath)) : null,
+            'qrCode' => is_file($qrPath) ? 'data:image/png;base64,'.base64_encode(file_get_contents($qrPath)) : null,
+        ])->render();
+
+        $dir = storage_path('app/pdf');
+        File::ensureDirectoryExists($dir);
+
+        $pdf = new Dompdf([
+            'isRemoteEnabled' => false,
+            'defaultFont' => 'DejaVu Sans',
+            'fontCache' => $dir,
+            'tempDir' => $dir,
+            'chroot' => base_path(),
+        ]);
+        $pdf->loadHtml($html, 'UTF-8');
+        $pdf->setPaper('A4');
+        $pdf->render();
+
+        $filename = 'Dawistet-Order-'.preg_replace('/[^A-Za-z0-9_-]/', '-', $order->reference).'.pdf';
+
+        return response($pdf->output(), 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
+        ]);
     }
 
     private function rules(): array

@@ -34,6 +34,7 @@
             'edit_url' => route('admin.orders.edit', $o),
             'status_url' => route('admin.orders.status', $o),
             'print_url' => route('admin.orders.print', $o),
+            'pdf_url' => route('admin.orders.pdf', $o),
             'destroy_url' => route('admin.orders.destroy', $o),
         ];
     })->keyBy('id');
@@ -182,7 +183,13 @@
 
                 <div class="flex flex-wrap gap-2 px-6 py-4 border-t line">
                     <a :href="view.edit_url" class="btn btn-primary cut flex-1">Edit order</a>
-                    <a :href="view.print_url" target="_blank" class="btn btn-ghost">Print ↗</a>
+                    <button type="button" x-data="pdfDownload" :disabled="busy"
+                            @click="download(view.pdf_url, `Dawistet-Order-${view.reference}.pdf`)"
+                            class="btn btn-ghost inline-flex items-center gap-2">
+                        <svg x-show="busy" x-cloak class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"/><path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v3a5 5 0 0 0-5 5H4z"/></svg>
+                        <svg x-show="done && !busy" x-cloak class="w-4 h-4 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                        <span x-text="busy ? 'Generating PDF…' : (done ? 'Downloaded' : 'Download PDF')">Download PDF</span>
+                    </button>
                     <a x-show="view.whatsapp" :href="view.whatsapp" target="_blank" rel="noopener" class="btn btn-ghost">WhatsApp ↗</a>
                     <button type="button" class="btn btn-ghost hover:text-red-500!" @click="confirm = view">Delete</button>
                 </div>

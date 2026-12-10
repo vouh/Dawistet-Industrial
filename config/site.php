@@ -18,6 +18,13 @@ return [
     // Public address of the live site, used in links shared with new admins.
     'live_url' => env('SITE_LIVE_URL', 'https://dawistetindustrial.com'),
 
+    // Social media links shown in the footer (fill in URLs when ready).
+    'socials' => [
+        'facebook' => env('SITE_FACEBOOK_URL', ''),
+        'instagram' => env('SITE_INSTAGRAM_URL', ''),
+        'tiktok' => env('SITE_TIKTOK_URL', ''),
+    ],
+
     // Website credit shown in the footer and on the admin sign-in page.
     'powered_by' => ['name' => 'Spectre Tech Limited', 'url' => env('POWERED_BY_URL', 'https://spectretechltd.com')],
 

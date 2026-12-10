@@ -61,7 +61,14 @@
 
     @if ($editing)
         <section class="mt-6 panel-flat p-5 sm:p-6 flex flex-wrap items-center gap-3" x-data="{ confirm: false }">
-            <a href="{{ route('admin.orders.print', $order) }}" target="_blank" class="btn btn-ghost">Print / PDF ↗</a>
+            <button type="button" x-data="pdfDownload" :disabled="busy"
+                    @click="download(@js(route('admin.orders.pdf', $order)), @js('Dawistet-Order-'.$order->reference.'.pdf'))"
+                    class="btn btn-ghost inline-flex items-center gap-2">
+                <svg x-show="busy" x-cloak class="w-4 h-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"/><path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v3a5 5 0 0 0-5 5H4z"/></svg>
+                <svg x-show="done && !busy" x-cloak class="w-4 h-4 text-emerald-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                <span x-text="busy ? 'Generating PDF…' : (done ? 'Downloaded' : 'Download PDF')">Download PDF</span>
+            </button>
+            <a href="{{ route('admin.orders.print', $order) }}" target="_blank" class="btn btn-ghost">Preview ↗</a>
             @if ($url = $order->customerWhatsappUrl())
                 <a href="{{ $url }}" target="_blank" rel="noopener" class="btn btn-ghost">WhatsApp customer ↗</a>
             @endif

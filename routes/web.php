@@ -98,6 +98,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('enquiries', Admin\EnquiryController::class)->only(['index', 'update', 'destroy']);
 
         Route::get('/orders/{order}/print', [Admin\OrderController::class, 'print'])->name('orders.print');
+        Route::get('/orders/{order}/pdf', [Admin\OrderController::class, 'pdf'])->name('orders.pdf');
         Route::patch('/orders/{order}/status', [Admin\OrderController::class, 'updateStatus'])->name('orders.status');
         Route::delete('/orders', [Admin\OrderController::class, 'bulkDestroy'])->name('orders.bulk-destroy');
         Route::resource('orders', Admin\OrderController::class)->except('show');
