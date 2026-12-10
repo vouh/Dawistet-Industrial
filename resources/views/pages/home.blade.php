@@ -186,38 +186,87 @@
             </button>
         </section>
 
-        {{-- Why choose us CTA with typing animation for specialist services --}}
-        <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 sm:pt-10"
+        {{-- Why choose us — 3-per-screen manual scrollable photo cards (no auto-scroll) + typing animation --}}
+        @php
+            $typingWords = ['Pizza Ovens', 'Cyclone Installation', 'Roofing', 'Boiler Installations', 'Pipe & Boiler Cladding', 'Soundproofing'];
+            $whyCards = [
+                [
+                    'title' => 'Pizza Ovens',
+                    'desc' => 'High-heat refractory brick & castable ovens built for steady baking temperatures.',
+                    'image' => asset('images/rokak-rotisserie.webp'),
+                    'icon' => 'M12 2c1.5 3 4 4.5 4 8a4 4 0 11-8 0c0-1.5.5-3 1.5-4.5C9.5 7 10.5 8 12 8c0-2-1-4 0-6z',
+                ],
+                [
+                    'title' => 'Cyclone Installation',
+                    'desc' => 'Precision fabrication and site installation for industrial dust & air extraction.',
+                    'image' => asset('images/cyclone-installation.webp'),
+                    'icon' => 'M12 3a9 9 0 109 9M12 7a5 5 0 105 5M12 11a1 1 0 101 1',
+                ],
+                [
+                    'title' => 'Roofing',
+                    'desc' => 'Industrial roofing, ridge ventilators and thermal roof insulation built to last.',
+                    'image' => asset('images/roof-ventilators.webp'),
+                    'icon' => 'M3 12l9-8 9 8M5 10v10h14V10',
+                ],
+                [
+                    'title' => 'Boiler Installations',
+                    'desc' => 'Complete industrial boiler setup, refractory lining and commissioning.',
+                    'image' => asset('images/boiler-installation.webp'),
+                    'icon' => 'M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z',
+                ],
+                [
+                    'title' => 'Pipe & Boiler Cladding',
+                    'desc' => 'Clean aluminium & stainless cladding protecting insulated pipes and vessels.',
+                    'image' => asset('images/industrial-cladding.webp'),
+                    'icon' => 'M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z',
+                ],
+                [
+                    'title' => 'Soundproofing',
+                    'desc' => 'Acoustic insulation for generator rooms, studios, halls and plant spaces.',
+                    'image' => asset('images/hero-roof-insulation.webp'),
+                    'icon' => 'M11 5L6 9H2v6h4l5 4V5zM15.5 8.5a5 5 0 010 7M19 5a9 9 0 010 14',
+                ],
+            ];
+        @endphp
+        <style>
+            html.light .why-title { color: #1f1a17; }
+            html.light .why-sub { color: #5f5a55; }
+            html.light .why-arrow { border-color: rgba(31,26,23,.2); color: #1f1a17; }
+            html.light .why-arrow:hover { border-color: #cc4a0b; background: #cc4a0b; color: #fff; }
+            html.light .why-ghost { border-color: rgba(31,26,23,.25); color: #1f1a17; }
+            html.light .why-ghost:hover { border-color: #cc4a0b; background: #cc4a0b; color: #fff; }
+            .why-rail { scrollbar-width: none; -ms-overflow-style: none; }
+            .why-rail::-webkit-scrollbar { display: none; }
+        </style>
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-12"
                  x-data="{
-                     words: ['Pizza Ovens', 'Cyclone Installation', 'Roofing', 'Boiler Installations', 'Pipe & Boiler Cladding', 'Soundproofing'],
+                     words: @js($typingWords),
                      wordIndex: 0,
                      charIndex: 0,
                      deleting: false,
                      text: 'Pizza Ovens',
                      timer: null,
                      init() {
-                         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                             this.text = this.words[0];
-                             return;
-                         }
                          this.charIndex = this.words[0].length;
-                         this.timer = setTimeout(() => this.tick(), 1600);
+                         this.deleting = true;
+                         this.timer = setTimeout(() => this.tick(), 1400);
+                         this.$nextTick(() => this.updateActive());
                      },
                      tick() {
                          const current = this.words[this.wordIndex];
                          if (!this.deleting) {
                              this.charIndex++;
                              this.text = current.slice(0, this.charIndex);
-                             if (this.charIndex === current.length) {
+                             if (this.charIndex >= current.length) {
                                  this.deleting = true;
-                                 this.timer = setTimeout(() => this.tick(), 1700);
+                                 this.timer = setTimeout(() => this.tick(), 1600);
                                  return;
                              }
                              this.timer = setTimeout(() => this.tick(), 65);
                          } else {
                              this.charIndex--;
-                             this.text = current.slice(0, this.charIndex);
-                             if (this.charIndex === 0) {
+                             this.text = current.slice(0, Math.max(0, this.charIndex));
+                             if (this.charIndex <= 0) {
                                  this.deleting = false;
                                  this.wordIndex = (this.wordIndex + 1) % this.words.length;
                                  this.timer = setTimeout(() => this.tick(), 260);
@@ -225,33 +274,95 @@
                              }
                              this.timer = setTimeout(() => this.tick(), 35);
                          }
+                     },
+                     active: 1,
+                     updateActive() {
+                         const el = this.$refs.rail;
+                         if (!el || !el.children.length) return;
+                         // The card whose centre sits closest to the middle of the rail is the highlighted one.
+                         const mid = el.scrollLeft + el.clientWidth / 2;
+                         let best = 0, bestDist = Infinity;
+                         [...el.children].forEach((c, i) => {
+                             const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid);
+                             if (d < bestDist) { bestDist = d; best = i; }
+                         });
+                         this.active = best;
+                     },
+                     scrollBy(dir) {
+                         const el = this.$refs.rail;
+                         if (!el) return;
+                         const card = el.firstElementChild;
+                         const step = card ? card.getBoundingClientRect().width + 16 : 360;
+                         el.scrollBy({ left: dir * step, behavior: 'smooth' });
                      }
                  }">
-            <div class="keep-dark relative overflow-hidden bg-ink-900 border border-white/10 px-6 py-8 sm:px-10 sm:py-10">
-                <div class="brand-bar h-1 absolute inset-x-0 top-0"></div>
-                <div class="absolute inset-0 heat-glow opacity-20 pointer-events-none"></div>
-                <div class="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6 lg:gap-10">
-                    <div class="max-w-2xl">
-                        <p class="font-mono text-xs uppercase tracking-[0.28em] text-brand-400">Why choose Dawistet</p>
-                        <h2 class="mt-2 font-display font-extrabold uppercase text-2xl sm:text-3xl lg:text-4xl text-white leading-tight">
-                            We are professionals in
-                            <span class="block sm:inline text-brand-400 min-h-[1.2em]">
-                                <span x-text="text">Pizza Ovens</span><span class="inline-block w-[2px] h-[0.9em] align-[-0.08em] ml-0.5 bg-brand-400 animate-pulse" aria-hidden="true"></span>
+            <div class="text-center max-w-2xl mx-auto">
+                <p class="font-display font-extrabold text-3xl sm:text-4xl leading-tight">
+                    <span class="why-title text-white">Why Choose</span> <span class="text-brand-500">Us</span>
+                </p>
+                <h2 class="why-title mt-2 font-display font-bold text-base sm:text-2xl text-white leading-snug whitespace-nowrap">
+                    <span class="align-baseline">We are professionals in</span>
+                    <span class="inline-grid align-baseline text-left text-brand-500">
+                        {{-- Invisible copies of every word reserve the width of the longest one, so the fixed text never moves --}}
+                        @foreach ($typingWords as $word)
+                            <span class="col-start-1 row-start-1 invisible whitespace-pre" aria-hidden="true">{{ $word }}</span>
+                        @endforeach
+                        <span class="col-start-1 row-start-1 whitespace-pre"><span x-text="text">Pizza Ovens</span><span class="inline-block w-[2px] h-[0.85em] align-[-0.06em] ml-0.5 bg-brand-500 animate-pulse" aria-hidden="true"></span></span>
+                    </span>
+                </h2>
+            </div>
+
+            <div class="mt-4 flex items-center justify-end gap-2">
+                <button type="button" @click="scrollBy(-1)"
+                        class="why-arrow w-10 h-10 grid place-items-center border border-white/25 text-white transition hover:border-brand-500 hover:bg-brand-600"
+                        aria-label="Previous service">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 19l-7-7 7-7"/></svg>
+                </button>
+                <button type="button" @click="scrollBy(1)"
+                        class="why-arrow w-10 h-10 grid place-items-center border border-white/25 text-white transition hover:border-brand-500 hover:bg-brand-600"
+                        aria-label="Next service">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+                </button>
+            </div>
+
+            {{-- Manual horizontal scroll rail — 3 bigger cards per screen on desktop --}}
+            <div x-ref="rail"
+                 class="why-rail relative mt-3 flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-1"
+                 @scroll.passive="updateActive()" @resize.window="updateActive()"
+                 role="region" aria-label="Specialist services">
+                @foreach ($whyCards as $i => $card)
+                    <a href="{{ route('services') }}"
+                       class="keep-dark group relative shrink-0 snap-start w-[82%] sm:w-[calc((100%-1rem)/2)] lg:w-[calc((100%-2rem)/3)] h-[340px] sm:h-[420px] rounded-xl overflow-hidden block bg-ink-900 transition-[box-shadow,border-color] duration-300"
+                       :class="active === {{ $i }} ? 'ring-2 ring-brand-500 ring-offset-2 ring-offset-transparent border border-brand-500' : 'border border-black/10'"
+                       :aria-current="active === {{ $i }} ? 'true' : null">
+                        <img src="{{ $card['image'] }}" alt="{{ $card['title'] }}"
+                             class="absolute inset-0 w-full h-full object-cover transition duration-500 group-hover:scale-105"
+                             loading="lazy" decoding="async" />
+                        <div class="absolute inset-0 bg-linear-to-t from-black/90 via-black/35 to-black/10"></div>
+
+                        <div class="absolute inset-x-3.5 bottom-3.5 rounded-lg backdrop-blur-md px-4 py-3 flex items-end justify-between gap-3 transition-colors duration-300"
+                             :class="active === {{ $i }} ? 'bg-brand-600/90 border border-brand-400' : 'bg-black/50 border border-white/15'">
+                            <div class="min-w-0">
+                                <p class="font-display font-bold text-lg sm:text-xl leading-tight text-white">{{ $card['title'] }}</p>
+                                <p class="mt-1 text-xs text-white/85 line-clamp-2 leading-relaxed">{{ $card['desc'] }}</p>
+                            </div>
+                            <span class="w-9 h-9 rounded-full bg-white text-brand-600 grid place-items-center shrink-0 shadow-md transition group-hover:bg-brand-600 group-hover:text-white">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="{{ $card['icon'] }}" />
+                                </svg>
                             </span>
-                        </h2>
-                        <p class="mt-3 text-sm sm:text-base text-steel-200 leading-relaxed">
-                            One experienced team from quality materials to finished site installation — built to industrial standards, delivered on schedule, and backed by hands-on technical support across Kenya.
-                        </p>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-3 shrink-0">
-                        <a href="{{ route('contact') }}#quote" class="btn-primary cut-corner-sm px-6 py-3.5 text-sm font-semibold">
-                            Get a Quote →
-                        </a>
-                        <a href="tel:+{{ config('site.phone_team_intl') }}" class="inline-flex items-center gap-2 px-5 py-3.5 text-sm font-semibold border border-white/25 text-white hover:border-brand-400 hover:bg-brand-600 transition">
-                            Talk to our team
-                        </a>
-                    </div>
-                </div>
+                        </div>
+                    </a>
+                @endforeach
+            </div>
+
+            <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+                <a href="{{ route('contact') }}#quote" class="btn-primary cut-corner-sm px-5 py-2.5 text-xs sm:text-sm font-semibold">
+                    Get a Quote →
+                </a>
+                <a href="tel:+{{ config('site.phone_team_intl') }}" class="why-ghost inline-flex items-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-semibold border border-white/25 text-white hover:border-brand-400 hover:bg-brand-600 transition">
+                    Talk to our team
+                </a>
             </div>
         </section>
 
