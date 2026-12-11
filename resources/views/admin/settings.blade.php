@@ -1,9 +1,12 @@
 @php
     $categoryErrorOpen = $errors->category->any()
         || collect($errors->getBags())->keys()->contains(fn ($k) => str_starts_with((string) $k, 'category_'));
+    $whyCardErrorOpen = $errors->why_card->any()
+        || collect($errors->getBags())->keys()->contains(fn ($k) => str_starts_with((string) $k, 'why_card_'));
     $initialModal = match (true) {
         $errors->notify->any() => 'emails',
         $categoryErrorOpen => 'categories',
+        $whyCardErrorOpen => 'why_cards',
         $errors->admin->any() => 'admins',
         $errors->docs->any() => 'docs',
         filled($openModal ?? null) => $openModal,
@@ -49,6 +52,15 @@
             </span>
             <span class="block font-display font-extrabold uppercase text-lg leading-none">Product categories</span>
             <span class="mt-2 block text-sm muted">{{ $categories->count() }} {{ Str::plural('category', $categories->count()) }} on the public site</span>
+        </button>
+
+        <button type="button" class="settings-card panel-flat text-left p-5 sm:p-6 hover:border-[var(--brand)] transition border"
+                @click="open = 'why_cards'">
+            <span class="settings-card-icon grid place-items-center w-11 h-11 border line mb-4">
+                @include('partials.docs-icon', ['icon' => 'sparkles', 'class' => 'w-5 h-5'])
+            </span>
+            <span class="block font-display font-extrabold uppercase text-lg leading-none">Why Choose Us cards</span>
+            <span class="mt-2 block text-sm muted">{{ $whyCards->count() }} {{ Str::plural('card', $whyCards->count()) }} on the home page</span>
         </button>
 
         @if ($admins)
@@ -241,6 +253,131 @@
                         <div class="flex gap-2 pt-2">
                             <button type="button" class="btn btn-ghost flex-1" @click="adding = false">Cancel</button>
                             <button type="submit" class="btn btn-primary cut flex-[2]">Add category</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        {{-- ========== WHY CHOOSE US CARDS ========== --}}
+        <div x-show="open === 'why_cards'" x-cloak x-transition class="dialog-card settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-why-cards-title" @click.stop
+             x-data="{ adding: @js($errors->why_card->any()) }"
+             @keydown.escape.stop="if (adding) { adding = false } else { close() }">
+            <div class="brand-bar h-1.5 shrink-0"></div>
+
+            {{-- List view --}}
+            <div x-show="!adding" class="flex flex-col min-h-0 flex-1">
+                <div class="flex items-start justify-between gap-3 p-5 border-b line shrink-0">
+                    <div class="min-w-0">
+                        <h2 id="settings-why-cards-title" class="font-display font-extrabold uppercase text-xl sm:text-2xl leading-none">Why Choose Us cards</h2>
+                        <p class="mt-2 text-sm muted">{{ $whyCards->count() }} {{ Str::plural('card', $whyCards->count()) }} — shown on the home page and typed in the headline.</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button type="button" class="icon-btn" @click="adding = true; $nextTick(() => $refs.addWhyTitle?.focus())" aria-label="Add card" title="Add card">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                        </button>
+                        <button type="button" class="icon-btn" @click="close()" aria-label="Close">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="p-5 overflow-y-auto flex-1 min-h-0">
+                    <ul class="border-t line">
+                        @forelse ($whyCards as $card)
+                            @php $bag = $errors->getBag('why_card_'.$card->id); @endphp
+                            <li class="py-3 border-b line" x-data="{ editing: @js($bag->any()) }">
+                                <div x-show="!editing" class="flex items-center gap-3">
+                                    <span class="w-12 h-12 shrink-0 overflow-hidden bg-[var(--panel)] border line">
+                                        @if ($card->image_url)
+                                            <img src="{{ $card->image_url }}" alt="" class="w-full h-full object-cover" />
+                                        @else
+                                            <span class="grid place-items-center w-full h-full muted">
+                                                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16l4-4 3 3 5-6 4 5M4 20h16V4H4z"/></svg>
+                                            </span>
+                                        @endif
+                                    </span>
+                                    <span class="flex-1 min-w-0">
+                                        <span class="block font-semibold break-words">{{ $card->title }}</span>
+                                        <span class="block text-xs muted truncate">{{ $card->description }}</span>
+                                    </span>
+                                    <button type="button" class="icon-btn w-9! h-9!" @click="editing = true; $nextTick(() => $refs.whyTitle?.select())" aria-label="Edit {{ $card->title }}" title="Edit">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>
+                                    </button>
+                                    <button type="button" class="icon-btn danger w-9! h-9!" aria-label="Delete {{ $card->title }}" title="Delete"
+                                            @click="confirm = @js(['kind' => 'why_card', 'name' => $card->title, 'url' => route('admin.why-cards.destroy', $card)])">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+                                    </button>
+                                </div>
+                                <form x-show="editing" x-cloak method="POST" action="{{ route('admin.why-cards.update', $card) }}" enctype="multipart/form-data" class="space-y-3" @keydown.escape.stop="editing = false">
+                                    @csrf @method('PUT')
+                                    <label class="block">
+                                        <span class="a-label">Title *</span>
+                                        <input class="a-field" x-ref="whyTitle" name="title" value="{{ $bag->any() ? old('title') : $card->title }}" required maxlength="80" @if ($bag->has('title')) aria-invalid="true" @endif />
+                                    </label>
+                                    <label class="block">
+                                        <span class="a-label">Description *</span>
+                                        <input class="a-field" name="description" value="{{ $bag->any() ? old('description') : $card->description }}" required maxlength="200" @if ($bag->has('description')) aria-invalid="true" @endif />
+                                    </label>
+                                    <label class="block">
+                                        <span class="a-label">Replace image</span>
+                                        <input class="a-field" type="file" name="image_file" accept="image/jpeg,image/png,image/webp,image/gif" @if ($bag->has('image_file')) aria-invalid="true" @endif />
+                                    </label>
+                                    @if ($card->image_url)
+                                        <label class="flex items-center gap-2 text-sm">
+                                            <input type="checkbox" name="remove_image" value="1" class="accent-[#cc4a0b]" />
+                                            Remove current image
+                                        </label>
+                                    @endif
+                                    <div class="flex gap-2">
+                                        <button type="button" class="btn btn-ghost flex-1 sm:flex-none" @click="editing = false">Cancel</button>
+                                        <button type="submit" class="btn btn-primary cut flex-1 sm:flex-none px-5">Save</button>
+                                    </div>
+                                </form>
+                                @foreach (['title', 'description', 'image_file', 'image_url'] as $f)
+                                    @if ($bag->has($f)) <p class="a-error mt-2">{{ $bag->first($f) }}</p> @endif
+                                @endforeach
+                            </li>
+                        @empty
+                            <li class="py-10 text-center text-sm muted">No cards yet. Tap + to add one.</li>
+                        @endforelse
+                    </ul>
+                </div>
+            </div>
+
+            {{-- Add card view (opened from +) --}}
+            <div x-show="adding" x-cloak class="flex flex-col min-h-0 flex-1">
+                <div class="flex items-start justify-between gap-3 p-5 border-b line shrink-0">
+                    <div>
+                        <p class="font-mono text-xs uppercase tracking-[0.2em] text-brand-400">New</p>
+                        <h2 class="mt-1 font-display font-extrabold uppercase text-xl sm:text-2xl leading-none">Add Why Choose Us card</h2>
+                        <p class="mt-2 text-sm muted">Title, short description, and a photo for the home page.</p>
+                    </div>
+                    <button type="button" class="icon-btn shrink-0" @click="adding = false" aria-label="Back to list">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                    </button>
+                </div>
+                <div class="p-5 overflow-y-auto flex-1 min-h-0">
+                    <form method="POST" action="{{ route('admin.why-cards.store') }}" enctype="multipart/form-data" class="space-y-4">
+                        @csrf
+                        <label class="block">
+                            <span class="a-label">Title *</span>
+                            <input class="a-field" x-ref="addWhyTitle" name="title" value="{{ $errors->why_card->any() ? old('title') : '' }}" required maxlength="80" placeholder="e.g. Incinerator Builds" @error('title', 'why_card') aria-invalid="true" @enderror />
+                        </label>
+                        <label class="block">
+                            <span class="a-label">Description *</span>
+                            <input class="a-field" name="description" value="{{ $errors->why_card->any() ? old('description') : '' }}" required maxlength="200" placeholder="Short summary shown on the card" @error('description', 'why_card') aria-invalid="true" @enderror />
+                        </label>
+                        <label class="block">
+                            <span class="a-label">Card image</span>
+                            <input class="a-field" type="file" name="image_file" accept="image/jpeg,image/png,image/webp,image/gif" @error('image_file', 'why_card') aria-invalid="true" @enderror />
+                            <span class="mt-1 block text-xs muted">JPG, PNG or WebP — up to 4 MB.</span>
+                        </label>
+                        @foreach (['title', 'description', 'image_file', 'image_url'] as $f)
+                            @error($f, 'why_card') <p class="a-error">{{ $message }}</p> @enderror
+                        @endforeach
+                        <div class="flex gap-2 pt-2">
+                            <button type="button" class="btn btn-ghost flex-1" @click="adding = false">Cancel</button>
+                            <button type="submit" class="btn btn-primary cut flex-[2]">Add card</button>
                         </div>
                     </form>
                 </div>
@@ -519,6 +656,18 @@
                     <p class="font-mono text-xs uppercase tracking-[0.3em]" style="color:var(--danger)">Destructive action</p>
                     <h3 class="mt-2 font-display font-extrabold uppercase text-xl sm:text-3xl leading-none" x-text="`Delete “${confirm.name}”?`"></h3>
                     <p class="mt-3 muted">It will be removed from the product form and the Products page.</p>
+                    <form method="POST" :action="confirm.url" class="mt-6 flex gap-3">
+                        @csrf @method('DELETE')
+                        <button type="button" class="btn btn-ghost flex-1" @click="confirm = null">Cancel</button>
+                        <button type="submit" class="btn btn-danger flex-1">Delete</button>
+                    </form>
+                </div>
+            </template>
+            <template x-if="confirm && confirm.kind === 'why_card'">
+                <div>
+                    <p class="font-mono text-xs uppercase tracking-[0.3em]" style="color:var(--danger)">Destructive action</p>
+                    <h3 class="mt-2 font-display font-extrabold uppercase text-xl sm:text-3xl leading-none" x-text="`Delete “${confirm.name}”?`"></h3>
+                    <p class="mt-3 muted">It will be removed from the home page Why Choose Us section.</p>
                     <form method="POST" :action="confirm.url" class="mt-6 flex gap-3">
                         @csrf @method('DELETE')
                         <button type="button" class="btn btn-ghost flex-1" @click="confirm = null">Cancel</button>

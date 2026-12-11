@@ -118,6 +118,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('/settings/categories/{category}', [Admin\CategoryController::class, 'update'])->name('categories.update')->missing($noCategory);
         Route::delete('/settings/categories/{category}', [Admin\CategoryController::class, 'destroy'])->name('categories.destroy')->missing($noCategory);
 
+        $noWhyCard = fn () => redirect()->route('admin.settings')->with('status', 'That card no longer exists.');
+        Route::post('/settings/why-cards', [Admin\WhyChooseCardController::class, 'store'])->name('why-cards.store');
+        Route::put('/settings/why-cards/{whyChooseCard}', [Admin\WhyChooseCardController::class, 'update'])->name('why-cards.update')->missing($noWhyCard);
+        Route::delete('/settings/why-cards/{whyChooseCard}', [Admin\WhyChooseCardController::class, 'destroy'])->name('why-cards.destroy')->missing($noWhyCard);
+
         Route::middleware('super_admin')->group(function () {
             // An account removed in another tab (or by a double-submitted form) returns to Settings instead of a 404.
             $gone = fn () => redirect()->route('admin.settings')->with('status', 'That admin account no longer exists.');

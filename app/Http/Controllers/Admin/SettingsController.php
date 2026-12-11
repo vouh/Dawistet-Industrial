@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\DocShareLink;
 use App\Models\Setting;
 use App\Models\User;
+use App\Models\WhyChooseCard;
 use App\Support\InputRules;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,6 +21,7 @@ class SettingsController extends Controller
         return view('admin.settings', [
             'emails' => Setting::notifyEmails(),
             'categories' => Category::ordered()->withCount('products')->get(),
+            'whyCards' => WhyChooseCard::ordered()->get(),
             'admins' => $request->user()->isSuperAdmin() ? User::orderByRaw('role = ? desc', [User::SUPER_ADMIN])->orderBy('name')->get() : null,
             'suggestedPassword' => AdminUserController::generatePassword(),
             'docShareLinks' => DocShareLink::query()->latest()->get(),
