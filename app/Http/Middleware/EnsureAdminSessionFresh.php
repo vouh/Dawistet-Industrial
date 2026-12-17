@@ -8,16 +8,15 @@ use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Signs an admin out after 30 minutes without activity, or once no admin tab has been open
- * for a few minutes. Open admin pages ping every minute (admin.ping), so closing the browser
- * stops the pings, and a tab Chrome restores later (Ctrl+Shift+T, "continue where you left
- * off") finds the session expired. Pings show the tab is open but don't count as activity.
+ * Signs an admin out after three hours without activity or three hours without an open admin
+ * tab. Open admin pages ping every minute (admin.ping); closing the browser stops the pings.
+ * Pings show the tab is open but don't count as activity.
  */
 class EnsureAdminSessionFresh
 {
-    public const IDLE_SECONDS = 30 * 60;
+    public const IDLE_SECONDS = 3 * 60 * 60;
 
-    public const CLOSED_SECONDS = 5 * 60;
+    public const CLOSED_SECONDS = 3 * 60 * 60;
 
     public const EXPIRED_MESSAGE = 'You were signed out. Sign in again to continue.';
 

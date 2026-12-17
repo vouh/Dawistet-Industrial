@@ -17,12 +17,12 @@ class AdminSessionTimeoutTest extends TestCase
         $this->actingAs(User::factory()->create());
     }
 
-    public function test_activity_within_30_minutes_keeps_admin_signed_in(): void
+    public function test_activity_within_three_hours_keeps_admin_signed_in(): void
     {
         $this->get('/admin')->assertOk();
 
-        // Tab stays open (pings), next click 29 minutes later.
-        foreach (range(1, 29) as $minute) {
+        // Tab stays open (pings), next click shortly before the three-hour limit.
+        foreach (range(1, 179) as $minute) {
             $this->travel(1)->minutes();
             $this->get('/admin/ping')->assertNoContent();
         }
@@ -30,11 +30,11 @@ class AdminSessionTimeoutTest extends TestCase
         $this->assertAuthenticated();
     }
 
-    public function test_30_minutes_without_activity_signs_admin_out_even_with_tab_open(): void
+    public function test_three_hours_without_activity_signs_admin_out_even_with_tab_open(): void
     {
         $this->get('/admin')->assertOk();
 
-        foreach (range(1, 31) as $minute) {
+        foreach (range(1, 181) as $minute) {
             $this->travel(1)->minutes();
             $this->get('/admin/ping');
         }
@@ -43,12 +43,22 @@ class AdminSessionTimeoutTest extends TestCase
         $this->get('/admin')->assertRedirect(route('admin.login'));
     }
 
-    public function test_closed_browser_signs_admin_out_when_tab_is_restored(): void
+    public function test_closed_browser_keeps_admin_signed_in_before_three_hours(): void
     {
         $this->get('/admin')->assertOk();
 
-        // No pings for 6 minutes: the browser was closed, then the tab restored.
-        $this->travel(6)->minutes();
+        // No pings while Chrome is closed; reopening inside the three-hour window stays signed in.
+        $this->travel(179)->minutes();
+
+        $this->get('/admin/products')
+            ->assertOk();
+        $this->assertAuthenticated();
+    }
+
+    public function test_closed_browser_session_expires_after_three_hours(): void
+    {
+        $this->get('/admin')->assertOk();
+        $this->travel(181)->minutes();
 
         $this->get('/admin/products')
             ->assertRedirect(route('admin.login'))
@@ -59,7 +69,7 @@ class AdminSessionTimeoutTest extends TestCase
     public function test_expired_ping_returns_401(): void
     {
         $this->get('/admin')->assertOk();
-        $this->travel(6)->minutes();
+        $this->travel(181)->minutes();
 
         $this->getJson('/admin/ping')->assertUnauthorized();
         $this->assertGuest();
