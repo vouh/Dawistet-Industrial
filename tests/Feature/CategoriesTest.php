@@ -100,10 +100,11 @@ class CategoriesTest extends TestCase
         $product = Product::where('name', 'Pipe Wrap')->sole();
         $this->assertTrue($product->category->is($category));
 
-        // Only categories with products on show get a tab on the Products page.
+        // The Filter dropdown lists every category from Settings, including empty ones.
         $this->get('/products')->assertOk()
-            ->assertSee('>Pipe Insulation</button>', false)
-            ->assertDontSee('>Accessories</button>', false);
+            ->assertSee('id="product-filter-menu"', false)
+            ->assertSee('Pipe Insulation')
+            ->assertSee('Accessories');
         $this->get($product->url())->assertOk()->assertSee('Pipe Insulation');
         $this->get('/admin/products?category=pipe-insulation')->assertOk()->assertSee('Pipe Wrap');
     }

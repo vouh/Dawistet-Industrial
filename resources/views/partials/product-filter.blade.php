@@ -44,9 +44,7 @@
                     class="w-full text-left px-3 py-2.5 font-bold uppercase tracking-wider text-[11px] border transition"
                     :class="active === '{{ $value }}'
                         ? 'bg-brand-600 border-brand-600 text-white'
-                        : 'bg-transparent border-transparent text-white hover:bg-ink-800 hover:border-white/10'">
-                {{ $label }}
-            </button>
+                        : 'bg-transparent border-transparent text-white hover:bg-ink-800 hover:border-white/10'">{{ $label }}</button>
         @endforeach
     </div>
 </div>
