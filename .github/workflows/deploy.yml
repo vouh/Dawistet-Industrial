@@ -117,11 +117,23 @@ jobs:
           [ -e public/storage ] || ln -s ../storage/app/public public/storage
           EOF
 
+      # Hostinger's CDN sometimes answers 403 to GitHub's data-centre IPs (bot protection), so a browser
+      # user agent and retries are used, and a 403 that persists is a warning, not a failed deploy.
+      # Anything else that isn't 200 (500s, 503 maintenance mode, timeouts) still fails the job.
       - name: Check the site
         run: |
           sleep 3
+          ua='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36'
           for path in / /products /admin/login; do
-            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$SITE_URL$path")
+            for attempt in 1 2 3; do
+              code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 -A "$ua" "$SITE_URL$path")
+              [ "$code" = "200" ] && break
+              sleep 5
+            done
             echo "$path -> $code"
-            [ "$code" = "200" ] || exit 1
+            if [ "$code" = "403" ]; then
+              echo "::warning::$path returned 403 — likely Hostinger CDN blocking GitHub's runner, not the site. Check it in a browser."
+            elif [ "$code" != "200" ]; then
+              exit 1
+            fi
           done
