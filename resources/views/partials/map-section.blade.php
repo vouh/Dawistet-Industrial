@@ -14,8 +14,13 @@
             </a>
         </div>
     </div>
-    <div class="relative overflow-hidden border-t border-white/10 bg-ink-900 h-96 sm:h-[30rem]">
+    {{-- Google's embed only lays out at its load-time size, so reload it when the width changes (rotation, resize).
+         Height-only resizes (mobile address bar showing/hiding) are ignored. --}}
+    <div class="relative overflow-hidden border-t border-white/10 bg-ink-900 h-96 sm:h-[30rem]"
+         x-data="{ w: window.innerWidth }"
+         @resize.window.debounce.400ms="if (Math.abs(window.innerWidth - w) > 40) { w = window.innerWidth; $refs.map.src = $refs.map.src }">
         <iframe
+            x-ref="map"
             title="Dawistet Industrial location on Google Maps"
             src="{{ config('site.maps_embed_url') }}"
             class="absolute inset-0 w-full h-full border-0 grayscale-[20%] contrast-[1.05]"

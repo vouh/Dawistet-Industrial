@@ -186,6 +186,58 @@
             </button>
         </section>
 
+        {{-- About us teaser — one image + three cards; full story on /about --}}
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 pt-10 sm:pt-12">
+            <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 mb-4">
+                <div>
+                    <p class="font-mono text-[11px] uppercase tracking-[0.22em] text-brand-400">Who we are</p>
+                    <h2 class="mt-1 font-display font-extrabold uppercase text-xl sm:text-2xl text-white leading-none">About Dawistet</h2>
+                </div>
+                <a href="{{ route('about') }}"
+                   class="self-start inline-flex items-center gap-2 btn-primary px-4 py-2.5 font-bold uppercase tracking-wider text-xs shrink-0">
+                    More about us <span aria-hidden="true">→</span>
+                </a>
+            </div>
+
+            <div class="grid lg:grid-cols-12 gap-3 sm:gap-4 items-stretch">
+                <a href="{{ route('about') }}"
+                   class="lg:col-span-5 keep-dark relative min-h-[240px] sm:min-h-[320px] overflow-hidden bg-ink-900 group border border-white/10 hover:border-brand-500 transition">
+                    <img src="{{ asset('images/roof-ventilators.webp') }}"
+                         alt="Industrial roof turbine ventilators installed by Dawistet"
+                         class="absolute inset-0 img-cover group-hover:scale-105 transition duration-700"
+                         loading="lazy" decoding="async" />
+                    <div class="absolute inset-0 bg-linear-to-t from-ink-950/85 via-ink-950/20 to-transparent"></div>
+                    <div class="absolute inset-x-0 bottom-0 p-5 sm:p-6">
+                        <p class="font-display font-extrabold uppercase text-lg sm:text-2xl text-white leading-tight max-w-sm">
+                            One company for industrial materials <span class="text-brand-400">and</span> installation
+                        </p>
+                    </div>
+                </a>
+
+                <div class="lg:col-span-7 grid sm:grid-cols-3 gap-3 sm:gap-4">
+                    @foreach ([
+                        ['Materials', 'Thermal, refractory, acoustic and specialist insulation for industrial and commercial sites across Kenya.'],
+                        ['Installation', 'Cladding, cyclones, boilers, ovens, incinerators and roofing — specified and fitted by the same team.'],
+                        ['Accountability', 'One partner from enquiry to completion. No juggling suppliers and contractors.'],
+                    ] as [$title, $text])
+                        <article class="relative overflow-hidden border border-white/10 bg-ink-900/40 p-5 sm:p-6 flex flex-col">
+                            <span class="absolute left-0 top-0 bottom-0 w-1 bg-brand-500" aria-hidden="true"></span>
+                            <p class="font-mono text-[10px] uppercase tracking-[0.22em] text-brand-400">0{{ $loop->iteration }}</p>
+                            <h3 class="mt-2 font-display font-bold uppercase text-lg text-white">{{ $title }}</h3>
+                            <p class="mt-2 text-sm text-steel-300 leading-relaxed">{{ $text }}</p>
+                        </article>
+                    @endforeach
+                </div>
+            </div>
+
+            <div class="mt-6 flex justify-center">
+                <a href="{{ route('about') }}"
+                   class="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-brand-400 hover:text-brand-300 transition">
+                    Read our full story <span aria-hidden="true">→</span>
+                </a>
+            </div>
+        </section>
+
         {{-- Why choose us — 3-per-screen manual scrollable photo cards (no auto-scroll) + typing animation --}}
         @php
             $whyCards = \App\Models\WhyChooseCard::ordered()->get();
@@ -264,8 +316,9 @@
                 <p class="font-display font-extrabold text-3xl sm:text-4xl leading-tight">
                     <span class="why-title text-white">Why Choose</span> <span class="text-brand-500">Us</span>
                 </p>
-                <h2 class="why-title mt-2 font-display font-bold text-base sm:text-2xl text-white leading-snug whitespace-nowrap">
-                    <span class="align-baseline">We are professionals in</span>
+                <h2 class="why-title mt-2 font-display font-bold text-base sm:text-2xl text-white leading-snug sm:whitespace-nowrap">
+                    {{-- Phones: the typed word drops to its own line instead of running off-screen --}}
+                    <span class="block sm:inline align-baseline">We are professionals in</span>
                     <span class="inline-grid align-baseline text-left text-brand-500">
                         {{-- Invisible copies of every word reserve the width of the longest one, so the fixed text never moves --}}
                         @foreach ($typingWords as $word)
