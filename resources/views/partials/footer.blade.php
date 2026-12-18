@@ -13,7 +13,7 @@
             <div>
                 <h3 class="font-mono text-xs uppercase tracking-mega text-brand-400 mb-5">Products</h3>
                 <ul class="space-y-3 text-steel-300">
-                    @foreach (\App\Models\Category::lookup() as $category)
+                    @foreach (\App\Models\Category::lookup()->take(5) as $category)
                         <li><a class="hover:text-white" href="{{ route('products') }}#{{ $category->slug }}">{{ $category->name }}</a></li>
                     @endforeach
                 </ul>
