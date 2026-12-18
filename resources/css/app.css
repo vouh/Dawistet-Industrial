@@ -227,9 +227,6 @@
     }
     .btn-primary:hover::before { transform: none; }
 
-    /* Product filter tabs */
-    .tab-btn[aria-selected="true"] { background: var(--brand); color: #fff; border-color: var(--brand); }
-
     /* Theme toggle icon swap */
     .theme-btn .i-sun { display: block; }
     .theme-btn .i-moon { display: none; }

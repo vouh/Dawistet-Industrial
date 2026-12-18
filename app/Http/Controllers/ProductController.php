@@ -12,14 +12,10 @@ class ProductController extends Controller
 {
     public function index(): View
     {
-        $products = Product::published()->ordered()->get();
-        $used = $products->map(fn (Product $p) => $p->category?->slug)->unique();
-
         return view('pages.products', [
-            'products' => $products,
-            // Only categories with products on show get a filter tab.
-            // (Eloquent's only() matches model ids, so filter by slug explicitly.)
-            'categories' => Category::lookup()->filter(fn (Category $c) => $used->contains($c->slug))->values(),
+            'products' => Product::published()->ordered()->get(),
+            // Every category from Settings / the database — keep the filter in sync with admin.
+            'categories' => Category::ordered()->get(),
         ]);
     }
 

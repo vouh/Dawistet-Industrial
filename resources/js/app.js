@@ -250,8 +250,7 @@ Alpine.data('categoryStrip', () => ({
     },
 }));
 
-// Product category tabs; the active tab is mirrored in the URL hash (#thermal …).
-// On phones a Filter button opens a modal instead of wrapping a long tab list.
+// Product category filter dropdown; active choice is mirrored in the URL hash (#thermal …).
 Alpine.data('productFilter', (categories, labels = {}) => ({
     active: 'all',
     open: false,
@@ -259,7 +258,6 @@ Alpine.data('productFilter', (categories, labels = {}) => ({
     init() {
         const hash = location.hash.slice(1);
         if (categories.includes(hash)) this.active = hash;
-        this.$watch('open', (v) => { document.body.style.overflow = v ? 'hidden' : ''; });
     },
     select(cat) {
         this.active = cat;
